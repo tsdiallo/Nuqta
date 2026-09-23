@@ -8,10 +8,18 @@ async function tryAudioFile(slug: string): Promise<boolean> {
   if (!slug || typeof Audio === "undefined") return false;
   return new Promise((resolve) => {
     const audio = new Audio(`/${slug.replace(/^\//, "")}`);
-    const timeout = window.setTimeout(() => resolve(false), 1200);
-    audio.addEventListener("ended", () => { window.clearTimeout(timeout); resolve(true); }, { once: true });
-    audio.addEventListener("error", () => { window.clearTimeout(timeout); resolve(false); }, { once: true });
-    void audio.play().catch(() => { window.clearTimeout(timeout); resolve(false); });
+    let settled = false;
+    const finish = (available: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      if (!available) audio.pause();
+      resolve(available);
+    };
+    const timeout = window.setTimeout(() => finish(false), 3000);
+    audio.addEventListener("playing", () => finish(true), { once: true });
+    audio.addEventListener("error", () => finish(false), { once: true });
+    void audio.play().catch(() => finish(false));
   });
 }
 

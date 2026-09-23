@@ -6,6 +6,7 @@ export type ExerciseResult = {
   points: number;
   weight: number;
   errorTags: string[];
+  skipped?: boolean;
 };
 
 function normalizeAnswer(value: unknown): string {
@@ -14,6 +15,9 @@ function normalizeAnswer(value: unknown): string {
 }
 
 export function scoreExercise(exercise: Exercise, answer: unknown): ExerciseResult {
+  if (typeof answer === "object" && answer !== null && "skipped" in answer && answer.skipped === true) {
+    return { exerciseId: exercise.id, correct: true, points: 0, weight: 0, errorTags: [], skipped: true };
+  }
   if (exercise.type === "tracage" && typeof answer === "object" && answer !== null && "passed" in answer) {
     const correct = answer.passed === true;
     return { exerciseId: exercise.id, correct, points: correct ? 1 : 0, weight: 2, errorTags: correct ? [] : [`trace:${exercise.id}`] };

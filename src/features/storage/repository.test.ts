@@ -28,4 +28,11 @@ describe("learning repository", () => {
 
     expect((await repo.load()).state.mastery.lettre_b).toBe(0.7);
   });
+
+  it("quarantines malformed versioned snapshots", async () => {
+    const repo = createLearningRepository({ get: async () => ({ version: 1, lessonProgress: "broken" }), set: async () => {}, del: async () => {} });
+    const loaded = await repo.load();
+    expect(loaded.state.lessonProgress).toEqual({});
+    expect(loaded.state.preferences).toEqual({ weeklyGoal: 3, motion: "system" });
+  });
 });

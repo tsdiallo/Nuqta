@@ -12,7 +12,7 @@ export function LessonClient({ lesson }: { lesson: Lesson }) {
   return <ExerciseRunner exercises={lesson.exercices} onComplete={async (results) => {
     const scored = results.reduce((sum, result) => sum + result.points * result.weight, 0);
     const weights = results.reduce((sum, result) => sum + result.weight, 0);
-    await completeLesson(lesson.id, weights ? scored / weights : 0);
+    await completeLesson(lesson.id, weights ? scored / weights : 0, lesson.lettres.map((letter) => letter.id));
     const errors = results.filter((result) => !result.correct).map((result) => {
       const exercise = lesson.exercices.find((entry) => entry.id === result.exerciseId);
       return { exerciseId: result.exerciseId, front: exercise?.arabe ?? exercise?.question ?? "Exercice", back: exercise?.explication ?? String(exercise?.reponse ?? "À revoir") };

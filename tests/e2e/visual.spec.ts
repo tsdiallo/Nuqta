@@ -24,7 +24,15 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
   await page.screenshot({ path: "artifacts/qa/qcm-390.png", fullPage: true });
 
   await page.goto("/lecon/n1u1l1");
-  await page.getByRole("button", { name: "Passer cet exercice" }).click();
+  await page.evaluate(async () => {
+    const request = indexedDB.open("keyval-store", 1);
+    const database = await new Promise<IDBDatabase>((resolve, reject) => { request.onupgradeneeded = () => request.result.createObjectStore("keyval"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const transaction = database.transaction("keyval", "readwrite");
+    transaction.objectStore("keyval").put({ version: 1, startedAt: new Date().toISOString(), lessonProgress: {}, levelTests: { n0: { bestScore: 1, passed: true } }, mastery: {}, srsCards: {}, preferences: { weeklyGoal: 3, motion: "system" } }, "nuqta:learning-state:v1");
+    await new Promise<void>((resolve, reject) => { transaction.oncomplete = () => resolve(); transaction.onerror = () => reject(transaction.error); });
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "ب" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByRole("button", { name: "bâ'" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();

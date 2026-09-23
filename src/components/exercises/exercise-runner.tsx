@@ -11,6 +11,12 @@ import { TraceExercise } from "./trace-exercise";
 
 type Feedback = { result: ExerciseResult; explanation?: string };
 
+export function buildChoiceOptions(exercise: Exercise, exercises: Exercise[]): string[] | undefined {
+  if (exercise.propositions?.length) return undefined;
+  if (exercise.type !== "ecoute_audio") return undefined;
+  return [...new Set([String(exercise.reponse ?? ""), ...exercises.filter((entry) => entry.type === "ecoute_audio").map((entry) => String(entry.reponse ?? ""))])].filter(Boolean).slice(0, 4);
+}
+
 export function ExerciseRunner({ exercises, onComplete, retryMistakes = true }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void; retryMistakes?: boolean }) {
   const [queue, setQueue] = useState(exercises);
   const [position, setPosition] = useState(0);
@@ -24,7 +30,7 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true }: 
   function answer(value: unknown) {
     const result = scoreExercise(exercise, value);
     setResults((current) => [...current, result]);
-    if (!result.correct && retryMistakes) setQueue((current) => [...current, exercise]);
+    if (!result.correct && !result.skipped && retryMistakes) setQueue((current) => [...current, exercise]);
     setFeedback({ result, explanation: exercise.explication });
   }
 
@@ -35,17 +41,18 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true }: 
     else onComplete(results);
   }
 
+  const audioChoices = buildChoiceOptions(exercise, exercises);
   const shared = { exercise, onAnswer: answer, disabled: feedback !== null };
   return (
     <div>
       <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-mastery transition-[width]" style={{ width: `${progress * 100}%` }} /></div>
       <p className="mt-3 text-right text-xs font-semibold text-muted">{position + 1}/{queue.length}</p>
       <div className="mt-5">
-        {exercise.type === "appariement" ? <MatchingExercise {...shared} /> : exercise.type === "composition" ? <CompositionExercise {...shared} /> : exercise.type === "tracage" ? <TraceExercise {...shared} /> : <ChoiceExercise {...shared} />}
+        {exercise.type === "appariement" ? <MatchingExercise {...shared} /> : exercise.type === "composition" ? <CompositionExercise {...shared} /> : exercise.type === "tracage" ? <TraceExercise {...shared} /> : <ChoiceExercise {...shared} choices={audioChoices} />}
       </div>
       {feedback && (
         <div role="status" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${feedback.result.correct ? "border-mastery/30 bg-[#E7F3EE]" : "border-saffron/30 bg-[#FFF3D8]"}`}>
-          <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong>{feedback.explanation && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
+          <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.skipped ? "Exercice non noté" : feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong>{feedback.explanation && !feedback.result.skipped && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
           <button type="button" onClick={continueLesson} className="mt-4 min-h-12 w-full rounded-2xl bg-ink font-semibold text-paper">Continuer</button>
         </div>
       )}

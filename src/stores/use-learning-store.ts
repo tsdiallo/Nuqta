@@ -12,7 +12,7 @@ type LearningStore = {
   storageMode: StorageMode;
   hydrated: boolean;
   hydrate(): Promise<void>;
-  completeLesson(lessonId: string, score: number): Promise<void>;
+  completeLesson(lessonId: string, score: number, contentIds?: string[]): Promise<void>;
   submitLevelTest(levelId: string, score: number): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
@@ -21,19 +21,25 @@ type LearningStore = {
 };
 
 export function createLearningStore(repository: LearningRepository) {
+  let hydrationPromise: Promise<void> | null = null;
   return create<LearningStore>((set, get) => ({
     learning: emptyLearningState(),
     storageMode: "persistent",
     hydrated: false,
     async hydrate() {
-      const loaded = await repository.load();
-      set({ learning: loaded.state, storageMode: loaded.mode, hydrated: true });
+      if (get().hydrated) return;
+      hydrationPromise ??= repository.load().then((loaded) => { set({ learning: loaded.state, storageMode: loaded.mode, hydrated: true }); });
+      await hydrationPromise;
     },
-    async completeLesson(lessonId, score) {
+    async completeLesson(lessonId, score, contentIds = []) {
+      if (!get().hydrated) await get().hydrate();
       const learning = get().learning;
       const previous = learning.lessonProgress[lessonId];
+      const mastery = { ...learning.mastery };
+      for (const id of contentIds) mastery[id] = mastery[id] === undefined ? score : (mastery[id] + score) / 2;
       const next = {
         ...learning,
+        mastery,
         lessonProgress: {
           ...learning.lessonProgress,
           [lessonId]: { completed: true, score: Math.max(previous?.score ?? 0, score), attempts: (previous?.attempts ?? 0) + 1 },
@@ -43,11 +49,13 @@ export function createLearningStore(repository: LearningRepository) {
       set({ learning: next, storageMode });
     },
     async submitLevelTest(levelId, score) {
+      if (!get().hydrated) await get().hydrate();
       const next = recordLevelTest(get().learning, levelId, score);
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },
     async recordExerciseErrors(items) {
+      if (!get().hydrated) await get().hydrate();
       const learning = get().learning;
       const now = new Date();
       const srsCards = { ...learning.srsCards };
@@ -60,6 +68,7 @@ export function createLearningStore(repository: LearningRepository) {
       set({ learning: next, storageMode });
     },
     async reviewSrsCard(cardId, rating, now = new Date()) {
+      if (!get().hydrated) await get().hydrate();
       const learning = get().learning;
       const card = learning.srsCards[cardId];
       if (!card) return;
@@ -68,6 +77,7 @@ export function createLearningStore(repository: LearningRepository) {
       set({ learning: next, storageMode });
     },
     async setPreference(key, value) {
+      if (!get().hydrated) await get().hydrate();
       const learning = get().learning;
       const next = { ...learning, preferences: { ...learning.preferences, [key]: value } };
       const storageMode = await repository.save(next);
@@ -75,7 +85,8 @@ export function createLearningStore(repository: LearningRepository) {
     },
     async reset() {
       await repository.reset();
-      set({ learning: emptyLearningState(), storageMode: "persistent" });
+      const loaded = await repository.load();
+      set({ learning: loaded.state, storageMode: loaded.mode, hydrated: true });
     },
   }));
 }

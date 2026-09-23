@@ -6,19 +6,21 @@ import type { Exercise } from "@/features/curriculum/schema";
 type Pair = Record<string, string>;
 
 export function MatchingExercise({ exercise, onAnswer, disabled }: { exercise: Exercise; onAnswer(answer: unknown): void; disabled: boolean }) {
-  const pairs = Array.isArray(exercise.reponses) ? exercise.reponses.filter((item): item is Pair => typeof item === "object" && item !== null) : [];
-  const [selected, setSelected] = useState<string[]>([]);
+  const pairs = Array.isArray(exercise.reponses) ? exercise.reponses.filter((item): item is Pair => typeof item === "object" && item !== null && Object.keys(item).length >= 2) : [];
+  const [selected, setSelected] = useState<Record<number, string>>({});
+  const options = [...new Set(pairs.map((pair) => Object.values(pair)[1]))];
+  const submittedPairs = () => pairs.map((pair, index) => {
+    const [leftKey, rightKey] = Object.keys(pair);
+    return { [leftKey]: pair[leftKey], [rightKey]: selected[index] };
+  });
   return (
     <div>
       <p className="text-sm text-muted">{exercise.consigne}</p>
       <h2 className="mt-4 font-serif text-2xl font-bold">{exercise.question}</h2>
       <div className="mt-6 grid gap-3">
-        {pairs.map((pair, index) => {
-          const label = Object.values(pair).join(" · ");
-          return <button key={`${label}-${index}`} type="button" disabled={disabled} onClick={() => setSelected((value) => value.includes(label) ? value.filter((entry) => entry !== label) : [...value, label])} className={`min-h-14 rounded-2xl border px-4 text-left ${selected.includes(label) ? "border-mastery bg-mastery/10" : "border-line bg-surface"}`}>{label}</button>;
-        })}
+        {pairs.map((pair, index) => { const left = Object.values(pair)[0]; return <label key={`${left}-${index}`} className="grid min-h-16 grid-cols-[1fr_1.4fr] items-center gap-3 rounded-2xl border border-line bg-surface px-4"><span className="text-xl font-semibold" dir="auto">{left}</span><select aria-label={`Association pour ${left}`} disabled={disabled} value={selected[index] ?? ""} onChange={(event) => setSelected((current) => ({ ...current, [index]: event.target.value }))} className="min-h-11 rounded-xl border border-line bg-paper px-3"><option value="">Choisir…</option>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>; })}
       </div>
-      <button type="button" disabled={disabled || pairs.length === 0} onClick={() => onAnswer(exercise.reponses)} className="mt-7 min-h-14 w-full rounded-2xl bg-ink px-5 font-semibold text-paper">Vérifier les associations</button>
+      <button type="button" disabled={disabled || pairs.length === 0 || Object.keys(selected).length !== pairs.length} onClick={() => onAnswer(submittedPairs())} className="mt-7 min-h-14 w-full rounded-2xl bg-ink px-5 font-semibold text-paper disabled:opacity-50">Vérifier les associations</button>
     </div>
   );
 }

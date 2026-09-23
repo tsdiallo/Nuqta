@@ -24,4 +24,12 @@ describe("trace evaluation", () => {
     const result = evaluateTrace([line(0, 1, 0, 0)], [line(0, 0, 0, 1)]);
     expect(result.reversed).toBe(true);
   });
+
+  it("preserves dot placement across a multi-stroke glyph", () => {
+    const bowl = line(0, 0.5, 1, 0.5);
+    const below = [line(0.45, 0.9, 0.55, 0.9)];
+    const above = [line(0.45, 0.1, 0.55, 0.1)];
+    expect(evaluateTrace([bowl, ...below], [bowl, ...below]).passed).toBe(true);
+    expect(evaluateTrace([bowl, ...above], [bowl, ...below]).passed).toBe(false);
+  });
 });

@@ -11,6 +11,7 @@ export function LevelTestRunner({ level }: { level: Level }) {
   const [seed] = useState(() => `${level.id}-${Date.now()}`);
   const [result, setResult] = useState<ReturnType<typeof calculateLevelScore> | null>(null);
   const submitLevelTest = useLearningStore((state) => state.submitLevelTest);
+  const recordExerciseErrors = useLearningStore((state) => state.recordExerciseErrors);
   const exercises = buildLevelTest(level, seed);
 
   if (result) return (
@@ -28,6 +29,11 @@ export function LevelTestRunner({ level }: { level: Level }) {
   return <ExerciseRunner exercises={exercises} retryMistakes={false} onComplete={async (results) => {
     const next = calculateLevelScore(results);
     await submitLevelTest(level.id, next.score);
+    const errors = results.filter((entry) => !entry.correct).map((entry) => {
+      const exercise = exercises.find((candidate) => candidate.id === entry.exerciseId);
+      return { exerciseId: entry.exerciseId, front: exercise?.arabe ?? exercise?.question ?? "Exercice", back: exercise?.explication ?? String(exercise?.reponse ?? "À revoir") };
+    });
+    if (errors.length) await recordExerciseErrors(errors);
     setResult(next);
   }} />;
 }

@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Exercise } from "@/features/curriculum/schema";
-import { ExerciseRunner } from "./exercise-runner";
+import raw from "../../../public/data/curriculum_arabe.json";
+import { parseCurriculum } from "@/features/curriculum/schema";
+import { buildChoiceOptions, ExerciseRunner } from "./exercise-runner";
 
 const fixtureQcm: Exercise = {
   id: "n0u1l1e3",
@@ -15,6 +17,14 @@ const fixtureQcm: Exercise = {
 };
 
 describe("ExerciseRunner", () => {
+  it("gives every curriculum audio exercise an answerable choice", () => {
+    const lessons = parseCurriculum(raw).niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons);
+    for (const lesson of lessons) for (const exercise of lesson.exercices.filter((entry) => entry.type === "ecoute_audio")) {
+      const choices = exercise.propositions?.length ? exercise.propositions : buildChoiceOptions(exercise, lesson.exercices);
+      if (exercise.reponse !== undefined) expect(choices).toContain(String(exercise.reponse));
+      else expect(choices).toEqual([]);
+    }
+  });
   it("includes the final answer when completing a sequence", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 export function ServiceWorkerRegistration() {
   useEffect(() => {
     document.documentElement.dataset.appReady = "true";
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") void navigator.serviceWorker.register("/sw-v2.js", { scope: "/", updateViaCache: "none" });
     return () => { delete document.documentElement.dataset.appReady; };
   }, []);
   return null;
