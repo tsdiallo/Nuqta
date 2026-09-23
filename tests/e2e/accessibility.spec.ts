@@ -26,10 +26,19 @@ test("Arabic text uses the loaded Noto Naskh font", async ({ page }) => {
   const font = await arabic.evaluate(async (node) => {
     await document.fonts.ready;
     const family = getComputedStyle(node).fontFamily;
-    return { family, loaded: document.fonts.check(`20px ${family}`), count: document.fonts.size };
+    const faces = await document.fonts.load(`20px ${family}`, node.textContent || "ج");
+    return { family, loaded: faces.some((face) => face.status === "loaded"), count: document.fonts.size };
   });
 
   expect(font.count).toBeGreaterThan(0);
   expect(font.loaded).toBe(true);
   expect(font.family).toMatch(/NotoNaskhArabic|Noto Naskh Arabic/i);
+});
+
+test("required PWA icons are publicly available", async ({ request }) => {
+  for (const path of ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  }
 });

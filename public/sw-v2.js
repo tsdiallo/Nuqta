@@ -1,5 +1,5 @@
 const CACHE = "nuqta-v2";
-const SHELL = ["/", "/parcours", "/revisions", "/profil", "/offline", "/data/curriculum_arabe.json", "/manifest.webmanifest", "/icons/nuqta.svg"];
+const SHELL = ["/", "/parcours", "/revisions", "/profil", "/offline", "/data/curriculum_arabe.json", "/manifest.webmanifest", "/icons/nuqta.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
 async function cacheRoute(cache, path) {
   try {
