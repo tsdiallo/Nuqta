@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: { tsconfigPaths: true },
   test: {
-    exclude: ["tests/e2e/**", "node_modules/**", ".next/**"],
+    exclude: ["tests/e2e/**", "node_modules/**", ".worktrees/**", ".next/**"],
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     globals: true,
