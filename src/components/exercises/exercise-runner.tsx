@@ -7,6 +7,7 @@ import { scoreExercise, type ExerciseResult } from "@/features/progress/scoring"
 import { ChoiceExercise } from "./choice-exercise";
 import { CompositionExercise } from "./composition-exercise";
 import { MatchingExercise } from "./matching-exercise";
+import { TraceExercise } from "./trace-exercise";
 
 type Feedback = { result: ExerciseResult; explanation?: string };
 
@@ -40,7 +41,7 @@ export function ExerciseRunner({ exercises, onComplete }: { exercises: Exercise[
       <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-mastery transition-[width]" style={{ width: `${progress * 100}%` }} /></div>
       <p className="mt-3 text-right text-xs font-semibold text-muted">{position + 1}/{queue.length}</p>
       <div className="mt-5">
-        {exercise.type === "appariement" ? <MatchingExercise {...shared} /> : exercise.type === "composition" ? <CompositionExercise {...shared} /> : exercise.type === "tracage" ? <div className="rounded-2xl border border-line bg-surface p-6 text-center text-muted">Le tracé guidé arrive à l’étape suivante.</div> : <ChoiceExercise {...shared} />}
+        {exercise.type === "appariement" ? <MatchingExercise {...shared} /> : exercise.type === "composition" ? <CompositionExercise {...shared} /> : exercise.type === "tracage" ? <TraceExercise {...shared} /> : <ChoiceExercise {...shared} />}
       </div>
       {feedback && (
         <div role="status" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${feedback.result.correct ? "border-mastery/30 bg-[#E7F3EE]" : "border-saffron/30 bg-[#FFF3D8]"}`}>

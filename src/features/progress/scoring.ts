@@ -14,6 +14,10 @@ function normalizeAnswer(value: unknown): string {
 }
 
 export function scoreExercise(exercise: Exercise, answer: unknown): ExerciseResult {
+  if (exercise.type === "tracage" && typeof answer === "object" && answer !== null && "passed" in answer) {
+    const correct = answer.passed === true;
+    return { exerciseId: exercise.id, correct, points: correct ? 1 : 0, weight: 2, errorTags: correct ? [] : [`trace:${exercise.id}`] };
+  }
   const expected = exercise.reponse ?? exercise.reponses;
   const correct = normalizeAnswer(answer) === normalizeAnswer(expected);
   return {
