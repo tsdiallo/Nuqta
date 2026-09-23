@@ -2,11 +2,14 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TraceCanvas } from "./trace-canvas";
+import { TraceExercise } from "@/components/exercises/trace-exercise";
+import type { Exercise } from "@/features/curriculum/schema";
 
 describe("TraceCanvas", () => {
   beforeEach(() => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-      scale: vi.fn(), clearRect: vi.fn(), setLineDash: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(),
+      scale: vi.fn(), clearRect: vi.fn(), setLineDash: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), fillText: vi.fn(),
+      getImageData: vi.fn(() => ({ width: 300, height: 300, data: new Uint8ClampedArray(300 * 300 * 4) })),
     } as unknown as CanvasRenderingContext2D);
   });
 
@@ -17,5 +20,20 @@ describe("TraceCanvas", () => {
     expect(screen.getByRole("button", { name: /effacer/i })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: /revoir le geste/i }));
     expect(screen.getByText(/suivez le guide/i)).toBeVisible();
+  });
+
+  it("renders a scoreable canvas for a letter without editorial strokes", () => {
+    const exercise = {
+      id: "trace-jim",
+      type: "tracage",
+      consigne: "Trace la lettre.",
+      question: "Reproduis ج.",
+      arabe: "ج",
+    } satisfies Exercise;
+
+    render(<TraceExercise exercise={exercise} onAnswer={vi.fn()} disabled={false} />);
+
+    expect(screen.getByLabelText("Zone de tracé")).toBeInTheDocument();
+    expect(screen.queryByText("Tracé guidé en préparation")).not.toBeInTheDocument();
   });
 });

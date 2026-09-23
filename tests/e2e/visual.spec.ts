@@ -60,3 +60,62 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
   await expect(page.getByRole("button", { name: "Vérifier mon tracé" })).toBeEnabled();
   await page.screenshot({ path: "artifacts/qa/trace-390.png", fullPage: true });
 });
+
+test("offers a pointer-driven trace for a letter without an editorial guide", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/lecon/n2u1l1");
+  await page.evaluate(async () => {
+    const request = indexedDB.open("keyval-store", 1);
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onupgradeneeded = () => request.result.createObjectStore("keyval");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const transaction = database.transaction("keyval", "readwrite");
+    transaction.objectStore("keyval").put(
+      {
+        version: 1,
+        startedAt: new Date().toISOString(),
+        lessonProgress: {},
+        levelTests: {
+          n0: { bestScore: 1, passed: true },
+          n1: { bestScore: 1, passed: true },
+        },
+        mastery: {},
+        srsCards: {},
+        preferences: { weeklyGoal: 3, motion: "system" },
+      },
+      "nuqta:learning-state:v1",
+    );
+    await new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    });
+  });
+  await page.reload();
+
+  while (await page.getByRole("button", { name: "Notion suivante" }).count()) {
+    await page.getByRole("button", { name: "Notion suivante" }).click();
+  }
+  await page.getByRole("button", { name: "Commencer les exercices" }).click();
+  await page.getByRole("button", { name: "ج" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "djîm" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "isolée" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+
+  const canvas = page.getByLabel("Zone de tracé");
+  await expect(canvas).toBeVisible();
+  await expect(page.getByText("Tracé guidé en préparation")).toHaveCount(0);
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  if (!box) return;
+  await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.35);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.7, { steps: 12 });
+  await page.waitForTimeout(90);
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Vérifier mon tracé" })).toBeEnabled();
+  await page.screenshot({ path: "artifacts/qa/trace-jim-390.png", fullPage: true });
+});
