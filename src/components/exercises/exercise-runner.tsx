@@ -1,16 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { Check, X } from "lucide-react";
 import type { Exercise } from "@/features/curriculum/schema";
 import { scoreExercise, type ExerciseResult } from "@/features/progress/scoring";
 import { ChoiceExercise } from "./choice-exercise";
 import { CompositionExercise } from "./composition-exercise";
 import { MatchingExercise } from "./matching-exercise";
-import { TraceExercise } from "./trace-exercise";
+import { TraceExerciseLoading } from "./trace-exercise-loading";
 import { ARABIC_LETTER_AUDIO } from "@/features/audio/catalog";
 
 type Feedback = { result: ExerciseResult; explanation?: string };
+
+const TraceExercise = dynamic(
+  () => import("./trace-exercise").then((module) => module.TraceExercise),
+  { loading: TraceExerciseLoading },
+);
 
 export function buildChoiceOptions(exercise: Exercise, exercises: Exercise[], alphabet = Object.keys(ARABIC_LETTER_AUDIO)): string[] | undefined {
   if (exercise.type !== "ecoute_audio") return undefined;
