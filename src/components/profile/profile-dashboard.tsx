@@ -1,0 +1,15 @@
+"use client";
+
+import { HardDrive } from "lucide-react";
+import { getOverallMastery, getWeakContentIds } from "@/features/progress/model";
+import { downloadLearningExport } from "@/features/storage/export";
+import { useLearningStore } from "@/stores/use-learning-store";
+import { DataControls } from "./data-controls";
+import { MasterySummary } from "./mastery-summary";
+
+export function ProfileDashboard() {
+  const learning = useLearningStore((state) => state.learning);
+  const storageMode = useLearningStore((state) => state.storageMode);
+  const reset = useLearningStore((state) => state.reset);
+  return <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-saffron">Progression locale</p><h1 className="mt-2 font-serif text-3xl font-bold">Profil</h1><MasterySummary mastery={getOverallMastery(learning)} weakIds={getWeakContentIds(learning)} /><div className="mt-5 flex min-h-16 items-center gap-4 rounded-2xl border border-line bg-surface px-4"><HardDrive size={21} /><div><strong className="text-sm">{storageMode === "persistent" ? "Stockage local actif" : "Session temporaire"}</strong><p className="mt-1 text-xs text-muted">{storageMode === "persistent" ? "Les progrès persistent après fermeture." : "Le navigateur refuse le stockage permanent."}</p></div></div><DataControls onExport={() => downloadLearningExport(learning)} onReset={reset} /></div>;
+}
