@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, ChevronRight, LockKeyhole } from "lucide-react";
+import type { ElementType } from "react";
 import type { Level } from "@/features/curriculum/schema";
 import type { LessonProgress } from "@/features/storage/types";
 import { MixedText } from "@/components/arabic/mixed-text";
@@ -16,8 +17,8 @@ function levelProgress(level: Level, progress: Record<string, LessonProgress>) {
   return { complete, total: lessons.length, ratio: lessons.length ? complete / lessons.length : 0 };
 }
 
-export function LevelTitle({ title, className }: { title: string; className?: string }) {
-  return <MixedText className={className}>{title}</MixedText>;
+export function LevelTitle({ title, className, as }: { title: string; className?: string; as?: ElementType }) {
+  return <MixedText as={as} className={className}>{title}</MixedText>;
 }
 
 export function LevelPath({ levels, unlockedIds, progress }: LevelPathProps) {

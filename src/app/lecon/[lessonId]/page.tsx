@@ -6,6 +6,7 @@ import { buildCurriculumIndex } from "@/features/curriculum/indexer";
 import { parseCurriculum } from "@/features/curriculum/schema";
 import { LessonClient } from "@/components/exercises/lesson-client";
 import { ProgressGate } from "@/components/navigation/progress-gate";
+import { MixedText } from "@/components/arabic/mixed-text";
 
 const curriculum = parseCurriculum(raw);
 const index = buildCurriculumIndex(curriculum);
@@ -18,7 +19,7 @@ export default async function LessonPage(props: PageProps<"/lecon/[lessonId]">) 
   if (!level) notFound();
   return (
     <ProgressGate prerequisiteIds={level.prerequis}><main className="mx-auto min-h-dvh w-full max-w-[430px] bg-paper px-5 pb-32 pt-5">
-      <header className="flex items-center gap-3 border-b border-line pb-4"><Link href="/parcours" aria-label="Retour au parcours" className="grid size-12 place-items-center rounded-full"><ArrowLeft /></Link><div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Leçon</p><h1 className="font-serif text-xl font-bold">{lesson.titre}</h1></div></header>
+      <header className="flex items-center gap-3 border-b border-line pb-4"><Link href="/parcours" aria-label="Retour au parcours" className="grid size-12 place-items-center rounded-full"><ArrowLeft /></Link><div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Leçon</p><MixedText as="h1" className="font-serif text-xl font-bold">{lesson.titre}</MixedText></div></header>
       <section className="mt-6"><LessonClient lesson={lesson} /></section>
     </main></ProgressGate>
   );
