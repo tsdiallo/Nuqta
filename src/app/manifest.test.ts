@@ -14,7 +14,12 @@ describe("PWA icons", () => {
 
     for (const [src, sizes] of expected) {
       expect(icons).toEqual(expect.arrayContaining([expect.objectContaining({ src, sizes, type: "image/png" })]));
-      expect(fs.statSync(path.join(process.cwd(), "public", src)).size).toBeGreaterThan(1_000);
+      const bytes = fs.readFileSync(path.join(process.cwd(), "public", src));
+      expect(bytes.length).toBeGreaterThan(1_000);
+      expect(bytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      const [width, height] = sizes.split("x").map(Number);
+      expect(bytes.readUInt32BE(16)).toBe(width);
+      expect(bytes.readUInt32BE(20)).toBe(height);
     }
   });
 });
