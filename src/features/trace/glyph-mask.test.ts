@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateGlyphTrace, type GlyphMask } from "./glyph-mask";
+import { evaluateGlyphTrace, glyphMaskFromDevicePixels, type GlyphMask } from "./glyph-mask";
 
 describe("glyph-mask trace evaluation", () => {
   const mask: GlyphMask = {
@@ -17,5 +17,17 @@ describe("glyph-mask trace evaluation", () => {
   it("rejects a distant stroke", () => {
     const result = evaluateGlyphTrace([[{ x: 5, y: 5 }, { x: 5, y: 90 }]], mask);
     expect(result.passed).toBe(false);
+  });
+
+  it.each([2, 3])("normalizes a DPR %i backing store into CSS coordinates", (dpr) => {
+    const width = 100 * dpr;
+    const height = 100 * dpr;
+    const data = new Uint8ClampedArray(width * height * 4);
+    data[((50 * dpr) * width + (20 * dpr)) * 4 + 3] = 255;
+    const result = glyphMaskFromDevicePixels({ width, height, data } as ImageData, dpr, 1);
+
+    expect(result.width).toBe(100);
+    expect(result.height).toBe(100);
+    expect(result.points).toContainEqual({ x: 20, y: 50 });
   });
 });

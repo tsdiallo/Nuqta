@@ -40,6 +40,16 @@ export function glyphMaskFromImageData(image: ImageData, step = 4): GlyphMask {
   return { width: image.width, height: image.height, points };
 }
 
+export function glyphMaskFromDevicePixels(image: ImageData, devicePixelRatio: number, cssStep = 4): GlyphMask {
+  const dpr = Math.max(1, devicePixelRatio);
+  const mask = glyphMaskFromImageData(image, Math.max(1, Math.round(cssStep * dpr)));
+  return {
+    width: image.width / dpr,
+    height: image.height / dpr,
+    points: mask.points.map((point) => ({ x: point.x / dpr, y: point.y / dpr })),
+  };
+}
+
 export function evaluateGlyphTrace(strokes: Stroke[], mask: GlyphMask, tolerance = 14): TraceEvaluation {
   const inputPoints = strokes.flat();
   if (!inputPoints.length || !mask.points.length) return { score: 0, passed: false, reversed: false, missingStrokes: 0 };

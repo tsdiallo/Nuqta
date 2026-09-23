@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { acceptStroke, evaluateTrace, type TraceEvaluation } from "@/features/trace/evaluate";
 import type { Point, Stroke } from "@/features/trace/geometry";
-import { evaluateGlyphTrace, glyphMaskFromImageData, type GlyphMask } from "@/features/trace/glyph-mask";
+import { evaluateGlyphTrace, glyphMaskFromDevicePixels, type GlyphMask } from "@/features/trace/glyph-mask";
 
 type TraceCanvasProps = {
   reference?: Stroke[];
@@ -53,7 +53,7 @@ export function TraceCanvas({ reference = [], targetGlyph, onChange }: TraceCanv
       context.textBaseline = "middle";
       context.fillText(targetGlyph, width / 2, height / 2);
       context.globalAlpha = 1;
-      try { glyphMask.current = glyphMaskFromImageData(context.getImageData(0, 0, Math.round(width), Math.round(height))); } catch { glyphMask.current = null; }
+      try { glyphMask.current = glyphMaskFromDevicePixels(context.getImageData(0, 0, canvas.width, canvas.height), dpr); } catch { glyphMask.current = null; }
     }
     context.setLineDash([]);
     context.strokeStyle = "#082E4A";
