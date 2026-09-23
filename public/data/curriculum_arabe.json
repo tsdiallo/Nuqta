@@ -92,7 +92,7 @@
                   "nom": "alif",
                   "nom_arabe": "أَلِف",
                   "translitteration": "' / â",
-                  "prononciation": "coup de glotte léger ou voyelle longue « â » ; comme le « a » allongé de « pâte »",
+                  "prononciation": "voyelle longue « â » (et support de la hamza en début de mot) ; le coup de glotte est la hamza ء, enseignée plus tard",
                   "audio": "audio/lettres/alif.mp3",
                   "formes": {
                     "isolee": "ا",
@@ -109,7 +109,7 @@
                     {
                       "ar": "أَنَا",
                       "fr": "anâ",
-                      "sens": "moi"
+                      "sens": "je"
                     }
                   ]
                 },
@@ -441,7 +441,7 @@
             },
             {
               "id": "n0u2l2",
-              "titre": "Lettres 11 à 20 (ز → ق)",
+              "titre": "Lettres 11 à 20 (ز → ف)",
               "lettres": [
                 {
                   "id": "lettre_z",
@@ -520,7 +520,7 @@
                   "exemples": [
                     {
                       "ar": "شَمْس",
-                      "fr": "shams",
+                      "fr": "chams",
                       "sens": "soleil"
                     }
                   ]
@@ -798,7 +798,7 @@
             },
             {
               "id": "n0u2l3",
-              "titre": "Lettres 21 à 28 (ك → ي)",
+              "titre": "Lettres 21 à 28 (ق → ي)",
               "lettres": [
                 {
                   "id": "lettre_q",
@@ -967,7 +967,7 @@
                   "lettre": "و",
                   "nom": "wâw",
                   "nom_arabe": "وَاو",
-                  "translitteration": "w / ou",
+                  "translitteration": "w / oû",
                   "prononciation": "comme le « w » anglais de « water », ou la voyelle longue « oû »",
                   "audio": "audio/lettres/waw.mp3",
                   "formes": {
@@ -1059,7 +1059,7 @@
                     },
                     {
                       "lettre": "و",
-                      "translitteration": "w / ou"
+                      "translitteration": "w / oû"
                     },
                     {
                       "lettre": "ي",
@@ -1104,7 +1104,7 @@
                   "nom": "alif",
                   "nom_arabe": "أَلِف",
                   "translitteration": "' / â",
-                  "prononciation": "coup de glotte léger ou voyelle longue « â » ; comme le « a » allongé de « pâte »",
+                  "prononciation": "voyelle longue « â » (et support de la hamza en début de mot) ; le coup de glotte est la hamza ء, enseignée plus tard",
                   "audio": "audio/lettres/alif.mp3",
                   "formes": {
                     "isolee": "ا",
@@ -1121,7 +1121,7 @@
                     {
                       "ar": "أَنَا",
                       "fr": "anâ",
-                      "sens": "moi"
+                      "sens": "je"
                     }
                   ]
                 },
@@ -1240,7 +1240,7 @@
                   "lettre": "و",
                   "nom": "wâw",
                   "nom_arabe": "وَاو",
-                  "translitteration": "w / ou",
+                  "translitteration": "w / oû",
                   "prononciation": "comme le « w » anglais de « water », ou la voyelle longue « oû »",
                   "audio": "audio/lettres/waw.mp3",
                   "formes": {
@@ -1301,7 +1301,7 @@
                     "3"
                   ],
                   "reponse": "2",
-                  "explication": "Une lettre non-attachable n'a que la forme isolée/finale et finale/médiane (ex : د / ـد)."
+                  "explication": "Une lettre non-attachable n'a que la forme isolée/initiale et médiane/finale (ex : د / ـد)."
                 }
               ]
             }
@@ -2478,7 +2478,7 @@
                   "nom": "alif",
                   "nom_arabe": "أَلِف",
                   "translitteration": "' / â",
-                  "prononciation": "coup de glotte léger ou voyelle longue « â » ; comme le « a » allongé de « pâte »",
+                  "prononciation": "voyelle longue « â » (et support de la hamza en début de mot) ; le coup de glotte est la hamza ء, enseignée plus tard",
                   "audio": "audio/lettres/alif.mp3",
                   "formes": {
                     "isolee": "ا",
@@ -2495,7 +2495,7 @@
                     {
                       "ar": "أَنَا",
                       "fr": "anâ",
-                      "sens": "moi"
+                      "sens": "je"
                     }
                   ]
                 },
@@ -2504,7 +2504,7 @@
                   "lettre": "و",
                   "nom": "wâw",
                   "nom_arabe": "وَاو",
-                  "translitteration": "w / ou",
+                  "translitteration": "w / oû",
                   "prononciation": "comme le « w » anglais de « water », ou la voyelle longue « oû »",
                   "audio": "audio/lettres/waw.mp3",
                   "formes": {
@@ -4354,7 +4354,7 @@
                   "exemples": [
                     {
                       "ar": "شَمْس",
-                      "fr": "shams",
+                      "fr": "chams",
                       "sens": "soleil"
                     }
                   ]
@@ -4710,12 +4710,12 @@
                   "consigne": "Lis le mot vocalisé et choisis sa translittération.",
                   "question": "Comment se lit ce mot ?",
                   "propositions": [
-                    "shams"
+                    "chams"
                   ],
-                  "reponse": "shams",
-                  "explication": "شَمْس = shams (« soleil »).",
+                  "reponse": "chams",
+                  "explication": "شَمْس = chams (« soleil »).",
                   "arabe": "شَمْس",
-                  "francais": "shams"
+                  "francais": "chams"
                 },
                 {
                   "id": "n7u4l1e3",
@@ -4762,12 +4762,12 @@
                   "consigne": "Lis le mot vocalisé et choisis sa translittération.",
                   "question": "Comment se lit ce mot ?",
                   "propositions": [
-                    "shabâb"
+                    "chabâb"
                   ],
-                  "reponse": "shabâb",
-                  "explication": "شَبَاب = shabâb (« jeunesse »).",
+                  "reponse": "chabâb",
+                  "explication": "شَبَاب = chabâb (« jeunesse »).",
                   "arabe": "شَبَاب",
-                  "francais": "shabâb"
+                  "francais": "chabâb"
                 },
                 {
                   "id": "n7u4l1e7",
@@ -6259,12 +6259,12 @@
                   "consigne": "Lis le mot vocalisé et choisis sa translittération.",
                   "question": "Comment se lit ce mot ?",
                   "propositions": [
-                    "shahîd"
+                    "chahîd"
                   ],
-                  "reponse": "shahîd",
-                  "explication": "شَهِيد = shahîd (« témoin »).",
+                  "reponse": "chahîd",
+                  "explication": "شَهِيد = chahîd (« témoin »).",
                   "arabe": "شَهِيد",
-                  "francais": "shahîd"
+                  "francais": "chahîd"
                 },
                 {
                   "id": "n10u3l1e9",
@@ -6459,12 +6459,12 @@
                   "consigne": "Lis le mot avec hamza finale.",
                   "question": "Comment se lit شَيْءٌ ?",
                   "propositions": [
-                    "shay'oun",
-                    "shayoun",
-                    "shay'an"
+                    "chay'oun",
+                    "chayoun",
+                    "chay'an"
                   ],
-                  "reponse": "shay'oun",
-                  "explication": "شَيْءٌ = shay'oun (chose) : hamza isolée en fin de mot.",
+                  "reponse": "chay'oun",
+                  "explication": "شَيْءٌ = chay'oun (chose) : hamza isolée en fin de mot.",
                   "arabe": "شَيْءٌ"
                 }
               ]
@@ -6826,7 +6826,7 @@
                   "propositions": [
                     "ihdinâ S-SirâTa l-moustaqîma",
                     "ihdinâSirâTa",
-                    "ihdinâ S-SirâT l-moustaqîm"
+                    "ihdinâ S-SirâT l-moustaqîma"
                   ],
                   "reponse": "ihdinâ S-SirâTa l-moustaqîma",
                   "explication": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ = « guide-nous dans le droit chemin » (al-FâtiHah).",
@@ -6956,12 +6956,12 @@
                   "consigne": "Lis le mot vocalisé et choisis sa translittération.",
                   "question": "Comment se lit ce mot ?",
                   "propositions": [
-                    "ihdinâ S-SirâTa l-moustaqîm"
+                    "ihdinâ S-SirâTa l-moustaqîma"
                   ],
-                  "reponse": "ihdinâ S-SirâTa l-moustaqîm",
-                  "explication": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ = ihdinâ S-SirâTa l-moustaqîm (« Guide-nous dans le droit chemin »).",
+                  "reponse": "ihdinâ S-SirâTa l-moustaqîma",
+                  "explication": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ = ihdinâ S-SirâTa l-moustaqîma (« Guide-nous dans le droit chemin »).",
                   "arabe": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
-                  "francais": "ihdinâ S-SirâTa l-moustaqîm"
+                  "francais": "ihdinâ S-SirâTa l-moustaqîma"
                 }
               ]
             }
@@ -7076,8 +7076,8 @@
                     "al-Hamdou lillâh"
                   ],
                   "reponse": "al-Hamdou lillâh",
-                  "explication": "اَلْحَمْدُ لِلَّهِ = al-Hamdou lillâh (« Louange à Allah »).",
-                  "arabe": "اَلْحَمْدُ لِلَّهِ",
+                  "explication": "الْحَمْدُ لِلَّهِ = al-Hamdou lillâh (« Louange à Allah »).",
+                  "arabe": "الْحَمْدُ لِلَّهِ",
                   "francais": "al-Hamdou lillâh"
                 },
                 {
@@ -7102,8 +7102,8 @@
                     "allâhoumma Salli `alâ mouHammad"
                   ],
                   "reponse": "allâhoumma Salli `alâ mouHammad",
-                  "explication": "اَللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ = allâhoumma Salli `alâ mouHammad (« Ô Allah, prie sur Muhammad »).",
-                  "arabe": "اَللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
+                  "explication": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ = allâhoumma Salli `alâ mouHammad (« Ô Allah, prie sur Muhammad »).",
+                  "arabe": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
                   "francais": "allâhoumma Salli `alâ mouHammad"
                 }
               ]
