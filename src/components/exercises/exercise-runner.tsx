@@ -31,7 +31,15 @@ export function buildChoiceOptions(exercise: Exercise, exercises: Exercise[], al
     const offset = [...exercise.id].reduce((sum, character) => sum + character.codePointAt(0)!, 0) % alphabet.length;
     for (let index = 0; index < alphabet.length; index += 1) candidates.push(alphabet[(offset + index) % alphabet.length]);
   }
-  return [...new Set(candidates)].filter(Boolean).slice(0, 4);
+  const choices = [...new Set(candidates)].filter(Boolean).slice(0, 4);
+  if (exercise.propositions?.length) return choices;
+  let seed = [...exercise.id].reduce((sum, character) => (sum * 31 + character.codePointAt(0)!) >>> 0, 2166136261);
+  for (let index = choices.length - 1; index > 0; index -= 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const swap = seed % (index + 1);
+    [choices[index], choices[swap]] = [choices[swap], choices[index]];
+  }
+  return choices;
 }
 
 export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, onReviewCourse }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void; retryMistakes?: boolean; onReviewCourse?: () => void }) {

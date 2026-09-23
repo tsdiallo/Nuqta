@@ -48,6 +48,26 @@ describe("ExerciseRunner", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Bonne réponse !");
     expect(screen.queryByText("Continuer sans notation")).not.toBeInTheDocument();
   });
+
+  it("varies the correct position in generated listening choices", () => {
+    const positions = ["listen-a", "listen-b", "listen-c", "listen-d"].map((id) => {
+      const exercise = { id, type: "ecoute_audio", reponse: "ن", consigne: "Écoute", question: "Quelle lettre ?" } satisfies Exercise;
+      return buildChoiceOptions(exercise, [exercise])?.indexOf("ن");
+    });
+
+    expect(new Set(positions).size).toBeGreaterThan(1);
+    expect(positions.some((position) => position !== 0)).toBe(true);
+  });
+
+  it("isolates Arabic runs inside mixed exercise copy", () => {
+    const exercise = { ...fixtureQcm, id: "mixed", question: "Que signifie السَّلَامُ عَلَيْكُمْ ?" };
+    render(<ExerciseRunner exercises={[exercise]} onComplete={vi.fn()} />);
+
+    const heading = screen.getByRole("heading", { name: /Que signifie/ });
+    expect(heading).toHaveTextContent(exercise.question);
+    expect(heading.querySelector("bdi")).toHaveAttribute("lang", "ar");
+    expect(heading.querySelector("bdi")).toHaveAttribute("dir", "rtl");
+  });
   it("includes the final answer when completing a sequence", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
