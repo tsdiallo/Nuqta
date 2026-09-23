@@ -11,3 +11,15 @@ test("opens an unvisited lesson from the precached curriculum while offline", as
 
   await expect(page.getByRole("heading", { name: "On écrit de droite à gauche" })).toBeVisible();
 });
+
+test("shows the offline experience for an unknown offline route", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await context.setOffline(true);
+
+  await page.goto("/route-qui-nexiste-pas");
+
+  await expect(page.getByRole("heading", { name: "Vous êtes hors ligne" })).toBeVisible();
+  await expect(page.getByText("This page could not be found")).toHaveCount(0);
+});

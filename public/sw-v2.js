@@ -1,5 +1,6 @@
-const CACHE = "nuqta-v2";
-const SHELL = ["/", "/parcours", "/revisions", "/profil", "/offline", "/data/curriculum_arabe.json", "/manifest.webmanifest", "/icons/nuqta.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+const CACHE = "nuqta-v3";
+const AUDIO = ["alif", "ba", "ta", "tha", "jim", "ha-emphatic", "kha", "dal", "dhal", "ra", "zay", "sin", "shin", "sad", "dad", "tah", "zah", "ayn", "ghayn", "fa", "qaf", "kaf", "lam", "mim", "nun", "ha", "waw", "ya"].map((name) => `/audio/lettres/${name}.mp3`);
+const SHELL = ["/", "/parcours", "/revisions", "/profil", "/offline", "/data/curriculum_arabe.json", "/manifest.webmanifest", "/icons/nuqta.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/audio/voyelles/ba-bou-bi.mp3", ...AUDIO];
 
 async function cacheRoute(cache, path) {
   try {
@@ -38,6 +39,7 @@ self.addEventListener("fetch", (event) => {
     try {
       const response = await fetch(event.request);
       if (response.ok) await cache.put(event.request, response.clone());
+      if (response.status === 404 && event.request.mode === "navigate" && !self.navigator.onLine) return (await cache.match("/offline")) || response;
       return response;
     } catch {
       const exact = await cache.match(event.request);
