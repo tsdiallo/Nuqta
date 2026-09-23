@@ -24,6 +24,18 @@ test("opens a precached level through a client link while offline", async ({ pag
   await expect(page.getByRole("heading", { name: "Découverte et alphabet" })).toBeVisible();
 });
 
+test("opens a non-prefetched precached lesson through a client link while offline", async ({ page, context }) => {
+  await page.goto("/parcours/n0");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await context.setOffline(true);
+
+  await page.getByRole("link", { name: /Lettres 11 à 20/ }).click();
+
+  await expect(page).toHaveURL(/\/lecon\/n0u2l2$/);
+  await expect(page.getByRole("heading", { name: "Lettres 11 à 20 (ز → ف)" })).toBeVisible();
+});
+
 test("shows the offline experience for an unknown offline route", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
