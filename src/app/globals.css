@@ -20,7 +20,7 @@
   --color-line: var(--line);
   --color-muted: var(--muted);
   --font-sans: "Aptos", "Segoe UI", system-ui, sans-serif;
-  --font-arabic: "Noto Naskh Arabic", "Traditional Arabic", "Segoe UI", Tahoma, serif;
+  --font-arabic: var(--font-noto-naskh-arabic), "Noto Naskh Arabic", "Traditional Arabic", "Segoe UI", Tahoma, serif;
 }
 
 * { box-sizing: border-box; }

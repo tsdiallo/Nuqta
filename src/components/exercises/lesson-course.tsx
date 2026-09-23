@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { ArabicText } from "@/components/arabic/arabic-text";
+import { MixedText } from "@/components/arabic/mixed-text";
 import { AudioButton } from "@/components/arabic/audio-button";
 import type { LessonSlide } from "@/features/curriculum/lesson-content";
 
@@ -24,7 +25,7 @@ export function LessonCourse({ title, slides, onStart, actionLabel = "Commencer 
         <p className="mt-4 leading-7 text-muted">{slide.body}</p>
         {slide.audio && <div className="mt-5 flex justify-center"><AudioButton text={slide.arabic ?? slide.title} slug={slide.audio} /></div>}
         {slide.forms && <div className="mt-6 grid grid-cols-2 gap-3">{Object.entries(slide.forms).map(([name, value]) => <div key={name} className="rounded-2xl bg-paper p-3 text-center"><span className="text-xs text-muted">{formLabels[name] ?? name}</span><ArabicText as="div" className="mt-1 text-4xl">{value}</ArabicText></div>)}</div>}
-        {slide.example && <div className="mt-6 rounded-2xl bg-[#E7F3EE] p-4"><p className="text-xs font-bold uppercase tracking-[0.08em] text-[#14665E]">Exemple</p><p className="mt-2 text-lg font-semibold" dir="auto">{slide.example}</p>{slide.exampleMeaning && <p className="mt-1 text-sm text-muted">{slide.exampleMeaning}</p>}</div>}
+        {slide.example && <div className="mt-6 rounded-2xl bg-[#E7F3EE] p-4"><p className="text-xs font-bold uppercase tracking-[0.08em] text-[#14665E]">Exemple</p><MixedText as="p" className="mt-2 text-xl font-semibold">{slide.example}</MixedText>{slide.exampleMeaning && <p className="mt-1 text-sm text-muted">{slide.exampleMeaning}</p>}</div>}
       </div>
       <div className="mt-5 grid grid-cols-[auto_1fr] gap-3">
         <button type="button" aria-label="Notion précédente" disabled={index === 0} onClick={() => setIndex((current) => current - 1)} className="grid size-14 place-items-center rounded-2xl border border-line bg-surface disabled:opacity-35"><ArrowLeft aria-hidden /></button>

@@ -9,7 +9,7 @@ type ArabicTextProps = {
 
 export function ArabicText({ as: Tag = "bdi", className, children }: ArabicTextProps) {
   return (
-    <Tag dir="rtl" lang="ar" className={clsx("font-arabic leading-[1.8]", className)}>
+    <Tag dir="rtl" lang="ar" className={clsx("font-arabic text-[20px] leading-[1.8]", className)}>
       {children}
     </Tag>
   );

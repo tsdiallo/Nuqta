@@ -17,3 +17,19 @@ for (const route of ["/", "/parcours", "/profil", "/lecon/n0u1l1"]) {
     expect(pageErrors).toEqual([]);
   });
 }
+
+test("Arabic text uses the loaded Noto Naskh font", async ({ page }) => {
+  await page.goto("/lecon/n0u2l1");
+  const arabic = page.locator('[lang="ar"]').first();
+  await expect(arabic).toBeVisible();
+
+  const font = await arabic.evaluate(async (node) => {
+    await document.fonts.ready;
+    const family = getComputedStyle(node).fontFamily;
+    return { family, loaded: document.fonts.check(`20px ${family}`), count: document.fonts.size };
+  });
+
+  expect(font.count).toBeGreaterThan(0);
+  expect(font.loaded).toBe(true);
+  expect(font.family).toMatch(/NotoNaskhArabic|Noto Naskh Arabic/i);
+});

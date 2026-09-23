@@ -8,5 +8,6 @@ describe("ArabicText", () => {
     const text = screen.getByText("السَّلَامُ ١");
     expect(text).toHaveAttribute("lang", "ar");
     expect(text).toHaveAttribute("dir", "rtl");
+    expect(text).toHaveClass("font-arabic", "text-[20px]");
   });
 });
