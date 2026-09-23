@@ -1,13 +1,13 @@
-import { Volume2 } from "lucide-react";
 import type { Exercise } from "@/features/curriculum/schema";
 import { ArabicText } from "@/components/arabic/arabic-text";
+import { AudioButton } from "@/components/arabic/audio-button";
 
 export function ChoiceExercise({ exercise, onAnswer, disabled }: { exercise: Exercise; onAnswer(answer: string): void; disabled: boolean }) {
   const choices = exercise.propositions ?? [];
   return (
     <div>
       <p className="text-sm leading-6 text-muted">{exercise.consigne}</p>
-      {exercise.audio && <button type="button" aria-label="Écouter" className="mx-auto mt-7 grid size-16 place-items-center rounded-full bg-surface text-ink shadow-sm"><Volume2 size={29} /></button>}
+      {exercise.audio && <div className="mt-7"><AudioButton text={exercise.arabe ?? exercise.question} slug={exercise.audio} /></div>}
       {exercise.arabe && <ArabicText as="div" className="my-6 text-center text-6xl text-ink">{exercise.arabe}</ArabicText>}
       <h2 className="mt-5 font-serif text-2xl font-bold leading-tight">{exercise.question}</h2>
       {choices.length ? (
