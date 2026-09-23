@@ -10,3 +10,6 @@ test-results/
 *.log
 .superpowers/
 .worktrees/
+
+.vercel/
+.env*.local
