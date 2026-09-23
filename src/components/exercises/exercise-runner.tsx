@@ -1,0 +1,53 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Check, X } from "lucide-react";
+import type { Exercise } from "@/features/curriculum/schema";
+import { scoreExercise, type ExerciseResult } from "@/features/progress/scoring";
+import { ChoiceExercise } from "./choice-exercise";
+import { CompositionExercise } from "./composition-exercise";
+import { MatchingExercise } from "./matching-exercise";
+
+type Feedback = { result: ExerciseResult; explanation?: string };
+
+export function ExerciseRunner({ exercises, onComplete }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void }) {
+  const [queue, setQueue] = useState(exercises);
+  const [position, setPosition] = useState(0);
+  const [results, setResults] = useState<ExerciseResult[]>([]);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const exercise = queue[position];
+  const progress = useMemo(() => queue.length ? (position + 1) / queue.length : 1, [position, queue.length]);
+
+  if (!exercise) return <p className="text-muted">Cette leçon ne contient aucun exercice.</p>;
+
+  function answer(value: unknown) {
+    const result = scoreExercise(exercise, value);
+    setResults((current) => [...current, result]);
+    if (!result.correct) setQueue((current) => [...current, exercise]);
+    setFeedback({ result, explanation: exercise.explication });
+  }
+
+  function continueLesson() {
+    const nextPosition = position + 1;
+    setFeedback(null);
+    if (nextPosition < queue.length) setPosition(nextPosition);
+    else onComplete(results);
+  }
+
+  const shared = { exercise, onAnswer: answer, disabled: feedback !== null };
+  return (
+    <div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-mastery transition-[width]" style={{ width: `${progress * 100}%` }} /></div>
+      <p className="mt-3 text-right text-xs font-semibold text-muted">{position + 1}/{queue.length}</p>
+      <div className="mt-5">
+        {exercise.type === "appariement" ? <MatchingExercise {...shared} /> : exercise.type === "composition" ? <CompositionExercise {...shared} /> : exercise.type === "tracage" ? <div className="rounded-2xl border border-line bg-surface p-6 text-center text-muted">Le tracé guidé arrive à l’étape suivante.</div> : <ChoiceExercise {...shared} />}
+      </div>
+      {feedback && (
+        <div role="status" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${feedback.result.correct ? "border-mastery/30 bg-[#E7F3EE]" : "border-saffron/30 bg-[#FFF3D8]"}`}>
+          <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong>{feedback.explanation && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
+          <button type="button" onClick={continueLesson} className="mt-4 min-h-12 w-full rounded-2xl bg-ink font-semibold text-paper">Continuer</button>
+        </div>
+      )}
+    </div>
+  );
+}
