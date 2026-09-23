@@ -11,7 +11,7 @@ import { TraceExercise } from "./trace-exercise";
 
 type Feedback = { result: ExerciseResult; explanation?: string };
 
-export function ExerciseRunner({ exercises, onComplete }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void }) {
+export function ExerciseRunner({ exercises, onComplete, retryMistakes = true }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void; retryMistakes?: boolean }) {
   const [queue, setQueue] = useState(exercises);
   const [position, setPosition] = useState(0);
   const [results, setResults] = useState<ExerciseResult[]>([]);
@@ -24,7 +24,7 @@ export function ExerciseRunner({ exercises, onComplete }: { exercises: Exercise[
   function answer(value: unknown) {
     const result = scoreExercise(exercise, value);
     setResults((current) => [...current, result]);
-    if (!result.correct) setQueue((current) => [...current, exercise]);
+    if (!result.correct && retryMistakes) setQueue((current) => [...current, exercise]);
     setFeedback({ result, explanation: exercise.explication });
   }
 

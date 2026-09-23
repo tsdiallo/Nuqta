@@ -1,0 +1,6 @@
+import Link from "next/link";
+
+export default async function SavedResultPage(props: PageProps<"/test/[levelId]/resultat">) {
+  const { levelId } = await props.params;
+  return <main className="mx-auto min-h-dvh max-w-[430px] bg-paper px-5 py-12"><h1 className="font-serif text-3xl font-bold">Résultat enregistré</h1><p className="mt-4 leading-6 text-muted">Votre meilleur résultat reste disponible localement dans votre progression.</p><Link href={`/parcours/${levelId}`} className="mt-8 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-ink font-semibold text-paper">Retour au niveau</Link></main>;
+}
