@@ -6,11 +6,14 @@ import { TraceExercise } from "@/components/exercises/trace-exercise";
 import type { Exercise } from "@/features/curriculum/schema";
 
 describe("TraceCanvas", () => {
+  const context = {
+    scale: vi.fn(), clearRect: vi.fn(), setLineDash: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), fillText: vi.fn(),
+    getImageData: vi.fn(() => ({ width: 300, height: 300, data: new Uint8ClampedArray(300 * 300 * 4) })),
+  };
+
   beforeEach(() => {
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-      scale: vi.fn(), clearRect: vi.fn(), setLineDash: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), fillText: vi.fn(),
-      getImageData: vi.fn(() => ({ width: 300, height: 300, data: new Uint8ClampedArray(300 * 300 * 4) })),
-    } as unknown as CanvasRenderingContext2D);
+    vi.clearAllMocks();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
   });
 
   it("exposes replay, undo and clear controls", async () => {
@@ -35,5 +38,6 @@ describe("TraceCanvas", () => {
 
     expect(screen.getByLabelText("Zone de tracé")).toBeInTheDocument();
     expect(screen.queryByText("Tracé guidé en préparation")).not.toBeInTheDocument();
+    expect(context.fillText).toHaveBeenCalledWith("ج", expect.any(Number), expect.any(Number));
   });
 });

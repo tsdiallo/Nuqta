@@ -47,7 +47,8 @@ export function TraceCanvas({ reference = [], targetGlyph, onChange }: TraceCanv
       context.setLineDash([]);
       context.globalAlpha = 0.2;
       context.fillStyle = "#082E4A";
-      context.font = `${Math.round(height * 0.72)}px var(--font-noto-naskh-arabic), "Noto Naskh Arabic", serif`;
+      const arabicFamily = getComputedStyle(document.documentElement).getPropertyValue("--font-noto-naskh-arabic").trim() || '"Noto Naskh Arabic"';
+      context.font = `${Math.round(height * 0.72)}px ${arabicFamily}, serif`;
       context.textAlign = "center";
       context.textBaseline = "middle";
       context.fillText(targetGlyph, width / 2, height / 2);
