@@ -5,6 +5,7 @@
   --surface: #fffcf7;
   --ink: #082e4a;
   --saffron: #d99b2b;
+  --saffron-ink: #7a5200;
   --mastery: #238f83;
   --line: #ded8ce;
   --muted: #60717f;
@@ -35,6 +36,8 @@ body {
 }
 
 button, a { -webkit-tap-highlight-color: transparent; }
+
+.text-saffron { color: var(--saffron-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -15,6 +15,19 @@ const fixtureQcm: Exercise = {
 };
 
 describe("ExerciseRunner", () => {
+  it("includes the final answer when completing a sequence", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    render(<ExerciseRunner exercises={[fixtureQcm]} onComplete={onComplete} retryMistakes={false} />);
+
+    await user.click(screen.getByRole("button", { name: "28" }));
+    await user.click(screen.getByRole("button", { name: /continuer/i }));
+
+    expect(onComplete).toHaveBeenCalledWith([
+      expect.objectContaining({ exerciseId: fixtureQcm.id, correct: true }),
+    ]);
+  });
+
   it("shows the supplied explanation after a wrong answer and retries it", async () => {
     const user = userEvent.setup();
     render(<ExerciseRunner exercises={[fixtureQcm]} onComplete={vi.fn()} />);
