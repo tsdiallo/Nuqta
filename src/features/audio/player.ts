@@ -17,6 +17,7 @@ async function tryAudioFile(slug: string): Promise<boolean> {
       resolve(available);
     };
     const timeout = window.setTimeout(() => finish(false), 3000);
+    audio.addEventListener("canplaythrough", () => finish(true), { once: true });
     audio.addEventListener("playing", () => finish(true), { once: true });
     audio.addEventListener("error", () => finish(false), { once: true });
     void audio.play().catch(() => finish(false));
