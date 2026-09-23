@@ -11,6 +11,9 @@ test("learns from an error, completes the first lesson, and persists progress", 
   await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
 
   await page.getByRole("link", { name: "Continuer" }).click();
+  await expect(page.getByRole("heading", { name: "Comprendre avant de pratiquer" })).toBeVisible();
+  while (await page.getByRole("button", { name: "Notion suivante" }).count()) await page.getByRole("button", { name: "Notion suivante" }).click();
+  await page.getByRole("button", { name: "Commencer les exercices" }).click();
   await expect(page.getByRole("heading", { name: "Dans quel sens s'écrit la langue arabe ?" })).toBeVisible();
 
   await page.getByRole("button", { name: "De gauche à droite" }).click();

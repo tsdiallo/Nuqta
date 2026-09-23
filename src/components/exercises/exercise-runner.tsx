@@ -17,7 +17,7 @@ export function buildChoiceOptions(exercise: Exercise, exercises: Exercise[]): s
   return [...new Set([String(exercise.reponse ?? ""), ...exercises.filter((entry) => entry.type === "ecoute_audio").map((entry) => String(entry.reponse ?? ""))])].filter(Boolean).slice(0, 4);
 }
 
-export function ExerciseRunner({ exercises, onComplete, retryMistakes = true }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void; retryMistakes?: boolean }) {
+export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, onReviewCourse }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void; retryMistakes?: boolean; onReviewCourse?: () => void }) {
   const [queue, setQueue] = useState(exercises);
   const [position, setPosition] = useState(0);
   const [results, setResults] = useState<ExerciseResult[]>([]);
@@ -45,6 +45,7 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true }: 
   const shared = { exercise, onAnswer: answer, disabled: feedback !== null };
   return (
     <div>
+      {onReviewCourse && <button type="button" onClick={onReviewCourse} className="mb-5 min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-semibold">Revoir le cours</button>}
       <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-mastery transition-[width]" style={{ width: `${progress * 100}%` }} /></div>
       <p className="mt-3 text-right text-xs font-semibold text-muted">{position + 1}/{queue.length}</p>
       <div className="mt-5">

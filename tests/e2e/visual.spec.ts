@@ -21,6 +21,9 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
   await page.screenshot({ path: "artifacts/qa/parcours-390.png", fullPage: true });
 
   await page.goto("/lecon/n0u1l1");
+  await page.screenshot({ path: "artifacts/qa/course-390.png", fullPage: true });
+  while (await page.getByRole("button", { name: "Notion suivante" }).count()) await page.getByRole("button", { name: "Notion suivante" }).click();
+  await page.getByRole("button", { name: "Commencer les exercices" }).click();
   await page.screenshot({ path: "artifacts/qa/qcm-390.png", fullPage: true });
 
   await page.goto("/lecon/n1u1l1");
@@ -32,6 +35,8 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
     await new Promise<void>((resolve, reject) => { transaction.oncomplete = () => resolve(); transaction.onerror = () => reject(transaction.error); });
   });
   await page.reload();
+  while (await page.getByRole("button", { name: "Notion suivante" }).count()) await page.getByRole("button", { name: "Notion suivante" }).click();
+  await page.getByRole("button", { name: "Commencer les exercices" }).click();
   await page.getByRole("button", { name: "ب" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByRole("button", { name: "bâ'" }).click();
