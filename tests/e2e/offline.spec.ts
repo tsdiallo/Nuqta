@@ -12,6 +12,18 @@ test("opens an unvisited lesson from the precached curriculum while offline", as
   await expect(page.getByRole("heading", { name: "On écrit de droite à gauche" })).toBeVisible();
 });
 
+test("opens a precached level through a client link while offline", async ({ page, context }) => {
+  await page.goto("/parcours");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await context.setOffline(true);
+
+  await page.getByRole("link", { name: /Niveau 0/ }).click();
+
+  await expect(page).toHaveURL(/\/parcours\/n0$/);
+  await expect(page.getByRole("heading", { name: "Découverte et alphabet" })).toBeVisible();
+});
+
 test("shows the offline experience for an unknown offline route", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });

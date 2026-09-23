@@ -45,7 +45,8 @@ self.addEventListener("fetch", (event) => {
       const exact = await cache.match(event.request);
       if (exact) return exact;
       const path = new URL(event.request.url).pathname;
-      return (await cache.match(path)) || (event.request.mode === "navigate" ? await cache.match("/offline") : Response.error());
+      if (event.request.mode !== "navigate") return Response.error();
+      return (await cache.match(path)) || (await cache.match("/offline")) || Response.error();
     }
   })());
 });
