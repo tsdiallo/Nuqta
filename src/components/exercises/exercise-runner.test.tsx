@@ -21,9 +21,32 @@ describe("ExerciseRunner", () => {
     const lessons = parseCurriculum(raw).niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons);
     for (const lesson of lessons) for (const exercise of lesson.exercices.filter((entry) => entry.type === "ecoute_audio")) {
       const choices = exercise.propositions?.length ? exercise.propositions : buildChoiceOptions(exercise, lesson.exercices);
-      if (exercise.reponse !== undefined) expect(choices).toContain(String(exercise.reponse));
-      else expect(choices).toEqual([]);
+      expect(exercise.reponse).toBeTypeOf("string");
+      expect(choices).toContain(String(exercise.reponse));
+      expect(choices?.length).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it("builds scored choices for a lesson with one listening exercise", async () => {
+    const user = userEvent.setup();
+    const exercise = {
+      id: "listen",
+      type: "ecoute_audio",
+      reponse: "ن",
+      audio: "audio/lettres/nun.mp3",
+      consigne: "Écoute",
+      question: "Quelle lettre ?",
+    } satisfies Exercise;
+
+    const choices = buildChoiceOptions(exercise, [exercise]);
+    expect(choices).toEqual(expect.arrayContaining(["ن"]));
+    expect(choices?.length).toBeGreaterThanOrEqual(2);
+
+    render(<ExerciseRunner exercises={[exercise]} onComplete={vi.fn()} retryMistakes={false} />);
+    await user.click(screen.getByRole("button", { name: "ن" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("Bonne réponse !");
+    expect(screen.queryByText("Continuer sans notation")).not.toBeInTheDocument();
   });
   it("includes the final answer when completing a sequence", async () => {
     const user = userEvent.setup();

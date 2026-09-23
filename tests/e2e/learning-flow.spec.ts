@@ -51,3 +51,20 @@ test("learns from an error, completes the first lesson, and persists progress", 
   await page.getByRole("link", { name: "Parcours" }).click();
   await expect(page.getByText("0/5 leçons")).toBeVisible();
 });
+
+test("a listening lesson offers scored letter choices", async ({ page }) => {
+  await page.goto("/lecon/n0u2l1");
+  await expect(page.getByRole("heading", { name: "Comprendre avant de pratiquer" })).toBeVisible();
+  while (await page.getByRole("button", { name: "Notion suivante" }).count()) {
+    await page.getByRole("button", { name: "Notion suivante" }).click();
+  }
+  await page.getByRole("button", { name: "Commencer les exercices" }).click();
+
+  await expect(page.getByRole("button", { name: "Écouter" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "ج" })).toBeVisible();
+  expect(await page.locator("button").filter({ has: page.locator('[lang="ar"]') }).count()).toBeGreaterThanOrEqual(2);
+
+  await page.getByRole("button", { name: "ج" }).click();
+  await expect(page.getByRole("status")).toContainText("Bonne réponse !");
+  await expect(page.getByText("Continuer sans notation")).toHaveCount(0);
+});

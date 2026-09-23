@@ -362,8 +362,11 @@
                 {
                   "id": "n0u2l1e1",
                   "type": "ecoute_audio",
-                  "consigne": "Écoute chaque lettre puis répète sa prononciation.",
-                  "question": "Écoute et répète les lettres de cette leçon."
+                  "consigne": "Écoute la lettre puis choisis celle que tu entends.",
+                  "question": "Quelle lettre entends-tu ?",
+                  "propositions": ["ت", "ج", "ح", "خ"],
+                  "reponse": "ج",
+                  "audio": "audio/lettres/jim.mp3"
                 },
                 {
                   "id": "n0u2l1e2",
@@ -716,8 +719,11 @@
                 {
                   "id": "n0u2l2e1",
                   "type": "ecoute_audio",
-                  "consigne": "Écoute chaque lettre puis répète sa prononciation.",
-                  "question": "Écoute et répète les lettres de cette leçon."
+                  "consigne": "Écoute la lettre puis choisis celle que tu entends.",
+                  "question": "Quelle lettre entends-tu ?",
+                  "propositions": ["س", "ش", "ص", "ض"],
+                  "reponse": "ش",
+                  "audio": "audio/lettres/shin.mp3"
                 },
                 {
                   "id": "n0u2l2e2",
@@ -1015,8 +1021,11 @@
                 {
                   "id": "n0u2l3e1",
                   "type": "ecoute_audio",
-                  "consigne": "Écoute chaque lettre puis répète sa prononciation.",
-                  "question": "Écoute et répète les lettres de cette leçon."
+                  "consigne": "Écoute la lettre puis choisis celle que tu entends.",
+                  "question": "Quelle lettre entends-tu ?",
+                  "propositions": ["ق", "ك", "ل", "م"],
+                  "reponse": "ق",
+                  "audio": "audio/lettres/qaf.mp3"
                 },
                 {
                   "id": "n0u2l3e2",

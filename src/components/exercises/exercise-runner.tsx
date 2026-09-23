@@ -8,13 +8,24 @@ import { ChoiceExercise } from "./choice-exercise";
 import { CompositionExercise } from "./composition-exercise";
 import { MatchingExercise } from "./matching-exercise";
 import { TraceExercise } from "./trace-exercise";
+import { ARABIC_LETTER_AUDIO } from "@/features/audio/catalog";
 
 type Feedback = { result: ExerciseResult; explanation?: string };
 
-export function buildChoiceOptions(exercise: Exercise, exercises: Exercise[]): string[] | undefined {
-  if (exercise.propositions?.length) return undefined;
+export function buildChoiceOptions(exercise: Exercise, exercises: Exercise[], alphabet = Object.keys(ARABIC_LETTER_AUDIO)): string[] | undefined {
   if (exercise.type !== "ecoute_audio") return undefined;
-  return [...new Set([String(exercise.reponse ?? ""), ...exercises.filter((entry) => entry.type === "ecoute_audio").map((entry) => String(entry.reponse ?? ""))])].filter(Boolean).slice(0, 4);
+  const answer = typeof exercise.reponse === "string" ? exercise.reponse : "";
+  if (!answer) return [];
+  const candidates = [
+    ...(exercise.propositions ?? []),
+    answer,
+    ...exercises.filter((entry) => entry.type === "ecoute_audio" && typeof entry.reponse === "string").map((entry) => String(entry.reponse)),
+  ];
+  if (!exercise.propositions?.length) {
+    const offset = [...exercise.id].reduce((sum, character) => sum + character.codePointAt(0)!, 0) % alphabet.length;
+    for (let index = 0; index < alphabet.length; index += 1) candidates.push(alphabet[(offset + index) % alphabet.length]);
+  }
+  return [...new Set(candidates)].filter(Boolean).slice(0, 4);
 }
 
 export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, onReviewCourse }: { exercises: Exercise[]; onComplete(results: ExerciseResult[]): void; retryMistakes?: boolean; onReviewCourse?: () => void }) {
