@@ -24,6 +24,10 @@ function isLearningState(value: unknown): value is LearningStateV1 {
   return typeof value === "object" && value !== null && "version" in value && value.version === 1;
 }
 
+function migrateLearningState(value: LearningStateV1): LearningStateV1 {
+  return { ...value, srsCards: value.srsCards ?? {} };
+}
+
 export function createLearningRepository(driver: KeyValueDriver = browserDriver): LearningRepository {
   const empty = emptyLearningState();
   const memory = createMemoryState(empty);
@@ -39,7 +43,7 @@ export function createLearningRepository(driver: KeyValueDriver = browserDriver)
       if (mode === "temporary") return { state: memory.load(), mode };
       try {
         const stored = await driver.get(STORAGE_KEY);
-        const state = isLearningState(stored) ? stored : empty;
+        const state = isLearningState(stored) ? migrateLearningState(stored) : empty;
         memory.save(state);
         return { state: structuredClone(state), mode };
       } catch {

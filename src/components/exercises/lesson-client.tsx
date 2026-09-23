@@ -7,11 +7,17 @@ import { ExerciseRunner } from "./exercise-runner";
 
 export function LessonClient({ lesson }: { lesson: Lesson }) {
   const completeLesson = useLearningStore((state) => state.completeLesson);
+  const recordExerciseErrors = useLearningStore((state) => state.recordExerciseErrors);
   const router = useRouter();
   return <ExerciseRunner exercises={lesson.exercices} onComplete={async (results) => {
     const scored = results.reduce((sum, result) => sum + result.points * result.weight, 0);
     const weights = results.reduce((sum, result) => sum + result.weight, 0);
     await completeLesson(lesson.id, weights ? scored / weights : 0);
+    const errors = results.filter((result) => !result.correct).map((result) => {
+      const exercise = lesson.exercices.find((entry) => entry.id === result.exerciseId);
+      return { exerciseId: result.exerciseId, front: exercise?.arabe ?? exercise?.question ?? "Exercice", back: exercise?.explication ?? String(exercise?.reponse ?? "À revoir") };
+    });
+    if (errors.length) await recordExerciseErrors(errors);
     router.push("/parcours");
   }} />;
 }

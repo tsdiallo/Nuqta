@@ -15,6 +15,7 @@ export function emptyLearningState(): LearningStateV1 {
     lessonProgress: {},
     levelTests: {},
     mastery: {},
+    srsCards: {},
     preferences: { weeklyGoal: 3, motion: "system" },
   };
 }

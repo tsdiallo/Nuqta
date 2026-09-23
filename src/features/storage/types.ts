@@ -15,6 +15,7 @@ export type LearningStateV1 = {
   lessonProgress: Record<string, LessonProgress>;
   levelTests: Record<string, LevelTestProgress>;
   mastery: Record<string, number>;
+  srsCards: Record<string, SrsCard>;
   preferences: {
     weeklyGoal: number;
     motion: "system" | "reduced";
@@ -27,3 +28,4 @@ export type LoadedLearningState = {
   state: LearningStateV1;
   mode: StorageMode;
 };
+import type { SrsCard } from "@/features/srs/model";
