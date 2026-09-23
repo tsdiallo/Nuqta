@@ -71,4 +71,16 @@ describe("ExerciseRunner", () => {
 
     expect(screen.getByText(fixtureQcm.question)).toBeVisible();
   });
+
+  it("labels skipped feedback as non-scored instead of correct", async () => {
+    const user = userEvent.setup();
+    const skippedExercise = { ...fixtureQcm, id: "skipped", propositions: undefined, reponse: undefined, explication: "Ne doit pas apparaître" };
+    render(<ExerciseRunner exercises={[skippedExercise]} onComplete={vi.fn()} retryMistakes={false} />);
+
+    await user.click(screen.getByRole("button", { name: "Continuer sans notation" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("Exercice non noté");
+    expect(screen.getByRole("status")).not.toHaveTextContent("Bonne réponse !");
+    expect(screen.getByRole("status")).not.toHaveTextContent(skippedExercise.explication);
+  });
 });

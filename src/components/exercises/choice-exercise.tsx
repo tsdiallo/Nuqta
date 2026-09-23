@@ -13,7 +13,7 @@ export function ChoiceExercise({ exercise, onAnswer, disabled, choices = exercis
         <div className="mt-7 grid gap-3">
           {choices.map((choice) => <button key={choice} type="button" disabled={disabled} onClick={() => onAnswer(choice)} className="min-h-14 rounded-2xl border border-line bg-surface px-4 text-left font-semibold text-ink shadow-sm transition active:scale-[0.99] disabled:opacity-60">{/\p{Script=Arabic}/u.test(choice) ? <ArabicText as="span" className="text-xl">{choice}</ArabicText> : choice}</button>)}
         </div>
-      ) : <UnavailableExercise onSkip={() => onAnswer(undefined as never)} />}
+      ) : <UnavailableExercise onSkip={() => onAnswer({ skipped: true })} />}
     </div>
   );
 }

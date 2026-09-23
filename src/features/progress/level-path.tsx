@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, ChevronRight, LockKeyhole } from "lucide-react";
 import type { Level } from "@/features/curriculum/schema";
 import type { LessonProgress } from "@/features/storage/types";
-import { ArabicText } from "@/components/arabic/arabic-text";
+import { MixedText } from "@/components/arabic/mixed-text";
 
 type LevelPathProps = {
   levels: Level[];
@@ -14,6 +14,10 @@ function levelProgress(level: Level, progress: Record<string, LessonProgress>) {
   const lessons = level.unites.flatMap((unit) => unit.lecons);
   const complete = lessons.filter((lesson) => progress[lesson.id]?.completed).length;
   return { complete, total: lessons.length, ratio: lessons.length ? complete / lessons.length : 0 };
+}
+
+export function LevelTitle({ title, className }: { title: string; className?: string }) {
+  return <MixedText className={className}>{title}</MixedText>;
 }
 
 export function LevelPath({ levels, unlockedIds, progress }: LevelPathProps) {
@@ -31,10 +35,10 @@ export function LevelPath({ levels, unlockedIds, progress }: LevelPathProps) {
             </span>
             <span className="min-w-0 flex-1 py-0.5">
               <span className="flex items-center justify-between gap-3">
-                <span className="font-serif text-[1.05rem] font-bold text-ink">Niveau {level.niveau} · <ArabicText>{level.titre.match(/[\u0600-\u06FF\s]+/)?.[0]?.trim() ?? ""}</ArabicText></span>
+                <span className="font-serif text-[1.05rem] font-bold text-ink">Niveau {level.niveau}</span>
                 {isUnlocked && <ChevronRight size={19} aria-hidden className="shrink-0" />}
               </span>
-              <span className="mt-1 block text-sm leading-5 text-muted">{level.titre}</span>
+              <LevelTitle title={level.titre} className="mt-1 block text-sm leading-5 text-muted" />
               <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-line/70">
                 <span className="block h-full rounded-full bg-mastery" style={{ width: `${stats.ratio * 100}%` }} />
               </span>
