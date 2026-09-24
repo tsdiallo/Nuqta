@@ -27,12 +27,27 @@ test("Arabic text uses the loaded Noto Naskh font", async ({ page }) => {
     await document.fonts.ready;
     const family = getComputedStyle(node).fontFamily;
     const faces = await document.fonts.load(`20px ${family}`, node.textContent || "ج");
-    return { family, loaded: faces.some((face) => face.status === "loaded"), count: document.fonts.size };
+    return { family, size: Number.parseFloat(getComputedStyle(node).fontSize), loaded: faces.some((face) => face.status === "loaded"), count: document.fonts.size };
   });
 
   expect(font.count).toBeGreaterThan(0);
   expect(font.loaded).toBe(true);
   expect(font.family).toMatch(/NotoNaskhArabic|Noto Naskh Arabic/i);
+  expect(font.size).toBeGreaterThanOrEqual(20);
+});
+
+test("letter discovery and tracing expose named progress without serious accessibility violations", async ({ page }) => {
+  await page.goto("/lecon/n0u2l1");
+  await page.getByRole("button", { name: "Plus tard" }).click();
+  await expect(page.getByRole("progressbar", { name: "Progression de la session" })).toBeVisible();
+  let results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
+
+  await page.getByRole("button", { name: "J’ai compris" }).click();
+  await expect(page.getByLabel("Zone de tracé")).toBeVisible();
+  results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("required PWA icons are publicly available", async ({ request }) => {

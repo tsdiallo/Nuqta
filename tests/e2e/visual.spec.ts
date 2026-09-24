@@ -11,6 +11,15 @@ for (const viewport of [
     await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `artifacts/qa/home-${viewport.width}.png`, fullPage: true });
+    await page.getByRole("button", { name: "Plus tard" }).click();
+    await page.goto("/lecon/n0u2l1");
+    await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: `artifacts/qa/discovery-${viewport.width}.png`, fullPage: true });
+    await page.getByRole("button", { name: "J’ai compris" }).click();
+    await expect(page.getByLabel("Zone de tracé")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: `artifacts/qa/trace-${viewport.width}.png`, fullPage: true });
   });
 }
 
@@ -18,6 +27,7 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/parcours");
   await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
+  if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
   await page.screenshot({ path: "artifacts/qa/parcours-390.png", fullPage: true });
 
   await page.goto("/lecon/n0u1l1");
@@ -35,14 +45,9 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
     await new Promise<void>((resolve, reject) => { transaction.oncomplete = () => resolve(); transaction.onerror = () => reject(transaction.error); });
   });
   await page.reload();
-  while (await page.getByRole("button", { name: "Notion suivante" }).count()) await page.getByRole("button", { name: "Notion suivante" }).click();
-  await page.getByRole("button", { name: "Commencer les exercices" }).click();
-  await page.getByRole("button", { name: "ب" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
-  await page.getByRole("button", { name: "bâ'" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
-  await page.getByRole("button", { name: "isolée" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
+  if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
+  await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
+  await page.getByRole("button", { name: "J’ai compris" }).click();
 
   const canvas = page.getByLabel("Zone de tracé");
   const box = await canvas.boundingBox();
@@ -93,17 +98,9 @@ test("offers a pointer-driven trace for a letter without an editorial guide", as
     });
   });
   await page.reload();
-
-  while (await page.getByRole("button", { name: "Notion suivante" }).count()) {
-    await page.getByRole("button", { name: "Notion suivante" }).click();
-  }
-  await page.getByRole("button", { name: "Commencer les exercices" }).click();
-  await page.getByRole("button", { name: "ج" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
-  await page.getByRole("button", { name: "djîm" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
-  await page.getByRole("button", { name: "isolée" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
+  if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
+  await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
+  await page.getByRole("button", { name: "J’ai compris" }).click();
 
   const canvas = page.getByLabel("Zone de tracé");
   await expect(canvas).toBeVisible();

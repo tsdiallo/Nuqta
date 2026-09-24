@@ -1,10 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+async function dismissFirstRun(page: import("@playwright/test").Page) {
+  const skip = page.getByRole("button", { name: "Plus tard" });
+  if (await skip.count()) await skip.click();
+}
+
 test("opens an unvisited lesson from the precached curriculum while offline", async ({ page, context }) => {
   await page.goto("/parcours");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
   await expect(page.getByRole("heading", { name: "Parcours d’apprentissage" })).toBeVisible();
+  await dismissFirstRun(page);
 
   await context.setOffline(true);
   await page.goto("/lecon/n0u1l1");
@@ -16,6 +22,7 @@ test("opens a precached level through a client link while offline", async ({ pag
   await page.goto("/parcours");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
+  await dismissFirstRun(page);
   await context.setOffline(true);
 
   await page.getByRole("link", { name: /Niveau 0/ }).click();
@@ -28,6 +35,7 @@ test("opens a non-prefetched precached lesson through a client link while offlin
   await page.goto("/parcours/n0");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
+  await dismissFirstRun(page);
   await context.setOffline(true);
 
   await page.getByRole("link", { name: /Lettres 11 à 20/ }).click();
