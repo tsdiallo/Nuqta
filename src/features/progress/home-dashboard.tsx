@@ -11,6 +11,7 @@ export function HomeDashboard({ levels }: { levels: Level[] }) {
   const storageMode = useLearningStore((state) => state.storageMode);
   const nextLesson = getNextLessonId(learning, levels) ?? levels[0]?.unites[0]?.lecons[0]?.id;
   const mastery = Math.round(getOverallMastery(learning) * 100);
+  const firstName = learning.profile.firstName;
 
   return (
     <div>
@@ -20,7 +21,7 @@ export function HomeDashboard({ levels }: { levels: Level[] }) {
       </header>
       <section className="relative mt-9 overflow-hidden">
         <span className="absolute right-1 top-2 size-8 rounded-full bg-saffron/90" />
-        <h1 className="font-serif text-[2rem] font-bold leading-tight">Bonjour Thomas</h1>
+        <h1 className="font-serif text-[2rem] font-bold leading-tight">{firstName ? <>Bonjour, {firstName}</> : "Bonjour"}</h1>
         <p className="mt-2 max-w-[18rem] text-[1.02rem] leading-6 text-muted">Un peu d’arabe aujourd’hui ?<br />5 à 10 minutes suffisent.</p>
       </section>
       <Link href={nextLesson ? `/lecon/${nextLesson}` : "/parcours"} className="mt-8 flex min-h-24 items-center gap-4 rounded-[1.35rem] bg-ink px-5 text-paper shadow-[0_12px_30px_rgba(8,46,74,0.2)]">
