@@ -40,4 +40,11 @@ describe("TraceCanvas", () => {
     expect(screen.queryByText("Tracé guidé en préparation")).not.toBeInTheDocument();
     expect(context.fillText).toHaveBeenCalledWith("ج", expect.any(Number), expect.any(Number));
   });
+
+  it("offers a keyboard-accessible unscored continuation", async () => {
+    const onAnswer = vi.fn();
+    render(<TraceExercise exercise={{ id: "trace", type: "tracage", consigne: "Tracez.", question: "Tracez ب.", arabe: "ب" }} onAnswer={onAnswer} disabled={false} />);
+    await userEvent.click(screen.getByRole("button", { name: /continuer sans notation/i }));
+    expect(onAnswer).toHaveBeenCalledWith(expect.objectContaining({ skipped: true }));
+  });
 });

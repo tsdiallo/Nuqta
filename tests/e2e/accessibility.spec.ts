@@ -44,6 +44,10 @@ test("letter discovery and tracing expose named progress without serious accessi
   expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
 
   await page.getByRole("button", { name: "J’ai compris" }).click();
+  if (await page.getByRole("heading", { name: "Écouter" }).count()) {
+    await page.getByTestId("session-step").locator(".grid.gap-3 button").first().click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  }
   await expect(page.getByLabel("Zone de tracé")).toBeVisible();
   results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);

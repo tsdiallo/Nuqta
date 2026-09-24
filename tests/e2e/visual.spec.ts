@@ -17,6 +17,10 @@ for (const viewport of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `artifacts/qa/discovery-${viewport.width}.png`, fullPage: true });
     await page.getByRole("button", { name: "J’ai compris" }).click();
+    if (await page.getByRole("heading", { name: "Écouter" }).count()) {
+      await page.getByTestId("session-step").locator(".grid.gap-3 button").first().click();
+      await page.getByRole("button", { name: "Continuer", exact: true }).click();
+    }
     await expect(page.getByLabel("Zone de tracé")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `artifacts/qa/trace-${viewport.width}.png`, fullPage: true });
@@ -48,6 +52,10 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
   if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
   await page.getByRole("button", { name: "J’ai compris" }).click();
+  if (await page.getByRole("heading", { name: "Écouter" }).count()) {
+    await page.getByTestId("session-step").locator(".grid.gap-3 button").first().click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  }
 
   const canvas = page.getByLabel("Zone de tracé");
   const box = await canvas.boundingBox();
@@ -101,6 +109,10 @@ test("offers a pointer-driven trace for a letter without an editorial guide", as
   if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
   await page.getByRole("button", { name: "J’ai compris" }).click();
+  if (await page.getByRole("heading", { name: "Écouter" }).count()) {
+    await page.getByTestId("session-step").locator(".grid.gap-3 button").first().click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  }
 
   const canvas = page.getByLabel("Zone de tracé");
   await expect(canvas).toBeVisible();

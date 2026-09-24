@@ -33,9 +33,11 @@ function generatedLetterSteps(lesson: Lesson, letter: Letter, random: RandomSour
   ];
 
   if (example) {
+    const visibleLetters = new Set(Array.from(example.ar.normalize("NFD")).filter((value) => /\p{Script=Arabic}/u.test(value) && !/\p{Mark}/u.test(value)));
+    const recognitionCandidates = [...otherLetters, ...alphabet].filter((value) => value === letter.lettre || !visibleLetters.has(value.normalize("NFC")));
     steps.push(exerciseStep(letter, "recognize", {
       id: `${prefix}:recognize`, type: "reconnaissance", consigne: "Observez le mot vocalisé.", question: "Quelle lettre étudiée reconnaissez-vous ?", arabe: example.ar, reponse: letter.lettre, explication: `${example.ar} contient la lettre ${letter.nom}.`,
-    }, choiceSet(letter.lettre, [...otherLetters, ...alphabet], random), letter.lettre));
+    }, choiceSet(letter.lettre, recognitionCandidates, random), letter.lettre));
   }
 
   steps.push(exerciseStep(letter, "form", {

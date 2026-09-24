@@ -46,6 +46,17 @@ describe("buildLetterStepPool", () => {
     expect(alifForm.choices!.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("never offers another visible letter from the example as a recognition distractor", () => {
+    for (const lesson of letterLessons) {
+      for (const step of buildLetterStepPool(lesson, () => 0.37).filter((entry) => entry.skill === "recognize" && !entry.challenge && entry.exercise?.arabe)) {
+        const visibleLetters = new Set(Array.from(step.exercise!.arabe!.normalize("NFD")).filter((value) => /\p{Script=Arabic}/u.test(value) && !/\p{Mark}/u.test(value)));
+        for (const choice of step.choices ?? []) {
+          if (choice !== step.answer) expect(visibleLetters.has(choice)).toBe(false);
+        }
+      }
+    }
+  });
+
   it("does not mutate the parsed lesson", () => {
     const lesson = discoveryLessons[0];
     const before = structuredClone(lesson);

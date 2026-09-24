@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Lesson } from "@/features/curriculum/schema";
 import { useLearningStore } from "@/stores/use-learning-store";
-import { LessonClient } from "./lesson-client";
+import { learningSessionReviewErrors, LessonClient } from "./lesson-client";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -27,4 +27,10 @@ it("teaches the lesson before revealing its exercise", async () => {
   await user.click(screen.getByRole("button", { name: "Commencer les exercices" }));
   expect(screen.getByRole("heading", { name: "Dans quel sens ?" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Revoir le cours" })).toBeVisible();
+});
+
+it("keeps the Arabic prompt and explanation on letter review cards", () => {
+  expect(learningSessionReviewErrors([{ exerciseId: "recognize-ba", correct: false, points: 0, weight: 1, errorTags: [], reviewFront: "بَاب", reviewBack: "بَاب contient la lettre bâ'." }])).toEqual([
+    { exerciseId: "recognize-ba", front: "بَاب", back: "بَاب contient la lettre bâ'." },
+  ]);
 });

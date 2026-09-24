@@ -14,18 +14,10 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
   if (lesson.lettres.length === 0) return [];
   const pool = buildLetterStepPool(lesson, random);
   const orderedLetters = shuffle(lesson.lettres, random);
-  const mandatory: LearningStep[] = [];
-
-  for (const letter of orderedLetters) {
-    const discover = pool.find((step) => step.letter?.id === letter.id && step.stage === "discover" && !step.challenge);
-    const trace = pool.find((step) => step.letter?.id === letter.id && step.skill === "trace" && !step.challenge);
-    if (discover) mandatory.push(discover);
-    if (trace) mandatory.push(trace);
-  }
-
-  const capacity = Math.max(0, 24 - mandatory.length);
+  const mandatoryCount = orderedLetters.length * 2;
+  const capacity = Math.max(0, 24 - mandatoryCount - 4);
   const selected: LearningStep[] = [];
-  const selectedIds = new Set(mandatory.map((step) => step.id));
+  const selectedIds = new Set<string>();
 
   for (const skill of OPTIONAL_SKILLS) {
     if (selected.length >= capacity) break;
@@ -36,17 +28,30 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
     }
   }
 
-  const remaining = shuffle(pool.filter((step) => step.stage !== "discover" && step.skill !== "trace" && !selectedIds.has(step.id) && isAnswerable(step)), random);
+  const remaining = shuffle(pool.filter((step) => !step.challenge && step.stage !== "discover" && step.skill !== "trace" && !selectedIds.has(step.id) && isAnswerable(step)), random);
   for (const candidate of remaining) {
     if (selected.length >= capacity) break;
     selected.push(candidate);
     selectedIds.add(candidate.id);
   }
 
-  const challengeStart = Math.max(0, selected.length - 4);
-  for (let index = challengeStart; index < selected.length; index += 1) {
-    selected[index] = { ...selected[index], stage: "challenge", challenge: true };
+  const body: LearningStep[] = [];
+  for (const letter of orderedLetters) {
+    const discover = pool.find((step) => step.letter?.id === letter.id && step.stage === "discover" && !step.challenge);
+    const trace = pool.find((step) => step.letter?.id === letter.id && step.skill === "trace" && !step.challenge);
+    if (discover) body.push(discover);
+    body.push(...selected.filter((step) => step.letter?.id === letter.id && step.skill === "listen"));
+    if (trace) body.push(trace);
+    for (const skill of ["recognize", "form", "read"] satisfies LetterSkill[]) {
+      body.push(...selected.filter((step) => step.letter?.id === letter.id && step.skill === skill));
+    }
   }
 
-  return [...mandatory, ...selected];
+  const challenge = OPTIONAL_SKILLS.map((skill, index): LearningStep => {
+    const candidates = pool.filter((step) => step.skill === skill && isAnswerable(step));
+    const step = shuffle(candidates, random)[0];
+    return { ...step, id: `${step.id}:challenge:${index}`, stage: "challenge", challenge: true };
+  });
+
+  return [...body, ...challenge];
 }

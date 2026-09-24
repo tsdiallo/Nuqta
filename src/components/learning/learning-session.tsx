@@ -66,9 +66,14 @@ export function LearningSession({ lesson, random = Math.random, onComplete, onCo
 
   function answer(value: unknown) {
     if (!step.exercise) return;
-    const result = scoreExercise(step.exercise, value);
+    const scored = scoreExercise(step.exercise, value);
+    const result: ExerciseResult = {
+      ...scored,
+      reviewFront: step.exercise.arabe ?? step.exercise.question ?? step.exercise.consigne,
+      reviewBack: step.exercise.explication ?? String(step.answer ?? "À revoir"),
+    };
     const retry = (attempts[step.id] ?? 0) > 0;
-    const nextProgress = recordSessionAnswer(progress, { stepId: step.id, skill: step.skill, correct: result.correct, retry });
+    const nextProgress = recordSessionAnswer(progress, { stepId: step.id, skill: step.skill, correct: result.correct, retry, scored: !result.skipped });
     setAttempts((current) => ({ ...current, [step.id]: (current[step.id] ?? 0) + 1 }));
     setProgress(nextProgress);
     setResults((current) => [...current, result]);
@@ -83,7 +88,7 @@ export function LearningSession({ lesson, random = Math.random, onComplete, onCo
       <SessionHeader stage={step.stage} position={position + 1} total={queue.length} combo={progress.combo} xp={progress.xp} />
       {step.stage === "discover" && step.letter ? <LetterDiscovery letter={step.letter} onContinue={advance} /> : step.skill === "trace" && step.exercise ? <TraceExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise ? <ChoiceExercise exercise={step.exercise} choices={step.choices} onAnswer={answer} disabled={feedback !== null} /> : null}
       {feedback && <div role="status" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${feedback.result.correct ? "border-mastery/30 bg-[#E7F3EE]" : "border-saffron/30 bg-[#FFF3D8]"}`}>
-        <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong><p className="mt-1 text-sm font-semibold">{feedback.gainedXp > 0 ? `+${feedback.gainedXp} XP · Série ${progress.combo}` : `Série ${progress.combo}`}</p>{feedback.explanation && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
+        <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.skipped ? "Étape non notée" : feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong><p className="mt-1 text-sm font-semibold">{feedback.gainedXp > 0 ? `+${feedback.gainedXp} XP · Série ${progress.combo}` : `Série ${progress.combo}`}</p>{feedback.explanation && !feedback.result.skipped && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
         <button type="button" onClick={advance} className="mt-4 min-h-12 w-full rounded-2xl bg-ink font-semibold text-paper">Continuer</button>
       </div>}
     </div>

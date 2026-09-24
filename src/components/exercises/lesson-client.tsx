@@ -8,6 +8,11 @@ import { ExerciseRunner } from "./exercise-runner";
 import { LessonCourse } from "./lesson-course";
 import { buildLessonSlides } from "@/features/curriculum/lesson-content";
 import { LearningSession } from "@/components/learning/learning-session";
+import type { ExerciseResult } from "@/features/progress/scoring";
+
+export function learningSessionReviewErrors(results: ExerciseResult[]) {
+  return results.filter((result) => !result.correct).map((result) => ({ exerciseId: result.exerciseId, front: result.reviewFront ?? "Exercice de lettre", back: result.reviewBack ?? "À revoir" }));
+}
 
 export function LessonClient({ lesson }: { lesson: Lesson }) {
   const [phase, setPhase] = useState<"course" | "practice">("course");
@@ -19,7 +24,7 @@ export function LessonClient({ lesson }: { lesson: Lesson }) {
   const slides = buildLessonSlides(lesson);
   if (lesson.lettres.length > 0) return <LearningSession lesson={lesson} onComplete={async (summary, results) => {
     await completeLearningSession({ lessonId: lesson.id, score: summary.score, contentIds: lesson.lettres.map((letter) => letter.id), xp: summary.xp, bestCombo: summary.bestCombo, skills: summary.skills });
-    const errors = results.filter((result) => !result.correct).map((result) => ({ exerciseId: result.exerciseId, front: "Exercice de lettre", back: "À revoir" }));
+    const errors = learningSessionReviewErrors(results);
     if (errors.length) await recordExerciseErrors(errors);
   }} onContinue={() => router.push("/parcours")} />;
   return <><div hidden={phase !== "course"}><LessonCourse title={lesson.titre} slides={slides} actionLabel={started ? "Reprendre les exercices" : "Commencer les exercices"} onStart={() => { setStarted(true); setPhase("practice"); }} /></div><div hidden={phase !== "practice"}><ExerciseRunner exercises={lesson.exercices} onReviewCourse={() => setPhase("course")} onComplete={async (results) => {

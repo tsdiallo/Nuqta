@@ -20,7 +20,9 @@ describe("buildLessonSession", () => {
     expect(session.filter((step) => step.skill === "trace")).toHaveLength(10);
     expect(session.length).toBeLessThanOrEqual(24);
     expect(session.at(-1)?.stage).toBe("challenge");
-    expect(session.filter((step) => step.stage === "challenge").length).toBeGreaterThanOrEqual(4);
+    expect(session.filter((step) => step.stage === "challenge")).toHaveLength(4);
+    expect(session.slice(-4).every((step) => step.stage === "challenge")).toBe(true);
+    expect(session.slice(0, -4).every((step) => step.stage !== "challenge")).toBe(true);
     expect(new Set(session.map((step) => step.id)).size).toBe(session.length);
     expect(new Set(session.flatMap((step) => step.skill ?? []))).toEqual(new Set(["listen", "trace", "recognize", "form", "read"]));
   });
@@ -53,6 +55,8 @@ describe("buildLessonSession", () => {
       const session = buildLessonSession(candidate, seeded(count));
       expect(session.filter((step) => step.skill === "trace")).toHaveLength(count);
       expect(session.length).toBeLessThanOrEqual(24);
+      expect(session.filter((step) => step.stage === "challenge")).toHaveLength(4);
+      expect(session.slice(-4).every((step) => step.stage === "challenge")).toBe(true);
     }
   });
 

@@ -102,10 +102,19 @@ test("a letter lesson starts with discovery, audio, then scoreable tracing", asy
   await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Écouter" })).toBeVisible();
   await page.getByRole("button", { name: "J’ai compris" }).click();
+  if (await page.getByRole("heading", { name: "Écouter" }).count()) {
+    await page.getByTestId("session-step").locator(".grid.gap-3 button").first().click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  }
   await expect(page.getByRole("heading", { name: "Tracer" })).toBeVisible();
   await expect(page.getByLabel("Zone de tracé")).toBeVisible();
   await expect(page.getByRole("button", { name: "Vérifier mon tracé" })).toBeDisabled();
-  await expect(page.getByText("Continuer sans notation")).toHaveCount(0);
+  await expect(page.getByText(/ne contient pas encore de choix exploitables/i)).toHaveCount(0);
+  const keyboardFallback = page.getByRole("button", { name: /je ne peux pas tracer/i });
+  await keyboardFallback.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Étape non notée");
+  await expect(page.getByText("0 XP")).toBeVisible();
 });
 
 test("completes a randomized letter session, delays a mistake, and shows rewards", async ({ page }) => {
@@ -147,7 +156,7 @@ test("completes a randomized letter session, delays a mistake, and shows rewards
       await drawVisibleGuide(page);
       await page.getByRole("button", { name: "Vérifier mon tracé" }).click();
       await expect(page.getByRole("status")).toBeVisible();
-      await page.getByRole("button", { name: "Continuer" }).click();
+      await page.getByRole("button", { name: "Continuer", exact: true }).click();
       continue;
     }
 
@@ -160,11 +169,11 @@ test("completes a randomized letter session, delays a mistake, and shows rewards
     const choiceButtons = step.locator(".grid.gap-3 button");
     const choices = await choiceButtons.allTextContents();
     let correct = "ن";
-    if (stepId.endsWith(":read")) correct = "noûr";
-    else if (stepId.endsWith(":form")) {
+    if (stepId.includes(":read")) correct = "noûr";
+    else if (stepId.includes(":form")) {
       const question = (await step.locator("h2").last().textContent()) ?? "";
       correct = question.includes("initiale") ? "نـ" : question.includes("mediane") ? "ـنـ" : question.includes("finale") ? "ـن" : "ن";
-    } else if (stepId.endsWith("n4u2l1ee2")) correct = "noûn";
+    } else if (stepId.includes("n4u2l1ee2")) correct = "noûn";
 
     if (!failedId && choices.length > 1) {
       failedId = stepId;

@@ -34,17 +34,18 @@ describe("LearningSession", () => {
     expect(screen.getByText(`Étape 1 sur ${expected.length}`)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "J’ai compris" }));
 
-    expect(screen.getByRole("heading", { name: "Tracer" })).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Bonne réponse");
+    expect(screen.getByRole("heading", { name: "Écouter" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: String(expected[1].answer) }));
     expect(screen.getByText("10 XP")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continuer" }));
 
-    await user.click(screen.getByRole("button", { name: "J’ai compris" }));
+    expect(screen.getByRole("heading", { name: "Tracer" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Bonne réponse");
+    expect(screen.getByText("20 XP")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continuer" }));
 
-    const failed = expected[4];
+    const failed = expected[3];
     const wrong = failed.choices!.find((choice) => choice !== failed.answer)!;
     const originalOrder = screen.getAllByRole("button").filter((button) => failed.choices!.includes(button.textContent ?? "")).map((button) => button.textContent);
     expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", failed.id);
@@ -52,9 +53,12 @@ describe("LearningSession", () => {
     await user.click(screen.getByRole("button", { name: "Continuer" }));
     expect(screen.getByTestId("session-step")).not.toHaveAttribute("data-step-id", failed.id);
 
-    for (const step of expected.slice(5)) {
+    for (const step of expected.slice(4)) {
       expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", step.id);
-      await user.click(screen.getByRole("button", { name: String(step.answer) }));
+      if (step.stage === "discover") await user.click(screen.getByRole("button", { name: "J’ai compris" }));
+      else if (step.skill === "trace") await user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
+      else await user.click(screen.getByRole("button", { name: String(step.answer) }));
+      if (step.stage === "discover") continue;
       await user.click(screen.getByRole("button", { name: "Continuer" }));
     }
 

@@ -8,7 +8,7 @@ import { ArabicText } from "@/components/arabic/arabic-text";
 import { MixedText } from "@/components/arabic/mixed-text";
 import { TraceCanvas } from "@/components/trace/trace-canvas";
 
-export function TraceExercise({ exercise, onAnswer, disabled }: { exercise: Exercise; onAnswer(answer: TraceEvaluation): void; disabled: boolean }) {
+export function TraceExercise({ exercise, onAnswer, disabled }: { exercise: Exercise; onAnswer(answer: TraceEvaluation | { skipped: true }): void; disabled: boolean }) {
   const editorial = getEditorialReference(exercise.arabe);
   const [evaluation, setEvaluation] = useState<TraceEvaluation | null>(null);
   return (
@@ -19,6 +19,7 @@ export function TraceExercise({ exercise, onAnswer, disabled }: { exercise: Exer
       <TraceCanvas reference={editorial?.strokes} targetGlyph={editorial ? undefined : exercise.arabe} onChange={(next) => setEvaluation(next)} />
       {evaluation && !evaluation.passed && <p className="mt-4 rounded-xl bg-[#FFF3D8] p-3 text-sm">{evaluation.reversed ? "Commencez de l’autre côté et suivez la flèche." : evaluation.missingStrokes ? "Il manque encore un trait ou un point." : "Restez un peu plus près du guide."}</p>}
       <button type="button" disabled={disabled || !evaluation} onClick={() => evaluation && onAnswer(evaluation)} className="mt-5 min-h-14 w-full rounded-2xl bg-saffron font-semibold text-ink disabled:opacity-50">Vérifier mon tracé</button>
+      <button type="button" disabled={disabled} onClick={() => onAnswer({ skipped: true })} className="mt-3 min-h-12 w-full rounded-2xl font-semibold text-muted underline disabled:opacity-50">Je ne peux pas tracer · continuer sans notation</button>
     </div>
   );
 }

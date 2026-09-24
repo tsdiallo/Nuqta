@@ -7,6 +7,8 @@ export type ExerciseResult = {
   weight: number;
   errorTags: string[];
   skipped?: boolean;
+  reviewFront?: string;
+  reviewBack?: string;
 };
 
 function normalizeAnswer(value: unknown): string {
