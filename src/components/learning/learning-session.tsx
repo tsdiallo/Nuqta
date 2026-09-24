@@ -19,6 +19,12 @@ const TraceExercise = dynamic(() => import("@/components/exercises/trace-exercis
 
 type Completion = ReturnType<typeof buildSessionSummary>;
 
+function reshuffleChoices(choices: string[] | undefined, random: RandomSource): string[] | undefined {
+  if (!choices || choices.length < 2) return choices;
+  const shuffled = shuffle(choices, random);
+  return shuffled.every((choice, index) => choice === choices[index]) ? [...shuffled.slice(1), shuffled[0]] : shuffled;
+}
+
 export function LearningSession({ lesson, random = Math.random, onComplete, onContinue = () => undefined }: { lesson: Lesson; random?: RandomSource; onComplete(summary: Completion, results: ExerciseResult[]): void | Promise<void>; onContinue?: () => void }) {
   const [queue, setQueue] = useState(() => buildLessonSession(lesson, random));
   const [position, setPosition] = useState(0);
@@ -67,7 +73,7 @@ export function LearningSession({ lesson, random = Math.random, onComplete, onCo
     setProgress(nextProgress);
     setResults((current) => [...current, result]);
     if (!result.correct && canRetry(step.id, nextProgress)) {
-      setQueue((current) => [...current, { ...step, choices: step.choices ? shuffle(step.choices, random) : step.choices }]);
+      setQueue((current) => [...current, { ...step, choices: reshuffleChoices(step.choices, random) }]);
     }
     setFeedback({ result, gainedXp: nextProgress.xp - progress.xp, explanation: step.exercise.explication });
   }

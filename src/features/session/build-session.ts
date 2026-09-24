@@ -6,6 +6,10 @@ import type { LearningStep, RandomSource } from "./types";
 
 const OPTIONAL_SKILLS: LetterSkill[] = ["listen", "recognize", "form", "read"];
 
+function isAnswerable(step: LearningStep): boolean {
+  return step.skill === "trace" || ((step.choices?.length ?? 0) > 0 && typeof step.answer === "string");
+}
+
 export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.random): LearningStep[] {
   if (lesson.lettres.length === 0) return [];
   const pool = buildLetterStepPool(lesson, random);
@@ -32,7 +36,7 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
     }
   }
 
-  const remaining = shuffle(pool.filter((step) => step.stage !== "discover" && step.skill !== "trace" && !selectedIds.has(step.id)), random);
+  const remaining = shuffle(pool.filter((step) => step.stage !== "discover" && step.skill !== "trace" && !selectedIds.has(step.id) && isAnswerable(step)), random);
   for (const candidate of remaining) {
     if (selected.length >= capacity) break;
     selected.push(candidate);

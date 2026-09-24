@@ -56,6 +56,16 @@ describe("buildLessonSession", () => {
     }
   });
 
+  it("never selects an unanswerable legacy placeholder", () => {
+    for (const candidate of lessons.filter((entry) => entry.lettres.length > 0)) {
+      const session = buildLessonSession(candidate, seeded(41));
+      for (const step of session.filter((entry) => entry.stage !== "discover")) {
+        expect(step.skill === "trace" || (step.choices?.length ?? 0) > 0, step.id).toBe(true);
+        if (step.skill !== "trace") expect(typeof step.answer, step.id).toBe("string");
+      }
+    }
+  });
+
   it("returns no generated session for conceptual lessons", () => {
     const conceptual = lessons.find((entry) => entry.lettres.length === 0)!;
     expect(buildLessonSession(conceptual, seeded(1))).toEqual([]);

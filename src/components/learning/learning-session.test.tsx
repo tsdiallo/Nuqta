@@ -46,6 +46,7 @@ describe("LearningSession", () => {
 
     const failed = expected[4];
     const wrong = failed.choices!.find((choice) => choice !== failed.answer)!;
+    const originalOrder = screen.getAllByRole("button").filter((button) => failed.choices!.includes(button.textContent ?? "")).map((button) => button.textContent);
     expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", failed.id);
     await user.click(screen.getByRole("button", { name: wrong }));
     await user.click(screen.getByRole("button", { name: "Continuer" }));
@@ -58,6 +59,8 @@ describe("LearningSession", () => {
     }
 
     expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", failed.id);
+    const retryOrder = screen.getAllByRole("button").filter((button) => failed.choices!.includes(button.textContent ?? "")).map((button) => button.textContent);
+    expect(retryOrder).not.toEqual(originalOrder);
     await user.click(screen.getByRole("button", { name: String(failed.answer) }));
     await user.click(screen.getByRole("button", { name: "Continuer" }));
     expect(onComplete).toHaveBeenCalledOnce();
