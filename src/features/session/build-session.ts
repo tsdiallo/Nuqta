@@ -51,7 +51,7 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
 
   const curated = shuffle(pool.filter((step) => step.challenge && isAnswerable(step)), random)[0];
   const generatedBySkill = shuffle(OPTIONAL_SKILLS, random).map((skill) => shuffle(pool.filter((step) => !step.challenge && step.skill === skill && isAnswerable(step)), random)[0]);
-  const challengeSources = [curated, ...generatedBySkill].filter((step): step is LearningStep => Boolean(step)).slice(0, 4);
+  const challengeSources = shuffle([curated, ...generatedBySkill].filter((step): step is LearningStep => Boolean(step)).slice(0, 4), random);
   const challenge = challengeSources.map((step, index): LearningStep => ({ ...step, id: `${step.id}:challenge:${index}`, stage: "challenge", challenge: true }));
 
   return [...body, ...challenge];

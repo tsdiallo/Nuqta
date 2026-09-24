@@ -94,4 +94,23 @@ describe("buildLessonSession", () => {
       expect(challenge.some((step) => step.id.includes(":curated:")), candidate.id).toBe(true);
     }
   });
+
+  it("can select every curated interaction type and varies its challenge position", () => {
+    const selectedTypes = new Set<string>();
+    const selectedPositions = new Set<number>();
+
+    for (const candidate of lessons.filter((entry) => entry.lettres.length > 0)) {
+      for (let seed = 1; seed <= 32; seed += 1) {
+        const challenge = buildLessonSession(candidate, seeded(seed)).slice(-4);
+        const curatedIndex = challenge.findIndex((step) => step.id.includes(":curated:"));
+        if (curatedIndex >= 0) {
+          selectedPositions.add(curatedIndex);
+          selectedTypes.add(challenge[curatedIndex].exercise!.type);
+        }
+      }
+    }
+
+    expect([...selectedTypes]).toEqual(expect.arrayContaining(["qcm", "appariement", "tracage"]));
+    expect(selectedPositions.size).toBeGreaterThan(1);
+  });
 });

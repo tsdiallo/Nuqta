@@ -16,6 +16,7 @@ import { buildReviewContent, LearningSession } from "./learning-session";
 
 const curriculum = parseCurriculum(raw);
 const sourceLesson = curriculum.niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons).find((entry) => entry.id === "n6u1l1")!;
+const matchingExercise = curriculum.niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons).flatMap((entry) => entry.exercices).find((exercise) => exercise.type === "appariement")!;
 const lesson = { ...sourceLesson, exercices: [] };
 
 function seeded(seed: number) {
@@ -31,6 +32,19 @@ describe("LearningSession", () => {
     expect(buildReviewContent(listen).front).not.toBe("Quelle lettre entendez-vous ?");
     expect(buildReviewContent(form).front).toContain(form.exercise!.question!);
     expect(buildReviewContent(form).front).toContain(form.exercise!.arabe!);
+  });
+
+  it("turns a failed matching exercise into a self-contained review card", () => {
+    const matching = { id: "failed-matching", stage: "challenge" as const, exercise: matchingExercise, answer: matchingExercise.reponses, challenge: true };
+    const review = buildReviewContent(matching);
+    const pairs = matching.exercise!.reponses as Array<Record<string, string>>;
+
+    for (const pair of pairs) {
+      const [left, right] = Object.values(pair);
+      expect(review.front).toContain(left);
+      expect(review.back).toContain(`${left} ↔ ${right}`);
+    }
+    expect(review.back).not.toBe("À revoir");
   });
 
   it("makes discovery and tracing explicit, delays retries, and reports progress", async () => {

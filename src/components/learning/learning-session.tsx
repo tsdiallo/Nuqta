@@ -28,6 +28,20 @@ function reshuffleChoices(choices: string[] | undefined, random: RandomSource): 
 
 export function buildReviewContent(step: LearningStep) {
   if (!step.exercise) return { front: "Exercice de lettre", back: "À revoir" };
+  if (step.exercise.type === "appariement") {
+    const pairs = Array.isArray(step.exercise.reponses)
+      ? step.exercise.reponses.flatMap((item) => {
+          if (typeof item !== "object" || item === null) return [];
+          const values = Object.values(item).filter((value): value is string => typeof value === "string");
+          return values.length >= 2 ? [[values[0], values[1]] as const] : [];
+        })
+      : [];
+    const prompt = step.exercise.question || step.exercise.consigne || "Associe les éléments";
+    return {
+      front: pairs.length > 0 ? `${prompt} · Éléments : ${pairs.map(([left]) => left).join(" · ")}` : prompt,
+      back: pairs.length > 0 ? pairs.map(([left, right]) => `${left} ↔ ${right}`).join(" · ") : "À revoir",
+    };
+  }
   const front = step.skill === "listen" && step.letter
     ? `Quelle lettre correspond au son « ${step.letter.translitteration} » (${step.letter.nom}) ?`
     : [step.exercise.question, step.exercise.arabe].filter(Boolean).join(" · ") || step.exercise.consigne;
