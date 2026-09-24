@@ -1,0 +1,65 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import raw from "../../../public/data/curriculum_arabe.json";
+import { parseCurriculum } from "@/features/curriculum/schema";
+import { buildLessonSession } from "@/features/session/build-session";
+import type { TraceEvaluation } from "@/features/trace/evaluate";
+
+vi.mock("next/dynamic", () => ({
+  default: () => function TraceStub({ onAnswer }: { onAnswer(value: TraceEvaluation): void }) {
+    return <button type="button" onClick={() => onAnswer({ passed: true, reversed: false, missingStrokes: 0, score: 1 })}>Valider le tracé test</button>;
+  },
+}));
+
+import { LearningSession } from "./learning-session";
+
+const curriculum = parseCurriculum(raw);
+const sourceLesson = curriculum.niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons).find((entry) => entry.id === "n6u1l1")!;
+const lesson = { ...sourceLesson, exercices: [] };
+
+function seeded(seed: number) {
+  let state = seed;
+  return () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+describe("LearningSession", () => {
+  it("makes discovery and tracing explicit, delays retries, and reports progress", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    const expected = buildLessonSession(lesson, seeded(5));
+    render(<LearningSession lesson={lesson} random={seeded(5)} onComplete={onComplete} />);
+
+    expect(screen.getByRole("heading", { name: "Découvrir" })).toBeVisible();
+    expect(screen.getByText(`Étape 1 sur ${expected.length}`)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "J’ai compris" }));
+
+    expect(screen.getByRole("heading", { name: "Tracer" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Bonne réponse");
+    expect(screen.getByText("10 XP")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
+
+    await user.click(screen.getByRole("button", { name: "J’ai compris" }));
+    await user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
+
+    const failed = expected[4];
+    const wrong = failed.choices!.find((choice) => choice !== failed.answer)!;
+    expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", failed.id);
+    await user.click(screen.getByRole("button", { name: wrong }));
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
+    expect(screen.getByTestId("session-step")).not.toHaveAttribute("data-step-id", failed.id);
+
+    for (const step of expected.slice(5)) {
+      expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", step.id);
+      await user.click(screen.getByRole("button", { name: String(step.answer) }));
+      await user.click(screen.getByRole("button", { name: "Continuer" }));
+    }
+
+    expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", failed.id);
+    await user.click(screen.getByRole("button", { name: String(failed.answer) }));
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
+    expect(onComplete).toHaveBeenCalledOnce();
+  });
+});
