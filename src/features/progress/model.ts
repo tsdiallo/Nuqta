@@ -1,4 +1,4 @@
-import type { LearningStateV1 } from "@/features/storage/types";
+import type { LearningState } from "@/features/storage/types";
 
 export const PASS_THRESHOLD = 0.8;
 
@@ -8,19 +8,21 @@ export type ProgressLevel = {
   unites: readonly { lecons: readonly { id: string }[] }[];
 };
 
-export function emptyLearningState(): LearningStateV1 {
+export function emptyLearningState(): LearningState {
   return {
-    version: 1,
+    version: 2,
     startedAt: new Date().toISOString(),
     lessonProgress: {},
     levelTests: {},
     mastery: {},
     srsCards: {},
     preferences: { weeklyGoal: 3, motion: "system" },
+    profile: { firstName: null, onboardingSeen: false },
+    gamification: { xp: 0, bestCombo: 0, skills: {} },
   };
 }
 
-export function recordLevelTest(state: LearningStateV1, levelId: string, score: number): LearningStateV1 {
+export function recordLevelTest(state: LearningState, levelId: string, score: number): LearningState {
   const previous = state.levelTests[levelId];
   const bestScore = Math.max(previous?.bestScore ?? 0, score);
   return {
@@ -32,13 +34,13 @@ export function recordLevelTest(state: LearningStateV1, levelId: string, score: 
   };
 }
 
-export function getUnlockedLevelIds(state: LearningStateV1, levels: readonly ProgressLevel[]): string[] {
+export function getUnlockedLevelIds(state: LearningState, levels: readonly ProgressLevel[]): string[] {
   return levels
     .filter((level) => level.prerequis.every((id) => state.levelTests[id]?.passed === true))
     .map((level) => level.id);
 }
 
-export function getNextLessonId(state: LearningStateV1, levels: readonly ProgressLevel[]): string | null {
+export function getNextLessonId(state: LearningState, levels: readonly ProgressLevel[]): string | null {
   const unlocked = new Set(getUnlockedLevelIds(state, levels));
   for (const level of levels) {
     if (!unlocked.has(level.id)) continue;
@@ -49,11 +51,11 @@ export function getNextLessonId(state: LearningStateV1, levels: readonly Progres
   return null;
 }
 
-export function getOverallMastery(state: LearningStateV1): number {
+export function getOverallMastery(state: LearningState): number {
   const values = Object.values(state.mastery);
   return values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-export function getWeakContentIds(state: LearningStateV1, threshold = 0.6): string[] {
+export function getWeakContentIds(state: LearningState, threshold = 0.6): string[] {
   return Object.entries(state.mastery).filter(([, score]) => score < threshold).map(([id]) => id);
 }

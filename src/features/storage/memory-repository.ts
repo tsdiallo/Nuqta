@@ -1,10 +1,10 @@
-import type { LearningStateV1 } from "./types";
+import type { LearningState } from "./types";
 
-export function createMemoryState(initial: LearningStateV1) {
+export function createMemoryState(initial: LearningState) {
   let state = structuredClone(initial);
   return {
     load: () => structuredClone(state),
-    save: (next: LearningStateV1) => { state = structuredClone(next); },
-    reset: (empty: LearningStateV1) => { state = structuredClone(empty); },
+    save: (next: LearningState) => { state = structuredClone(next); },
+    reset: (empty: LearningState) => { state = structuredClone(empty); },
   };
 }

@@ -1,10 +1,10 @@
-import type { LearningStateV1 } from "./types";
+import type { LearningState } from "./types";
 
-export function serializeLearningExport(state: LearningStateV1, now = new Date()): string {
+export function serializeLearningExport(state: LearningState, now = new Date()): string {
   return JSON.stringify({ ...state, exportedAt: now.toISOString() }, null, 2);
 }
 
-export function downloadLearningExport(state: LearningStateV1) {
+export function downloadLearningExport(state: LearningState) {
   const blob = new Blob([serializeLearningExport(state)], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");

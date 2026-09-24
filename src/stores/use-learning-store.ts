@@ -3,12 +3,12 @@
 import { create } from "zustand";
 import { emptyLearningState, recordLevelTest } from "@/features/progress/model";
 import { createLearningRepository, type LearningRepository } from "@/features/storage/repository";
-import type { LearningStateV1, StorageMode } from "@/features/storage/types";
+import type { LearningState, StorageMode } from "@/features/storage/types";
 import { createOrStrengthenCard, reviewCard } from "@/features/srs/scheduler";
 import type { ReviewRating } from "@/features/srs/model";
 
 type LearningStore = {
-  learning: LearningStateV1;
+  learning: LearningState;
   storageMode: StorageMode;
   hydrated: boolean;
   hydrate(): Promise<void>;
@@ -16,7 +16,7 @@ type LearningStore = {
   submitLevelTest(levelId: string, score: number): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
-  setPreference<K extends keyof LearningStateV1["preferences"]>(key: K, value: LearningStateV1["preferences"][K]): Promise<void>;
+  setPreference<K extends keyof LearningState["preferences"]>(key: K, value: LearningState["preferences"][K]): Promise<void>;
   reset(): Promise<void>;
 };
 

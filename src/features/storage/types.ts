@@ -9,8 +9,20 @@ export type LevelTestProgress = {
   passed: boolean;
 };
 
-export type LearningStateV1 = {
-  version: 1;
+export type LetterSkill = "listen" | "trace" | "recognize" | "form" | "read";
+
+export type SkillSummary = { correct: number; total: number };
+
+export type LearnerProfile = { firstName: string | null; onboardingSeen: boolean };
+
+export type GamificationState = {
+  xp: number;
+  bestCombo: number;
+  skills: Partial<Record<LetterSkill, SkillSummary>>;
+};
+
+export type LearningStateV2 = {
+  version: 2;
   startedAt: string;
   lessonProgress: Record<string, LessonProgress>;
   levelTests: Record<string, LevelTestProgress>;
@@ -20,12 +32,16 @@ export type LearningStateV1 = {
     weeklyGoal: number;
     motion: "system" | "reduced";
   };
+  profile: LearnerProfile;
+  gamification: GamificationState;
 };
+
+export type LearningState = LearningStateV2;
 
 export type StorageMode = "persistent" | "temporary";
 
 export type LoadedLearningState = {
-  state: LearningStateV1;
+  state: LearningState;
   mode: StorageMode;
 };
 import type { SrsCard } from "@/features/srs/model";
