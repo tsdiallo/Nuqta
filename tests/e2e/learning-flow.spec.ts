@@ -152,7 +152,7 @@ test("completes a randomized letter session, delays a mistake, and shows rewards
       await page.getByRole("button", { name: "J’ai compris" }).click();
       continue;
     }
-    if (stage === "Tracer") {
+    if (stage === "Tracer" || await page.getByLabel("Zone de tracé").count()) {
       await drawVisibleGuide(page);
       await page.getByRole("button", { name: "Vérifier mon tracé" }).click();
       await expect(page.getByRole("status")).toBeVisible();

@@ -7,7 +7,9 @@ import type { LearningStep, RandomSource } from "./types";
 const OPTIONAL_SKILLS: LetterSkill[] = ["listen", "recognize", "form", "read"];
 
 function isAnswerable(step: LearningStep): boolean {
-  return step.skill === "trace" || ((step.choices?.length ?? 0) > 0 && typeof step.answer === "string");
+  return step.exercise?.type === "tracage"
+    || (step.exercise?.type === "appariement" && Array.isArray(step.exercise.reponses) && step.exercise.reponses.length > 0)
+    || ((step.choices?.length ?? 0) > 0 && typeof step.answer === "string");
 }
 
 export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.random): LearningStep[] {
@@ -47,11 +49,10 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
     }
   }
 
-  const challenge = OPTIONAL_SKILLS.map((skill, index): LearningStep => {
-    const candidates = pool.filter((step) => step.skill === skill && isAnswerable(step));
-    const step = shuffle(candidates, random)[0];
-    return { ...step, id: `${step.id}:challenge:${index}`, stage: "challenge", challenge: true };
-  });
+  const curated = shuffle(pool.filter((step) => step.challenge && isAnswerable(step)), random)[0];
+  const generatedBySkill = shuffle(OPTIONAL_SKILLS, random).map((skill) => shuffle(pool.filter((step) => !step.challenge && step.skill === skill && isAnswerable(step)), random)[0]);
+  const challengeSources = [curated, ...generatedBySkill].filter((step): step is LearningStep => Boolean(step)).slice(0, 4);
+  const challenge = challengeSources.map((step, index): LearningStep => ({ ...step, id: `${step.id}:challenge:${index}`, stage: "challenge", challenge: true }));
 
   return [...body, ...challenge];
 }

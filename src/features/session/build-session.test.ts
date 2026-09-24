@@ -24,7 +24,8 @@ describe("buildLessonSession", () => {
     expect(session.slice(-4).every((step) => step.stage === "challenge")).toBe(true);
     expect(session.slice(0, -4).every((step) => step.stage !== "challenge")).toBe(true);
     expect(new Set(session.map((step) => step.id)).size).toBe(session.length);
-    expect(new Set(session.flatMap((step) => step.skill ?? []))).toEqual(new Set(["listen", "trace", "recognize", "form", "read"]));
+    expect(new Set(session.flatMap((step) => step.skill ?? [])).has("trace")).toBe(true);
+    expect(new Set(session.slice(-4).flatMap((step) => step.skill ?? [])).size).toBeGreaterThanOrEqual(3);
   });
 
   it("introduces each letter before its scored tasks and separates traces", () => {
@@ -53,7 +54,7 @@ describe("buildLessonSession", () => {
     for (const count of [1, 2, 3, 8, 10]) {
       const candidate = lessons.find((entry) => entry.lettres.length === count)!;
       const session = buildLessonSession(candidate, seeded(count));
-      expect(session.filter((step) => step.skill === "trace")).toHaveLength(count);
+      expect(session.filter((step) => step.skill === "trace" && step.stage !== "challenge")).toHaveLength(count);
       expect(session.length).toBeLessThanOrEqual(24);
       expect(session.filter((step) => step.stage === "challenge")).toHaveLength(4);
       expect(session.slice(-4).every((step) => step.stage === "challenge")).toBe(true);
@@ -64,8 +65,9 @@ describe("buildLessonSession", () => {
     for (const candidate of lessons.filter((entry) => entry.lettres.length > 0)) {
       const session = buildLessonSession(candidate, seeded(41));
       for (const step of session.filter((entry) => entry.stage !== "discover")) {
-        expect(step.skill === "trace" || (step.choices?.length ?? 0) > 0, step.id).toBe(true);
-        if (step.skill !== "trace") expect(typeof step.answer, step.id).toBe("string");
+        const interactive = step.exercise?.type === "tracage" || step.exercise?.type === "appariement" || (step.choices?.length ?? 0) > 0;
+        expect(interactive, step.id).toBe(true);
+        if (step.exercise?.type !== "tracage" && step.exercise?.type !== "appariement") expect(typeof step.answer, step.id).toBe("string");
       }
     }
   });
@@ -83,6 +85,13 @@ describe("buildLessonSession", () => {
         expect(session.slice(-4).every((step) => step.stage === "challenge"), `${candidate.id} seed ${seed}`).toBe(true);
         expect(session.slice(0, -4).every((step) => step.stage !== "challenge"), `${candidate.id} seed ${seed}`).toBe(true);
       }
+    }
+  });
+
+  it("keeps at least one answerable expert-curated exercise in every final challenge", () => {
+    for (const candidate of lessons.filter((entry) => entry.lettres.length > 0)) {
+      const challenge = buildLessonSession(candidate, seeded(17)).slice(-4);
+      expect(challenge.some((step) => step.id.includes(":curated:")), candidate.id).toBe(true);
     }
   });
 });

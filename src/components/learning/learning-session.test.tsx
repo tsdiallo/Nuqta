@@ -12,7 +12,7 @@ vi.mock("next/dynamic", () => ({
   },
 }));
 
-import { LearningSession } from "./learning-session";
+import { buildReviewContent, LearningSession } from "./learning-session";
 
 const curriculum = parseCurriculum(raw);
 const sourceLesson = curriculum.niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons).find((entry) => entry.id === "n6u1l1")!;
@@ -24,6 +24,15 @@ function seeded(seed: number) {
 }
 
 describe("LearningSession", () => {
+  it("builds self-contained review prompts for listening and contextual forms", () => {
+    const listen = buildLessonSession(lesson, seeded(8)).find((step) => step.skill === "listen")!;
+    const form = buildLessonSession(lesson, seeded(8)).find((step) => step.skill === "form")!;
+    expect(buildReviewContent(listen).front).toContain(listen.letter!.nom);
+    expect(buildReviewContent(listen).front).not.toBe("Quelle lettre entendez-vous ?");
+    expect(buildReviewContent(form).front).toContain(form.exercise!.question!);
+    expect(buildReviewContent(form).front).toContain(form.exercise!.arabe!);
+  });
+
   it("makes discovery and tracing explicit, delays retries, and reports progress", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
