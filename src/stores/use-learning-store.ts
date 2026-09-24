@@ -6,6 +6,7 @@ import { createLearningRepository, type LearningRepository } from "@/features/st
 import type { LearningState, StorageMode } from "@/features/storage/types";
 import { createOrStrengthenCard, reviewCard } from "@/features/srs/scheduler";
 import type { ReviewRating } from "@/features/srs/model";
+import { normalizeFirstName } from "@/features/profile/first-name";
 
 type LearningStore = {
   learning: LearningState;
@@ -17,6 +18,7 @@ type LearningStore = {
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
   setPreference<K extends keyof LearningState["preferences"]>(key: K, value: LearningState["preferences"][K]): Promise<void>;
+  setLearnerName(firstName: string | null): Promise<void>;
   reset(): Promise<void>;
 };
 
@@ -80,6 +82,13 @@ export function createLearningStore(repository: LearningRepository) {
       if (!get().hydrated) await get().hydrate();
       const learning = get().learning;
       const next = { ...learning, preferences: { ...learning.preferences, [key]: value } };
+      const storageMode = await repository.save(next);
+      set({ learning: next, storageMode });
+    },
+    async setLearnerName(firstName) {
+      if (!get().hydrated) await get().hydrate();
+      const learning = get().learning;
+      const next = { ...learning, profile: { firstName: normalizeFirstName(firstName ?? ""), onboardingSeen: true } };
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },

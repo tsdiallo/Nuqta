@@ -16,4 +16,15 @@ describe("learning store hydration", () => {
 
     expect((await repository.load()).state.lessonProgress).toMatchObject({ existing: { completed: true }, new: { completed: true } });
   });
+
+  it("normalizes and persists the learner name after hydration", async () => {
+    const data = new Map<string, unknown>();
+    const repository = createLearningRepository({ get: async (key) => data.get(key), set: async (key, value) => { data.set(key, value); }, del: async (key) => { data.delete(key); } });
+    const store = createLearningStore(repository);
+
+    await store.getState().setLearnerName("  Aïcha   Diallo  ");
+
+    expect(store.getState().learning.profile).toEqual({ firstName: "Aïcha Diallo", onboardingSeen: true });
+    expect((await repository.load()).state.profile).toEqual({ firstName: "Aïcha Diallo", onboardingSeen: true });
+  });
 });
