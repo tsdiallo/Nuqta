@@ -74,4 +74,15 @@ describe("buildLessonSession", () => {
     const conceptual = lessons.find((entry) => entry.lettres.length === 0)!;
     expect(buildLessonSession(conceptual, seeded(1))).toEqual([]);
   });
+
+  it("keeps an exact contiguous four-item challenge across every letter lesson and seed", () => {
+    for (const candidate of lessons.filter((entry) => entry.lettres.length > 0)) {
+      for (const seed of [1, 7, 41, 99]) {
+        const session = buildLessonSession(candidate, seeded(seed));
+        expect(session.filter((step) => step.stage === "challenge"), `${candidate.id} seed ${seed}`).toHaveLength(4);
+        expect(session.slice(-4).every((step) => step.stage === "challenge"), `${candidate.id} seed ${seed}`).toBe(true);
+        expect(session.slice(0, -4).every((step) => step.stage !== "challenge"), `${candidate.id} seed ${seed}`).toBe(true);
+      }
+    }
+  });
 });
