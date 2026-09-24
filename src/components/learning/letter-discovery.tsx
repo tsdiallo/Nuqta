@@ -15,7 +15,7 @@ export function LetterDiscovery({ letter, onContinue }: { letter: Letter; onCont
         <p className="mt-4 leading-7 text-muted">Translittération : {letter.translitteration}. Prononciation : {letter.prononciation}. {letter.attachable ? "Cette lettre s’attache aux lettres voisines." : "Cette lettre ne s’attache pas à la lettre suivante."}</p>
         {letter.audio && <div className="mt-5 flex justify-center"><AudioButton text={letter.lettre} slug={letter.audio} /></div>}
         <div className="mt-6 grid grid-cols-2 gap-3">{Object.entries(letter.formes).map(([name, value]) => <div key={name} className="rounded-2xl bg-paper p-3 text-center"><span className="text-xs text-muted">{formLabels[name] ?? name}</span><ArabicText as="div" className="mt-1 text-4xl">{value}</ArabicText></div>)}</div>
-        {example && <div className="mt-6 rounded-2xl bg-[#E7F3EE] p-4"><p className="text-xs font-bold uppercase tracking-[0.08em] text-[#14665E]">Exemple</p><MixedText as="p" className="mt-2 text-xl font-semibold">{`${example.ar} · ${example.fr}`}</MixedText>{example.sens && <p className="mt-1 text-sm text-muted">{example.sens}</p>}</div>}
+        {example && <div className="mt-6 rounded-2xl bg-[#E7F3EE] p-4"><p className="text-xs font-bold uppercase tracking-[0.08em] text-[#14665E]">Exemple</p><MixedText as="p" className="mt-2 text-xl font-semibold">{`${example.ar} · ${example.fr}`}</MixedText>{example.sens && <p className="mt-1 text-sm text-ink/75">{example.sens}</p>}</div>}
       </div>
       <button type="button" onClick={onContinue} className="mt-5 min-h-14 w-full rounded-2xl bg-saffron font-semibold text-ink">J’ai compris</button>
     </div>
