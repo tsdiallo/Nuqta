@@ -27,6 +27,18 @@ test("captures a first name, persists it, and edits it from the profile", async 
   await expect(page.getByRole("status")).toContainText("Prénom mis à jour");
   await page.getByRole("link", { name: "Accueil" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour, Aïcha" })).toBeVisible();
+
+  await page.goto("/profil");
+  await expect(page.getByRole("textbox", { name: "Votre prénom" })).toHaveValue("Aïcha");
+});
+
+test("contains keyboard focus inside the first-run name dialog", async ({ page }) => {
+  await clearLearningState(page);
+  const name = page.getByRole("textbox", { name: "Prénom" });
+  await expect(name).toBeFocused();
+  await page.getByRole("button", { name: "Plus tard" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(name).toBeFocused();
 });
 
 test("supports a neutral greeting and prepares feedback without claiming it was sent", async ({ page }) => {

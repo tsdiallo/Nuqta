@@ -27,4 +27,17 @@ describe("NameEditor", () => {
 
     expect(onSave).toHaveBeenCalledWith(null);
   });
+
+  it("adopts a name that arrives after hydration without overwriting an active edit", async () => {
+    const onSave = vi.fn();
+    const { rerender } = render(<NameEditor firstName={null} onSave={onSave} />);
+    const input = screen.getByRole("textbox", { name: /votre prénom/i });
+    rerender(<NameEditor firstName="Aïcha" onSave={onSave} />);
+    expect(input).toHaveValue("Aïcha");
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "Mariam");
+    rerender(<NameEditor firstName="Fatima" onSave={onSave} />);
+    expect(input).toHaveValue("Mariam");
+  });
 });

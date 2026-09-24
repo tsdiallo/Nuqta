@@ -40,4 +40,19 @@ describe("FeedbackComposer", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Impossible de copier automatiquement");
     expect((screen.getByRole("textbox", { name: "Message à copier manuellement" }) as HTMLTextAreaElement).value).toContain("Mon retour important");
   });
+
+  it("rejects whitespace and invalidates a prepared email when any field changes", async () => {
+    render(<FeedbackComposer page="/profil" version="0.1.0" />);
+    const message = screen.getByRole("textbox", { name: /message/i });
+    await userEvent.type(message, "   ");
+    await userEvent.click(screen.getByRole("button", { name: "Préparer l’e-mail" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Saisissez un message");
+
+    await userEvent.clear(message);
+    await userEvent.type(message, "Une suggestion");
+    await userEvent.click(screen.getByRole("button", { name: "Préparer l’e-mail" }));
+    expect(screen.getByRole("link", { name: "Ouvrir mon application e-mail" })).toBeVisible();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: /catégorie/i }), "Audio");
+    expect(screen.queryByRole("link", { name: "Ouvrir mon application e-mail" })).not.toBeInTheDocument();
+  });
 });

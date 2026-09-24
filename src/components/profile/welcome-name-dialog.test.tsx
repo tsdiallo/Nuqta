@@ -31,4 +31,13 @@ describe("WelcomeNameDialog", () => {
     expect(screen.getByRole("textbox", { name: /prénom/i })).toHaveValue("<b>Ali</b>");
     expect(document.querySelector("b")).toBeNull();
   });
+
+  it("moves focus inside the modal and keeps keyboard navigation contained", async () => {
+    render(<><button type="button">Derrière</button><WelcomeNameDialog onSave={vi.fn()} /></>);
+    expect(screen.getByRole("textbox", { name: /prénom/i })).toHaveFocus();
+    screen.getByRole("button", { name: "Plus tard" }).focus();
+    await userEvent.tab();
+    expect(screen.getByRole("textbox", { name: /prénom/i })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Derrière" })).not.toHaveFocus();
+  });
 });

@@ -16,6 +16,7 @@ export function FeedbackComposer({ page = "/profil", version, copyText = (text) 
   const [replyTo, setReplyTo] = useState("");
   const [prepared, setPrepared] = useState<{ href: string; body: string } | null>(null);
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
+  const [messageError, setMessageError] = useState<string | null>(null);
 
   const input = { category, message, replyTo, page, version };
 
@@ -25,18 +26,25 @@ export function FeedbackComposer({ page = "/profil", version, copyText = (text) 
       <p className="mt-2 text-sm leading-6 text-muted">Votre retour peut nous aider à améliorer Nuqta. Nuqta ne stocke pas votre message : votre application de messagerie effectuera l’envoi.</p>
       <form className="mt-5 grid gap-4" onSubmit={(event) => {
         event.preventDefault();
+        if (!message.trim()) {
+          setPrepared(null);
+          setMessageError("Saisissez un message avant de préparer l’e-mail.");
+          return;
+        }
+        setMessageError(null);
         const body = buildFeedbackBody(input);
         setPrepared({ href: buildFeedbackMailto(input), body });
         setCopyStatus(null);
       }}>
         <label className="grid gap-2 text-sm font-semibold">Catégorie
-          <select value={category} onChange={(event) => setCategory(event.target.value as FeedbackCategory)} className="min-h-12 rounded-xl border border-line bg-surface px-3 text-base font-normal">
+          <select value={category} onChange={(event) => { setCategory(event.target.value as FeedbackCategory); setPrepared(null); }} className="min-h-12 rounded-xl border border-line bg-surface px-3 text-base font-normal">
             {feedbackCategories.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
         <label className="grid gap-2 text-sm font-semibold">Message
-          <textarea required maxLength={2000} rows={6} value={message} onChange={(event) => { setMessage(event.target.value); setPrepared(null); }} className="rounded-xl border border-line bg-surface p-3 text-base font-normal leading-6" />
+          <textarea required aria-describedby={messageError ? "feedback-message-error" : undefined} maxLength={2000} rows={6} value={message} onChange={(event) => { setMessage(event.target.value); setPrepared(null); setMessageError(null); }} className="rounded-xl border border-line bg-surface p-3 text-base font-normal leading-6" />
         </label>
+        {messageError && <p id="feedback-message-error" role="alert" className="text-sm font-semibold text-[#A33A2B]">{messageError}</p>}
         <label className="grid gap-2 text-sm font-semibold">Adresse de réponse <span className="font-normal text-muted">(facultative)</span>
           <input type="email" value={replyTo} onChange={(event) => { setReplyTo(event.target.value); setPrepared(null); }} className="min-h-12 rounded-xl border border-line bg-surface px-3 text-base font-normal" />
         </label>
