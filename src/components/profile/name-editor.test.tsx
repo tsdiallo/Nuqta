@@ -14,6 +14,7 @@ describe("NameEditor", () => {
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(onSave).toHaveBeenCalledWith("Mariam");
+    expect(input).toHaveValue("Mariam");
     expect(await screen.findByRole("status")).toHaveTextContent("Prénom mis à jour");
   });
 

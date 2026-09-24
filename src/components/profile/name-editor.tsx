@@ -15,11 +15,13 @@ export function NameEditor({ firstName, onSave }: { firstName: string | null; on
       <p className="mt-1 text-sm leading-6 text-muted">Utilisé uniquement pour personnaliser votre accueil sur cet appareil.</p>
       <form className="mt-4" onSubmit={async (event) => {
         event.preventDefault();
+        const normalized = normalizeFirstName(value);
         setSaving(true);
         setSaved(false);
         try {
-          await onSave(normalizeFirstName(value));
+          await onSave(normalized);
           dirty.current = false;
+          setValue(normalized ?? "");
           setSaved(true);
         } finally {
           setSaving(false);
