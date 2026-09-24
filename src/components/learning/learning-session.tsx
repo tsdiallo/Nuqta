@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import type { Lesson } from "@/features/curriculum/schema";
 import { scoreExercise, type ExerciseResult } from "@/features/progress/scoring";
@@ -13,27 +13,49 @@ import { ChoiceExercise } from "@/components/exercises/choice-exercise";
 import { TraceExerciseLoading } from "@/components/exercises/trace-exercise-loading";
 import { LetterDiscovery } from "./letter-discovery";
 import { SessionHeader } from "./session-header";
+import { SessionResult } from "./session-result";
 
 const TraceExercise = dynamic(() => import("@/components/exercises/trace-exercise").then((module) => module.TraceExercise), { loading: TraceExerciseLoading });
 
 type Completion = ReturnType<typeof buildSessionSummary>;
 
-export function LearningSession({ lesson, random = Math.random, onComplete }: { lesson: Lesson; random?: RandomSource; onComplete(summary: Completion, results: ExerciseResult[]): void | Promise<void> }) {
+export function LearningSession({ lesson, random = Math.random, onComplete, onContinue = () => undefined }: { lesson: Lesson; random?: RandomSource; onComplete(summary: Completion, results: ExerciseResult[]): void | Promise<void>; onContinue?: () => void }) {
   const [queue, setQueue] = useState(() => buildLessonSession(lesson, random));
   const [position, setPosition] = useState(0);
-  const [progress, setProgress] = useState<SessionProgress>(() => createSessionProgress(buildLessonSession(lesson, () => 0.5).filter((step) => step.stage !== "discover").length));
+  const [progress, setProgress] = useState<SessionProgress>(() => createSessionProgress(queue.filter((step) => step.stage !== "discover").length));
   const [results, setResults] = useState<ExerciseResult[]>([]);
   const [attempts, setAttempts] = useState<Record<string, number>>({});
   const [feedback, setFeedback] = useState<{ result: ExerciseResult; gainedXp: number; explanation?: string } | null>(null);
+  const [completion, setCompletion] = useState<Completion | null>(null);
+  const persisted = useRef(false);
   const step = queue[position];
 
+  if (completion) return <SessionResult summary={completion} onContinue={onContinue} onRetry={retryChallenge} />;
   if (!step) return <p className="text-muted">Cette leçon ne contient aucune étape exploitable.</p>;
 
   function advance() {
     const next = position + 1;
     setFeedback(null);
     if (next < queue.length) setPosition(next);
-    else void onComplete(buildSessionSummary(progress), results);
+    else {
+      const summary = buildSessionSummary(progress);
+      setCompletion(summary);
+      if (!persisted.current) {
+        persisted.current = true;
+        void onComplete(summary, results);
+      }
+    }
+  }
+
+  function retryChallenge() {
+    const challenge = shuffle(buildLessonSession(lesson, random).filter((item) => item.stage === "challenge"), random);
+    setQueue(challenge);
+    setPosition(0);
+    setProgress(createSessionProgress(challenge.length));
+    setResults([]);
+    setAttempts({});
+    setFeedback(null);
+    setCompletion(null);
   }
 
   function answer(value: unknown) {

@@ -21,8 +21,7 @@ export function LessonClient({ lesson }: { lesson: Lesson }) {
     await completeLearningSession({ lessonId: lesson.id, score: summary.score, contentIds: lesson.lettres.map((letter) => letter.id), xp: summary.xp, bestCombo: summary.bestCombo, skills: summary.skills });
     const errors = results.filter((result) => !result.correct).map((result) => ({ exerciseId: result.exerciseId, front: "Exercice de lettre", back: "À revoir" }));
     if (errors.length) await recordExerciseErrors(errors);
-    router.push("/parcours");
-  }} />;
+  }} onContinue={() => router.push("/parcours")} />;
   return <><div hidden={phase !== "course"}><LessonCourse title={lesson.titre} slides={slides} actionLabel={started ? "Reprendre les exercices" : "Commencer les exercices"} onStart={() => { setStarted(true); setPhase("practice"); }} /></div><div hidden={phase !== "practice"}><ExerciseRunner exercises={lesson.exercices} onReviewCourse={() => setPhase("course")} onComplete={async (results) => {
     const scored = results.reduce((sum, result) => sum + result.points * result.weight, 0);
     const weights = results.reduce((sum, result) => sum + result.weight, 0);

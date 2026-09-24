@@ -20,6 +20,7 @@ describe("buildLessonSession", () => {
     expect(session.filter((step) => step.skill === "trace")).toHaveLength(10);
     expect(session.length).toBeLessThanOrEqual(24);
     expect(session.at(-1)?.stage).toBe("challenge");
+    expect(session.filter((step) => step.stage === "challenge").length).toBeGreaterThanOrEqual(4);
     expect(new Set(session.map((step) => step.id)).size).toBe(session.length);
     expect(new Set(session.flatMap((step) => step.skill ?? []))).toEqual(new Set(["listen", "trace", "recognize", "form", "read"]));
   });

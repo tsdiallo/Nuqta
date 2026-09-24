@@ -61,5 +61,10 @@ describe("LearningSession", () => {
     await user.click(screen.getByRole("button", { name: String(failed.answer) }));
     await user.click(screen.getByRole("button", { name: "Continuer" }));
     expect(onComplete).toHaveBeenCalledOnce();
+    expect(screen.getByRole("heading", { name: "Leçon terminée !" })).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Refaire le défi" }));
+    expect(screen.getByRole("heading", { name: "Défi final" })).toBeVisible();
+    expect(onComplete).toHaveBeenCalledOnce();
   });
 });

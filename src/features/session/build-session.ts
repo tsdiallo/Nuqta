@@ -39,9 +39,9 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
     selectedIds.add(candidate.id);
   }
 
-  if (selected.length > 0) {
-    const final = selected[selected.length - 1];
-    selected[selected.length - 1] = { ...final, stage: "challenge", challenge: true };
+  const challengeStart = Math.max(0, selected.length - 4);
+  for (let index = challengeStart; index < selected.length; index += 1) {
+    selected[index] = { ...selected[index], stage: "challenge", challenge: true };
   }
 
   return [...mandatory, ...selected];
