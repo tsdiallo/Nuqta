@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import raw from "../../../public/data/curriculum_arabe.json";
+import { parseCurriculum } from "@/features/curriculum/schema";
+import { buildLessonSession } from "./build-session";
+
+const curriculum = parseCurriculum(raw);
+const lessons = curriculum.niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons);
+const lesson = lessons.find((entry) => entry.id === "n0u2l1")!;
+
+function seeded(seed: number) {
+  let state = seed;
+  return () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+describe("buildLessonSession", () => {
+  it("keeps ten-letter discovery sessions bounded while tracing every letter", () => {
+    const session = buildLessonSession(lesson, seeded(11));
+
+    expect(session.filter((step) => step.stage === "discover")).toHaveLength(10);
+    expect(session.filter((step) => step.skill === "trace")).toHaveLength(10);
+    expect(session.length).toBeLessThanOrEqual(24);
+    expect(session.at(-1)?.stage).toBe("challenge");
+    expect(new Set(session.map((step) => step.id)).size).toBe(session.length);
+    expect(new Set(session.flatMap((step) => step.skill ?? []))).toEqual(new Set(["listen", "trace", "recognize", "form", "read"]));
+  });
+
+  it("introduces each letter before its scored tasks and separates traces", () => {
+    const session = buildLessonSession(lesson, seeded(19));
+    for (const step of session.filter((candidate) => candidate.letter && candidate.stage !== "discover")) {
+      const discoverIndex = session.findIndex((candidate) => candidate.id === `${lesson.id}:${step.letter!.id}:discover`);
+      expect(discoverIndex).toBeGreaterThanOrEqual(0);
+      expect(discoverIndex).toBeLessThan(session.indexOf(step));
+    }
+    for (let index = 0; index < session.length - 2; index += 1) {
+      expect(session.slice(index, index + 3).every((step) => step.skill === "trace")).toBe(false);
+    }
+  });
+
+  it("varies optional practice while keeping the mandatory set", () => {
+    const first = buildLessonSession(lesson, seeded(3));
+    const second = buildLessonSession(lesson, seeded(97));
+    const mandatory = (items: typeof first) => items.filter((step) => step.stage === "discover" || step.skill === "trace").map((step) => step.id).sort();
+    const optional = (items: typeof first) => items.filter((step) => step.stage !== "discover" && step.skill !== "trace").map((step) => step.id);
+
+    expect(mandatory(first)).toEqual(mandatory(second));
+    expect(optional(first)).not.toEqual(optional(second));
+  });
+
+  it("supports one-, two-, three-, eight-, and ten-letter lessons", () => {
+    for (const count of [1, 2, 3, 8, 10]) {
+      const candidate = lessons.find((entry) => entry.lettres.length === count)!;
+      const session = buildLessonSession(candidate, seeded(count));
+      expect(session.filter((step) => step.skill === "trace")).toHaveLength(count);
+      expect(session.length).toBeLessThanOrEqual(24);
+    }
+  });
+
+  it("returns no generated session for conceptual lessons", () => {
+    const conceptual = lessons.find((entry) => entry.lettres.length === 0)!;
+    expect(buildLessonSession(conceptual, seeded(1))).toEqual([]);
+  });
+});
