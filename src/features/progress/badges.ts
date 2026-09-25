@@ -32,7 +32,7 @@ export const BADGES: readonly BadgeDefinition[] = [
   { id: "combo-10", title: "Combo parfait", description: "Enchaîner 10 bonnes réponses", icon: "zap", target: 10, measure: (state) => state.gamification.bestCombo },
   { id: "tracer", title: "Calligraphe", description: "Réussir 28 tracés", icon: "pen", target: 28, measure: (state) => skill(state, "trace") },
   { id: "listener", title: "Oreille fine", description: "Reconnaître 28 sons", icon: "ear", target: 28, measure: (state) => skill(state, "listen") },
-  { id: "all-letters", title: "Alphabet complet", description: "Pratiquer les 28 lettres", icon: "sparkles", target: 28, measure: (state) => Object.keys(state.mastery).length },
+  { id: "all-letters", title: "Alphabet complet", description: "Pratiquer les 28 lettres", icon: "sparkles", target: 28, measure: (state) => Object.keys(state.mastery).filter((id) => id.startsWith("lettre_")).length },
   { id: "reviewer", title: "Mémoire solide", description: "Faire 20 révisions", icon: "rotate", target: 20, measure: reviews },
   { id: "first-crown", title: "Première couronne", description: "Réussir un test de passage", icon: "crown", target: 1, measure: crowns },
   { id: "five-crowns", title: "Collectionneur", description: "Obtenir 5 couronnes", icon: "trophy", target: 5, measure: crowns },

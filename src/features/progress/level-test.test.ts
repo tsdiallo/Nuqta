@@ -18,7 +18,7 @@ const level = {
   description: "Test",
   prerequis: [],
   objectifs: [],
-  unites: [{ id: "u", titre: "U", lecons: [{ id: "l", titre: "L", lettres: [], exercices: [
+  unites: [{ id: "u", titre: "U", lecons: [{ id: "l", titre: "L", lettres: [], chiffres: [], exercices: [
     { id: "q1", type: "qcm", consigne: "", question: "Q1", reponse: "A" },
     { id: "r1", type: "reconnaissance", consigne: "", question: "R1", reponse: "B" },
     { id: "t1", type: "tracage", consigne: "", question: "T1", reponses: true },

@@ -1,4 +1,4 @@
-import type { Exercise, Letter } from "@/features/curriculum/schema";
+import type { Digit, Exercise, Letter } from "@/features/curriculum/schema";
 import type { LetterSkill } from "@/features/storage/types";
 
 export type LearningStage = "discover" | LetterSkill | "challenge";
@@ -9,6 +9,7 @@ export type LearningStep = {
   stage: LearningStage;
   skill?: LetterSkill;
   letter?: Letter;
+  digit?: Digit;
   exercise?: Exercise;
   choices?: string[];
   answer?: unknown;

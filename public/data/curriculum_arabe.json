@@ -222,7 +222,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_h",
+                  "id": "lettre_h_emph",
                   "lettre": "ح",
                   "nom": "Hâ'",
                   "nom_arabe": "حَاء",
@@ -526,7 +526,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_s",
+                  "id": "lettre_s_emph",
                   "lettre": "ص",
                   "nom": "Sâd",
                   "nom_arabe": "صَاد",
@@ -553,7 +553,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_d",
+                  "id": "lettre_d_emph",
                   "lettre": "ض",
                   "nom": "Dâd",
                   "nom_arabe": "ضَاد",
@@ -580,7 +580,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_t",
+                  "id": "lettre_t_emph",
                   "lettre": "ط",
                   "nom": "Tâ'",
                   "nom_arabe": "طَاء",
@@ -607,7 +607,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_dh",
+                  "id": "lettre_dh_emph",
                   "lettre": "ظ",
                   "nom": "DHâ'",
                   "nom_arabe": "ظَاء",
@@ -1901,7 +1901,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_h",
+                  "id": "lettre_h_emph",
                   "lettre": "ح",
                   "nom": "Hâ'",
                   "nom_arabe": "حَاء",
@@ -4860,7 +4860,7 @@
               "titre": "ص (Sâd) et ض (Dâd) — formes et tracé",
               "lettres": [
                 {
-                  "id": "lettre_s",
+                  "id": "lettre_s_emph",
                   "lettre": "ص",
                   "nom": "Sâd",
                   "nom_arabe": "صَاد",
@@ -4887,7 +4887,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_d",
+                  "id": "lettre_d_emph",
                   "lettre": "ض",
                   "nom": "Dâd",
                   "nom_arabe": "ضَاد",
@@ -5263,7 +5263,7 @@
               "titre": "ط (Tâ') et ظ (DHâ') — formes et tracé",
               "lettres": [
                 {
-                  "id": "lettre_t",
+                  "id": "lettre_t_emph",
                   "lettre": "ط",
                   "nom": "Tâ'",
                   "nom_arabe": "طَاء",
@@ -5290,7 +5290,7 @@
                   ]
                 },
                 {
-                  "id": "lettre_dh",
+                  "id": "lettre_dh_emph",
                   "lettre": "ظ",
                   "nom": "DHâ'",
                   "nom_arabe": "ظَاء",
@@ -7117,6 +7117,316 @@
         "nombre_questions": 10,
         "types": [
           "lecture",
+          "qcm"
+        ]
+      }
+    },
+    {
+      "id": "n14",
+      "niveau": 14,
+      "titre": "Les chiffres arabes ٠ à ٩",
+      "description": "Les dix chiffres utilisés dans le monde arabe : leur nom, leur tracé et la lecture des nombres, qui s'écrivent de gauche à droite même au milieu d'un texte arabe.",
+      "prerequis": [
+        "n0"
+      ],
+      "objectifs": [
+        "Reconnaître et nommer les chiffres ٠ à ٩",
+        "Tracer chaque chiffre",
+        "Lire un nombre : ses chiffres se lisent de gauche à droite"
+      ],
+      "unites": [
+        {
+          "id": "n14u1",
+          "titre": "Les dix chiffres",
+          "lecons": [
+            {
+              "id": "n14u1l1",
+              "titre": "Chiffres ٠ à ٤",
+              "lettres": [],
+              "chiffres": [
+                {
+                  "id": "chiffre_0",
+                  "chiffre": "٠",
+                  "valeur": 0,
+                  "nom": "zéro",
+                  "nom_arabe": "صِفْر",
+                  "translitteration": "Sifr"
+                },
+                {
+                  "id": "chiffre_1",
+                  "chiffre": "١",
+                  "valeur": 1,
+                  "nom": "un",
+                  "nom_arabe": "وَاحِد",
+                  "translitteration": "wâHid"
+                },
+                {
+                  "id": "chiffre_2",
+                  "chiffre": "٢",
+                  "valeur": 2,
+                  "nom": "deux",
+                  "nom_arabe": "اثْنَان",
+                  "translitteration": "ithnân"
+                },
+                {
+                  "id": "chiffre_3",
+                  "chiffre": "٣",
+                  "valeur": 3,
+                  "nom": "trois",
+                  "nom_arabe": "ثَلَاثَة",
+                  "translitteration": "thalâtha"
+                },
+                {
+                  "id": "chiffre_4",
+                  "chiffre": "٤",
+                  "valeur": 4,
+                  "nom": "quatre",
+                  "nom_arabe": "أَرْبَعَة",
+                  "translitteration": "arba`a"
+                }
+              ],
+              "exercices": [
+                {
+                  "id": "n14u1l1e1",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Quel chiffre arabe vaut 3 ?",
+                  "propositions": [
+                    "٣",
+                    "٢",
+                    "٤"
+                  ],
+                  "reponse": "٣",
+                  "explication": "٣ = 3 (ثَلَاثَة, thalâtha)."
+                },
+                {
+                  "id": "n14u1l1e2",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Que vaut le chiffre ٠ ?",
+                  "propositions": [
+                    "0",
+                    "5",
+                    "1"
+                  ],
+                  "reponse": "0",
+                  "explication": "٠ est le zéro (صِفْر, Sifr) : un simple point. Ne le confondez pas avec ٥ (5), un petit cercle."
+                },
+                {
+                  "id": "n14u1l1e3",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Que vaut le chiffre ٢ ?",
+                  "propositions": [
+                    "2",
+                    "3",
+                    "6"
+                  ],
+                  "reponse": "2",
+                  "explication": "٢ = 2 (اثْنَان, ithnân)."
+                },
+                {
+                  "id": "n14u1l1e4",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Comment dit-on 4 en arabe ?",
+                  "propositions": [
+                    "arba`a",
+                    "thalâtha",
+                    "khamsa"
+                  ],
+                  "reponse": "arba`a",
+                  "explication": "٤ = 4 (أَرْبَعَة, arba`a)."
+                }
+              ]
+            },
+            {
+              "id": "n14u1l2",
+              "titre": "Chiffres ٥ à ٩",
+              "lettres": [],
+              "chiffres": [
+                {
+                  "id": "chiffre_5",
+                  "chiffre": "٥",
+                  "valeur": 5,
+                  "nom": "cinq",
+                  "nom_arabe": "خَمْسَة",
+                  "translitteration": "khamsa"
+                },
+                {
+                  "id": "chiffre_6",
+                  "chiffre": "٦",
+                  "valeur": 6,
+                  "nom": "six",
+                  "nom_arabe": "سِتَّة",
+                  "translitteration": "sitta"
+                },
+                {
+                  "id": "chiffre_7",
+                  "chiffre": "٧",
+                  "valeur": 7,
+                  "nom": "sept",
+                  "nom_arabe": "سَبْعَة",
+                  "translitteration": "sab`a"
+                },
+                {
+                  "id": "chiffre_8",
+                  "chiffre": "٨",
+                  "valeur": 8,
+                  "nom": "huit",
+                  "nom_arabe": "ثَمَانِيَة",
+                  "translitteration": "thamâniya"
+                },
+                {
+                  "id": "chiffre_9",
+                  "chiffre": "٩",
+                  "valeur": 9,
+                  "nom": "neuf",
+                  "nom_arabe": "تِسْعَة",
+                  "translitteration": "tis`a"
+                }
+              ],
+              "exercices": [
+                {
+                  "id": "n14u1l2e1",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Quel chiffre arabe vaut 5 ?",
+                  "propositions": [
+                    "٥",
+                    "٠",
+                    "٦"
+                  ],
+                  "reponse": "٥",
+                  "explication": "٥ = 5 (خَمْسَة, khamsa) : un petit cercle, alors que le zéro ٠ est un point."
+                },
+                {
+                  "id": "n14u1l2e2",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Que vaut le chiffre ٧ ?",
+                  "propositions": [
+                    "7",
+                    "8",
+                    "6"
+                  ],
+                  "reponse": "7",
+                  "explication": "٧ = 7 (سَبْعَة, sab`a) : il s'ouvre vers le haut, alors que ٨ (8) s'ouvre vers le bas."
+                },
+                {
+                  "id": "n14u1l2e3",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Que vaut le chiffre ٨ ?",
+                  "propositions": [
+                    "8",
+                    "7",
+                    "9"
+                  ],
+                  "reponse": "8",
+                  "explication": "٨ = 8 (ثَمَانِيَة, thamâniya)."
+                },
+                {
+                  "id": "n14u1l2e4",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Comment dit-on 9 en arabe ?",
+                  "propositions": [
+                    "tis`a",
+                    "sitta",
+                    "sab`a"
+                  ],
+                  "reponse": "tis`a",
+                  "explication": "٩ = 9 (تِسْعَة, tis`a)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "n14u2",
+          "titre": "Lire des nombres",
+          "lecons": [
+            {
+              "id": "n14u2l1",
+              "titre": "Les nombres se lisent de gauche à droite",
+              "lettres": [],
+              "exercices": [
+                {
+                  "id": "n14u2l1e1",
+                  "type": "qcm",
+                  "consigne": "Lisez le nombre de gauche à droite.",
+                  "question": "Que vaut le nombre ١٢ ?",
+                  "propositions": [
+                    "12",
+                    "21",
+                    "3"
+                  ],
+                  "reponse": "12",
+                  "explication": "Les chiffres d'un nombre se lisent de gauche à droite, comme en français : ١٢ = 12."
+                },
+                {
+                  "id": "n14u2l1e2",
+                  "type": "qcm",
+                  "consigne": "Lisez le nombre de gauche à droite.",
+                  "question": "Que vaut le nombre ٢٥ ?",
+                  "propositions": [
+                    "25",
+                    "52",
+                    "7"
+                  ],
+                  "reponse": "25",
+                  "explication": "٢٥ = 25 : on lit d'abord ٢ (2), puis ٥ (5)."
+                },
+                {
+                  "id": "n14u2l1e3",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Comment écrit-on 30 ?",
+                  "propositions": [
+                    "٣٠",
+                    "٠٣",
+                    "٣"
+                  ],
+                  "reponse": "٣٠",
+                  "explication": "30 s'écrit ٣٠ : le zéro ٠ se place à droite, comme en français."
+                },
+                {
+                  "id": "n14u2l1e4",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Que vaut le nombre ١٠٠ ?",
+                  "propositions": [
+                    "100",
+                    "10",
+                    "1000"
+                  ],
+                  "reponse": "100",
+                  "explication": "١٠٠ = 100 : un ١ suivi de deux zéros ٠."
+                },
+                {
+                  "id": "n14u2l1e5",
+                  "type": "qcm",
+                  "consigne": "Choisissez la bonne réponse.",
+                  "question": "Que vaut le nombre ٢٠٢٦ ?",
+                  "propositions": [
+                    "2026",
+                    "6202",
+                    "226"
+                  ],
+                  "reponse": "2026",
+                  "explication": "Même au milieu d'une phrase arabe, écrite de droite à gauche, un nombre se lit de gauche à droite : ٢٠٢٦ = 2026."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test_de_passage": {
+        "titre": "Test — Les chiffres arabes",
+        "seuil": 0.8,
+        "nombre_questions": 8,
+        "types": [
           "qcm"
         ]
       }

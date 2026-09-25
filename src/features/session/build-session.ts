@@ -1,5 +1,6 @@
 import type { Lesson } from "@/features/curriculum/schema";
 import type { LetterSkill } from "@/features/storage/types";
+import { buildDigitSession } from "./digit-session";
 import { buildLetterStepPool } from "./letter-step-pool";
 import { shuffle } from "./random";
 import type { LearningStep, RandomSource } from "./types";
@@ -13,6 +14,7 @@ function isAnswerable(step: LearningStep): boolean {
 }
 
 export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.random): LearningStep[] {
+  if (lesson.chiffres.length > 0) return buildDigitSession(lesson, random);
   if (lesson.lettres.length === 0) return [];
   const pool = buildLetterStepPool(lesson, random);
   const orderedLetters = shuffle(lesson.lettres, random);
