@@ -54,7 +54,7 @@ function reshuffleSteps<T extends { id: string }>(steps: T[], previous: T[], ran
   return shuffled.length > 1 && shuffled.every((step, index) => step.id === previous[index]?.id) ? [...shuffled.slice(1), shuffled[0]] : shuffled;
 }
 
-export function LearningSession({ lesson, random = Math.random, onComplete, onContinue = () => undefined }: { lesson: Lesson; random?: RandomSource; onComplete(summary: Completion, results: ExerciseResult[]): void | Promise<void>; onContinue?: () => void }) {
+export function LearningSession({ lesson, random = Math.random, onComplete, onContinue = () => undefined, continueLabel }: { lesson: Lesson; random?: RandomSource; onComplete(summary: Completion, results: ExerciseResult[]): void | Promise<void>; onContinue?: () => void; continueLabel?: string }) {
   const [queue, setQueue] = useState(() => buildLessonSession(lesson, random));
   const [position, setPosition] = useState(0);
   const [progress, setProgress] = useState<SessionProgress>(() => createSessionProgress(queue.filter((step) => step.stage !== "discover").length));
@@ -65,7 +65,7 @@ export function LearningSession({ lesson, random = Math.random, onComplete, onCo
   const persisted = useRef(false);
   const step = queue[position];
 
-  if (completion) return <SessionResult summary={completion} onContinue={onContinue} onRetry={retryChallenge} />;
+  if (completion) return <SessionResult summary={completion} onContinue={onContinue} onRetry={retryChallenge} continueLabel={continueLabel} />;
   if (!step) return <p className="text-muted">Cette leçon ne contient aucune étape exploitable.</p>;
 
   function advance() {

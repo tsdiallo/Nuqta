@@ -1,9 +1,12 @@
 "use client";
 
 import { create } from "zustand";
-import { emptyLearningState, recordLessonCompletion, recordLevelTest } from "@/features/progress/model";
+import { applySessionRewards, emptyLearningState, recordLessonCompletion, recordLevelTest, updateMastery } from "@/features/progress/model";
+import { recordActivity, REVIEW_XP } from "@/features/progress/activity";
 import { createLearningRepository, type LearningRepository } from "@/features/storage/repository";
 import type { LearningState, LetterSkill, SkillSummary, StorageMode } from "@/features/storage/types";
+
+type SessionInput = { score: number; contentIds: string[]; xp: number; bestCombo: number; skills: Partial<Record<LetterSkill, SkillSummary>> };
 import { createOrStrengthenCard, reviewCard } from "@/features/srs/scheduler";
 import type { ReviewRating } from "@/features/srs/model";
 import { normalizeFirstName } from "@/features/profile/first-name";
@@ -13,9 +16,10 @@ type LearningStore = {
   storageMode: StorageMode;
   hydrated: boolean;
   hydrate(): Promise<void>;
-  completeLesson(lessonId: string, score: number, contentIds?: string[]): Promise<void>;
-  completeLearningSession(input: { lessonId: string; score: number; contentIds: string[]; xp: number; bestCombo: number; skills: Partial<Record<LetterSkill, SkillSummary>> }): Promise<void>;
-  submitLevelTest(levelId: string, score: number): Promise<void>;
+  completeLesson(lessonId: string, score: number, contentIds?: string[], xp?: number): Promise<void>;
+  completeLearningSession(input: SessionInput & { lessonId: string }): Promise<void>;
+  completePractice(input: SessionInput): Promise<void>;
+  submitLevelTest(levelId: string, score: number, xp?: number): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
   setPreference<K extends keyof LearningState["preferences"]>(key: K, value: LearningState["preferences"][K]): Promise<void>;
@@ -34,15 +38,15 @@ export function createLearningStore(repository: LearningRepository) {
       hydrationPromise ??= repository.load().then((loaded) => { set({ learning: loaded.state, storageMode: loaded.mode, hydrated: true }); });
       await hydrationPromise;
     },
-    async completeLesson(lessonId, score, contentIds = []) {
+    async completeLesson(lessonId, score, contentIds = [], xp = 0) {
       if (!get().hydrated) await get().hydrate();
-      const next = recordLessonCompletion(get().learning, lessonId, score, contentIds);
+      const next = recordActivity(recordLessonCompletion(get().learning, lessonId, score, contentIds), xp, new Date());
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },
-    async submitLevelTest(levelId, score) {
+    async submitLevelTest(levelId, score, xp = 0) {
       if (!get().hydrated) await get().hydrate();
-      const next = recordLevelTest(get().learning, levelId, score);
+      const next = recordActivity(recordLevelTest(get().learning, levelId, score), xp, new Date());
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },
@@ -64,7 +68,7 @@ export function createLearningStore(repository: LearningRepository) {
       const learning = get().learning;
       const card = learning.srsCards[cardId];
       if (!card) return;
-      const next = { ...learning, srsCards: { ...learning.srsCards, [cardId]: reviewCard(card, rating, now) } };
+      const next = recordActivity({ ...learning, srsCards: { ...learning.srsCards, [cardId]: reviewCard(card, rating, now) } }, REVIEW_XP, now);
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },
@@ -77,20 +81,15 @@ export function createLearningStore(repository: LearningRepository) {
     },
     async completeLearningSession(input) {
       if (!get().hydrated) await get().hydrate();
-      const learning = recordLessonCompletion(get().learning, input.lessonId, input.score, input.contentIds);
-      const skills = { ...learning.gamification.skills };
-      for (const [skill, summary] of Object.entries(input.skills) as [LetterSkill, SkillSummary][]) {
-        const current = skills[skill] ?? { correct: 0, total: 0 };
-        skills[skill] = { correct: current.correct + summary.correct, total: current.total + summary.total };
-      }
-      const next: LearningState = {
-        ...learning,
-        gamification: {
-          xp: learning.gamification.xp + input.xp,
-          bestCombo: Math.max(learning.gamification.bestCombo, input.bestCombo),
-          skills,
-        },
-      };
+      const completed = recordLessonCompletion(get().learning, input.lessonId, input.score, input.contentIds);
+      const next = recordActivity(applySessionRewards(completed, input), input.xp, new Date());
+      const storageMode = await repository.save(next);
+      set({ learning: next, storageMode });
+    },
+    async completePractice(input) {
+      if (!get().hydrated) await get().hydrate();
+      const practiced = updateMastery(get().learning, input.contentIds, input.score);
+      const next = recordActivity(applySessionRewards(practiced, input), input.xp, new Date());
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },

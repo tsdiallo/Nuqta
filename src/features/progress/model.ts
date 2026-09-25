@@ -1,4 +1,5 @@
-import type { LearningState } from "@/features/storage/types";
+import type { LearningState, LetterSkill, SkillSummary } from "@/features/storage/types";
+import { DEFAULT_DAILY_GOAL, emptyActivity } from "./activity";
 
 export const PASS_THRESHOLD = 0.8;
 
@@ -10,15 +11,16 @@ export type ProgressLevel = {
 
 export function emptyLearningState(): LearningState {
   return {
-    version: 2,
+    version: 3,
     startedAt: new Date().toISOString(),
     lessonProgress: {},
     levelTests: {},
     mastery: {},
     srsCards: {},
-    preferences: { weeklyGoal: 3, motion: "system" },
+    preferences: { dailyGoal: DEFAULT_DAILY_GOAL, motion: "system" },
     profile: { firstName: null, onboardingSeen: false },
     gamification: { xp: 0, bestCombo: 0, skills: {} },
+    activity: emptyActivity(),
   };
 }
 
@@ -34,19 +36,34 @@ export function recordLevelTest(state: LearningState, levelId: string, score: nu
   };
 }
 
+// Folds a session score into the mastery of each practiced content.
+export function updateMastery(state: LearningState, contentIds: readonly string[], score: number): LearningState {
+  const mastery = { ...state.mastery };
+  for (const id of contentIds) mastery[id] = mastery[id] === undefined ? score : (mastery[id] + score) / 2;
+  return { ...state, mastery };
+}
+
 // Marks a lesson completed, keeping its best score, and folds the score into each content's mastery.
 export function recordLessonCompletion(state: LearningState, lessonId: string, score: number, contentIds: readonly string[] = []): LearningState {
   const previous = state.lessonProgress[lessonId];
-  const mastery = { ...state.mastery };
-  for (const id of contentIds) mastery[id] = mastery[id] === undefined ? score : (mastery[id] + score) / 2;
+  const next = updateMastery(state, contentIds, score);
   return {
-    ...state,
-    mastery,
+    ...next,
     lessonProgress: {
-      ...state.lessonProgress,
+      ...next.lessonProgress,
       [lessonId]: { completed: true, score: Math.max(previous?.score ?? 0, score), attempts: (previous?.attempts ?? 0) + 1 },
     },
   };
+}
+
+// Adds a session's per-skill results and best combo; XP is recorded separately with the day's activity.
+export function applySessionRewards(state: LearningState, rewards: { bestCombo: number; skills: Partial<Record<LetterSkill, SkillSummary>> }): LearningState {
+  const skills = { ...state.gamification.skills };
+  for (const [skill, summary] of Object.entries(rewards.skills) as [LetterSkill, SkillSummary][]) {
+    const current = skills[skill] ?? { correct: 0, total: 0 };
+    skills[skill] = { correct: current.correct + summary.correct, total: current.total + summary.total };
+  }
+  return { ...state, gamification: { ...state.gamification, bestCombo: Math.max(state.gamification.bestCombo, rewards.bestCombo), skills } };
 }
 
 export function getUnlockedLevelIds(state: LearningState, levels: readonly ProgressLevel[]): string[] {

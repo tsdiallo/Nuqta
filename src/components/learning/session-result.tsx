@@ -11,7 +11,7 @@ const SKILLS: { id: LetterSkill; label: string }[] = [
   { id: "read", label: "Lire" },
 ];
 
-export function SessionResult({ summary, onContinue, onRetry }: { summary: Summary; onContinue(): void; onRetry(): void }) {
+export function SessionResult({ summary, onContinue, onRetry, continueLabel = "Continuer le parcours" }: { summary: Summary; onContinue(): void; onRetry(): void; continueLabel?: string }) {
   return (
     <section className="space-y-6 pb-8 text-center">
       <div className="rounded-[2rem] bg-ink px-6 py-8 text-paper shadow-card">
@@ -36,7 +36,7 @@ export function SessionResult({ summary, onContinue, onRetry }: { summary: Summa
       </div>
 
       <div className="grid gap-3">
-        <button type="button" onClick={onContinue} className="min-h-12 rounded-2xl bg-ink px-5 font-bold text-paper">Continuer le parcours</button>
+        <button type="button" onClick={onContinue} className="min-h-12 rounded-2xl bg-ink px-5 font-bold text-paper">{continueLabel}</button>
         <button type="button" onClick={onRetry} className="min-h-12 rounded-2xl border-2 border-ink bg-transparent px-5 font-bold text-ink">Refaire le défi</button>
       </div>
     </section>
