@@ -70,6 +70,7 @@ function migrateLearningState(value: unknown): LearningState | null {
       // v1/v2 stored an unused weeklyGoal; it has no daily equivalent, so the default applies.
       dailyGoal: parseOr(z.union([z.literal(10), z.literal(20), z.literal(30)]), preferences.dailyGoal, fallback.preferences.dailyGoal),
       motion: parseOr(z.enum(["system", "reduced"]), preferences.motion, fallback.preferences.motion),
+      reminder: parseOr(z.object({ enabled: z.boolean(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) }), preferences.reminder, fallback.preferences.reminder),
     },
     profile: parseOr(z.object({ firstName: z.string().nullable(), onboardingSeen: z.boolean() }), candidate.profile, fallback.profile),
     gamification: {

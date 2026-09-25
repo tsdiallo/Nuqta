@@ -76,8 +76,10 @@ export function createLearningStore(repository: LearningRepository) {
       if (!get().hydrated) await get().hydrate();
       const learning = get().learning;
       const next = { ...learning, preferences: { ...learning.preferences, [key]: value } };
-      const storageMode = await repository.save(next);
-      set({ learning: next, storageMode });
+      // Applied before saving so controls (switches, radios) reflect the choice at once;
+      // save() never rejects: it falls back to memory and reports the storage mode.
+      set({ learning: next });
+      set({ storageMode: await repository.save(next) });
     },
     async completeLearningSession(input) {
       if (!get().hydrated) await get().hydrate();

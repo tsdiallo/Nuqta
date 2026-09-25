@@ -17,7 +17,7 @@ export function emptyLearningState(): LearningState {
     levelTests: {},
     mastery: {},
     srsCards: {},
-    preferences: { dailyGoal: DEFAULT_DAILY_GOAL, motion: "system" },
+    preferences: { dailyGoal: DEFAULT_DAILY_GOAL, motion: "system", reminder: { enabled: false, time: "19:00" } },
     profile: { firstName: null, onboardingSeen: false },
     gamification: { xp: 0, bestCombo: 0, skills: {} },
     activity: emptyActivity(),

@@ -29,7 +29,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== REMINDER_CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", (event) => {
@@ -48,5 +48,63 @@ self.addEventListener("fetch", (event) => {
       if (event.request.mode !== "navigate") return Response.error();
       return (await cache.match(path)) || (await cache.match("/offline")) || Response.error();
     }
+  })());
+});
+
+// Daily reminder (Periodic Background Sync, Chromium installed app). Mirrors shouldRemind() in
+// src/features/reminders/reminder.ts: remind after the chosen time if nothing was practiced today.
+const REMINDER_TAG = "nuqta-daily-reminder";
+const REMINDER_CACHE = "nuqta-reminder";
+
+function localDayKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function readLearningState() {
+  return new Promise((resolve) => {
+    const request = indexedDB.open("keyval-store");
+    // Same upgrade as idb-keyval, so opening first never leaves the app without its store.
+    request.onupgradeneeded = () => request.result.createObjectStore("keyval");
+    request.onerror = () => resolve(undefined);
+    request.onsuccess = () => {
+      const database = request.result;
+      const read = database.transaction("keyval", "readonly").objectStore("keyval").get("nuqta:learning-state:v1");
+      read.onsuccess = () => { resolve(read.result); database.close(); };
+      read.onerror = () => { resolve(undefined); database.close(); };
+    };
+  });
+}
+
+async function remindIfDue() {
+  const state = await readLearningState();
+  const reminder = state?.preferences?.reminder;
+  if (!reminder?.enabled || !/^([01]\d|2[0-3]):[0-5]\d$/.test(reminder.time)) return;
+  const now = new Date();
+  const today = localDayKey(now);
+  if (state.activity?.days?.[today] !== undefined) return;
+  const [hours, minutes] = reminder.time.split(":").map(Number);
+  if (now.getHours() * 60 + now.getMinutes() < hours * 60 + minutes) return;
+  const cache = await caches.open(REMINDER_CACHE);
+  const last = await cache.match("/last-shown");
+  if (last && (await last.text()) === today) return;
+  await self.registration.showNotification("Nuqta", {
+    body: "Quelques minutes d’arabe pour garder votre série ?",
+    tag: REMINDER_TAG,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+  });
+  await cache.put("/last-shown", new Response(today));
+}
+
+self.addEventListener("periodicsync", (event) => {
+  if (event.tag === REMINDER_TAG) event.waitUntil(remindIfDue());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (windows[0]) return windows[0].focus();
+    return self.clients.openWindow("/");
   })());
 });
