@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Level } from "@/features/curriculum/schema";
-import { buildLessonPath, countCrowns, pathOffset } from "./lesson-path";
+import { buildLessonPath, countCrowns, pathOffset, previousLessonIds } from "./lesson-path";
 import { emptyLearningState } from "./model";
 
 const level = {
@@ -14,7 +14,7 @@ const level = {
 describe("buildLessonPath", () => {
   it("starts a new learner on the first lesson with the test locked", () => {
     const path = buildLessonPath(level, emptyLearningState());
-    expect(path.units.flatMap((unit) => unit.lessons.map((lesson) => lesson.status))).toEqual(["current", "upcoming", "upcoming"]);
+    expect(path.units.flatMap((unit) => unit.lessons.map((lesson) => lesson.status))).toEqual(["current", "locked", "locked"]);
     expect(path.units[1].lessons[0].position).toBe(3);
     expect(path.test.status).toBe("locked");
     expect(path).toMatchObject({ completed: 0, total: 3 });
@@ -33,6 +33,13 @@ describe("buildLessonPath", () => {
     expect(buildLessonPath(level, state).test.status).toBe("available");
     const passed = { ...state, levelTests: { n1: { bestScore: 0.85, passed: true } } };
     expect(buildLessonPath(level, passed).test).toEqual({ status: "passed", bestScore: 0.85 });
+  });
+});
+
+describe("previousLessonIds", () => {
+  it("lists the lessons before a lesson across units", () => {
+    expect(previousLessonIds(level, "l3")).toEqual(["l1", "l2"]);
+    expect(previousLessonIds(level, "l1")).toEqual([]);
   });
 });
 

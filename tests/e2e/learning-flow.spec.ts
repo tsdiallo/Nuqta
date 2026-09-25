@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { completed, seedProgress } from "./seed";
 
 async function drawVisibleGuide(page: Page) {
   const canvas = page.getByLabel("Zone de tracé");
@@ -97,6 +98,7 @@ test("learns from an error, completes the first lesson, and persists progress", 
 });
 
 test("a letter lesson starts with discovery, audio, then scoreable tracing", async ({ page }) => {
+  await seedProgress(page, { lessonProgress: { n0u1l1: completed } });
   await page.goto("/lecon/n0u2l1");
   await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
@@ -132,7 +134,7 @@ test("completes a randomized letter session, delays a mistake, and shows rewards
     transaction.objectStore("keyval").put({
       version: 2,
       startedAt: new Date().toISOString(),
-      lessonProgress: {},
+      lessonProgress: { n4u1l1: { completed: true, score: 1, attempts: 1 } },
       levelTests: Object.fromEntries(["n0", "n1", "n2", "n3"].map((id) => [id, { bestScore: 1, passed: true }])),
       mastery: {}, srsCards: {}, preferences: { weeklyGoal: 3, motion: "system" },
       profile: { firstName: null, onboardingSeen: true },
