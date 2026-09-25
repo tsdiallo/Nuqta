@@ -44,6 +44,8 @@ test("contains keyboard focus inside the first-run name dialog", async ({ page }
 test("supports a neutral greeting and prepares feedback without claiming it was sent", async ({ page }) => {
   await clearLearningState(page);
   await page.getByRole("button", { name: "Plus tard" }).click();
+  // The dialog closes only once the choice is saved; reloading earlier can race the IndexedDB write.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Bonjour", exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
