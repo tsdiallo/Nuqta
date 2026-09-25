@@ -21,6 +21,7 @@ type LearningStore = {
   completePractice(input: SessionInput): Promise<void>;
   submitLevelTest(levelId: string, score: number, xp?: number): Promise<void>;
   completeWriting(xp: number): Promise<void>;
+  updateQuran(patch: Partial<LearningState["quran"]>): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
   setPreference<K extends keyof LearningState["preferences"]>(key: K, value: LearningState["preferences"][K]): Promise<void>;
@@ -56,6 +57,14 @@ export function createLearningStore(repository: LearningRepository) {
       const next = recordActivity(get().learning, xp, new Date());
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
+    },
+    async updateQuran(patch) {
+      if (!get().hydrated) await get().hydrate();
+      const learning = get().learning;
+      const next = { ...learning, quran: { ...learning.quran, ...patch } };
+      // Applied at once, like preferences, so the reader reacts before the save completes.
+      set({ learning: next });
+      set({ storageMode: await repository.save(next) });
     },
     async recordExerciseErrors(items) {
       if (!get().hydrated) await get().hydrate();

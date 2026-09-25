@@ -108,6 +108,12 @@ describe("learning repository", () => {
     expect((await repo.load()).state.preferences.writing).toEqual({ keyboard: "native", harakat: "required" });
   });
 
+  it("keeps the Quran position and reader settings, and drops an invalid position", async () => {
+    const read = async (quran: unknown) => (await createLearningRepository({ get: async () => ({ version: 3, quran }), set: async () => {}, del: async () => {} }).load()).state.quran;
+    expect(await read({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 })).toEqual({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 });
+    expect(await read({ lastRead: { surah: 115, verse: 1 }, speed: 3 })).toEqual({ lastRead: null, translation: true, speed: 1 });
+  });
+
   it("backs up unreadable data before it can be overwritten", async () => {
     const data = new Map<string, unknown>([["nuqta:learning-state:v1", { version: 4, lessonProgress: { future: true } }]]);
     const repo = createLearningRepository({ get: async (key) => data.get(key), set: async (key, value) => { data.set(key, value); }, del: async (key) => { data.delete(key); } });
