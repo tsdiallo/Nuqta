@@ -81,7 +81,7 @@ describe("learning repository", () => {
     const loaded = await repo.load();
     expect(loaded.state.version).toBe(3);
     expect(loaded.state.lessonProgress).toEqual({});
-    expect(loaded.state.preferences).toEqual({ dailyGoal: 20, motion: "system" });
+    expect(loaded.state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" } });
   });
 
   it("keeps valid progress when a single entry is corrupted", async () => {
@@ -98,7 +98,7 @@ describe("learning repository", () => {
     expect(state.lessonProgress).toEqual({ ok: stored.lessonProgress.ok });
     expect(state.mastery).toEqual({ lettre_b: 0.8 });
     expect(state.srsCards).toEqual({});
-    expect(state.preferences).toEqual({ dailyGoal: 20, motion: "system" });
+    expect(state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" } });
     expect(state.gamification).toEqual({ xp: 40, bestCombo: 0, skills: {} });
   });
 
@@ -117,4 +117,11 @@ describe("learning repository", () => {
     expect(state.activity).toEqual({ days: { "2026-09-24": 30, "2026-09-25": 10 }, frozenDays: ["2026-09-23"], freezes: 1 });
     expect(state.preferences.dailyGoal).toBe(30);
   });
+
+  it("keeps a valid reminder and rejects a malformed time", async () => {
+    const load = async (reminder: unknown) => (await createLearningRepository({ get: async () => ({ version: 3, preferences: { dailyGoal: 10, motion: "system", reminder } }), set: async () => {}, del: async () => {} }).load()).state.preferences.reminder;
+    expect(await load({ enabled: true, time: "07:30" })).toEqual({ enabled: true, time: "07:30" });
+    expect(await load({ enabled: true, time: "25:00" })).toEqual({ enabled: false, time: "19:00" });
+  });
 });
+

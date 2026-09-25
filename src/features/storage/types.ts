@@ -42,6 +42,7 @@ export type LearningStateV3 = {
   preferences: {
     dailyGoal: DailyGoal;
     motion: "system" | "reduced";
+    reminder: { enabled: boolean; time: string };
   };
   profile: LearnerProfile;
   gamification: GamificationState;
