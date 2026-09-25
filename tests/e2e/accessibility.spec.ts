@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-for (const route of ["/", "/parcours", "/profil", "/lecon/n0u1l1"]) {
+for (const route of ["/", "/parcours", "/parcours/n0", "/profil", "/lecon/n0u1l1"]) {
   test(`${route} has no serious accessibility violations or horizontal overflow`, async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));

@@ -21,4 +21,12 @@ describe("LevelPath", () => {
     expect(arabic).toHaveAttribute("lang", "ar");
     expect(arabic).toHaveTextContent("ب ت ث");
   });
+
+  it("crowns passed levels and highlights the level in progress", () => {
+    render(<LevelPath levels={levels} unlockedIds={["n0", "n1"]} progress={{}} passedIds={["n0"]} />);
+    expect(screen.getByRole("link", { name: /niveau 0/i })).toHaveTextContent("couronne obtenue");
+    expect(screen.getByRole("link", { name: /niveau 1/i })).toHaveTextContent("En cours");
+    expect(screen.getByRole("link", { name: /niveau 0/i })).not.toHaveTextContent("En cours");
+  });
 });
+

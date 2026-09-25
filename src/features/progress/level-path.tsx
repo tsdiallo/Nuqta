@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, ChevronRight, LockKeyhole } from "lucide-react";
+import { Check, ChevronRight, Crown, LockKeyhole } from "lucide-react";
 import type { ElementType } from "react";
 import type { Level } from "@/features/curriculum/schema";
 import type { LessonProgress } from "@/features/storage/types";
@@ -9,6 +9,7 @@ type LevelPathProps = {
   levels: Level[];
   unlockedIds: string[];
   progress: Record<string, LessonProgress>;
+  passedIds?: string[];
 };
 
 function levelProgress(level: Level, progress: Record<string, LessonProgress>) {
@@ -21,22 +22,27 @@ export function LevelTitle({ title, className, as }: { title: string; className?
   return <MixedText as={as} className={className}>{title}</MixedText>;
 }
 
-export function LevelPath({ levels, unlockedIds, progress }: LevelPathProps) {
+export function LevelPath({ levels, unlockedIds, progress, passedIds = [] }: LevelPathProps) {
   const unlocked = new Set(unlockedIds);
+  const passed = new Set(passedIds);
+  // The level to work on now: the first unlocked one whose crown is not earned yet.
+  const currentId = levels.find((level) => unlocked.has(level.id) && !passed.has(level.id))?.id;
   return (
     <ol className="relative mt-7 space-y-4 before:absolute before:bottom-8 before:left-[1.4rem] before:top-8 before:w-px before:bg-line">
       {levels.map((level) => {
         const isUnlocked = unlocked.has(level.id);
         const stats = levelProgress(level, progress);
-        const mastered = stats.total > 0 && stats.complete === stats.total;
+        const crowned = passed.has(level.id);
+        const lessonsDone = stats.total > 0 && stats.complete === stats.total;
+        const isCurrent = level.id === currentId;
         const content = (
           <>
-            <span className={`relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-4 border-paper ${mastered ? "bg-mastery text-white" : isUnlocked ? "bg-saffron text-white" : "bg-[#E4E5E3] text-muted"}`}>
-              {mastered ? <Check size={20} aria-hidden /> : isUnlocked ? level.niveau : <LockKeyhole size={17} aria-hidden />}
+            <span className={`relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-4 border-paper ${crowned ? "bg-saffron text-ink" : lessonsDone ? "bg-mastery text-white" : isUnlocked ? "bg-ink text-paper" : "bg-[#E4E5E3] text-muted"}`}>
+              {crowned ? <Crown size={19} fill="currentColor" aria-hidden /> : lessonsDone ? <Check size={20} aria-hidden /> : isUnlocked ? level.niveau : <LockKeyhole size={17} aria-hidden />}
             </span>
             <span className="min-w-0 flex-1 py-0.5">
               <span className="flex items-center justify-between gap-3">
-                <span className="font-serif text-[1.05rem] font-bold text-ink">Niveau {level.niveau}</span>
+                <span className="flex items-center gap-2"><span className="font-serif text-[1.05rem] font-bold text-ink">Niveau {level.niveau}</span>{isCurrent && <span className="rounded-full bg-saffron/20 px-2 py-0.5 text-[0.7rem] font-bold text-saffron">En cours</span>}{crowned && <span className="sr-only">, couronne obtenue</span>}</span>
                 {isUnlocked && <ChevronRight size={19} aria-hidden className="shrink-0" />}
               </span>
               <LevelTitle title={level.titre} className="mt-1 block text-sm leading-5 text-muted" />
@@ -47,7 +53,7 @@ export function LevelPath({ levels, unlockedIds, progress }: LevelPathProps) {
             </span>
           </>
         );
-        const className = "relative flex min-h-28 items-start gap-4 rounded-[1.35rem] border border-line bg-surface p-4 text-left shadow-[0_5px_18px_rgba(8,46,74,0.05)]";
+        const className = `relative flex min-h-28 items-start gap-4 rounded-[1.35rem] border bg-surface p-4 text-left shadow-[0_5px_18px_rgba(8,46,74,0.05)] ${isCurrent ? "border-ink" : "border-line"}`;
         return (
           <li key={level.id}>
             {isUnlocked ? (
