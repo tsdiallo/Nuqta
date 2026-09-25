@@ -17,6 +17,19 @@ const fixtureQcm: Exercise = {
 };
 
 describe("ExerciseRunner", () => {
+  it("stops retrying an exercise after the maximum number of attempts", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    render(<ExerciseRunner exercises={[fixtureQcm]} onComplete={onComplete} />);
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      expect(screen.getByText(`${attempt}/${attempt}`)).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "24" }));
+      await user.click(screen.getByRole("button", { name: "Continuer" }));
+    }
+    expect(onComplete).toHaveBeenCalledOnce();
+    expect(onComplete.mock.calls[0][0]).toHaveLength(3);
+  });
+
   it("resets exercise state when the same exercise comes back for a retry", async () => {
     const user = userEvent.setup();
     const matching: Exercise = { id: "match", type: "appariement", consigne: "Associe", question: "Relie", reponses: [{ lettre: "ب", translitteration: "b" }, { lettre: "ت", translitteration: "t" }] };
