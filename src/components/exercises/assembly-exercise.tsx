@@ -24,7 +24,7 @@ export function AssemblyExercise({ exercise, tiles, onAnswer, disabled }: { exer
           return <button key={`${tile}-${index}`} type="button" aria-label={`Lettre ${tile}`} aria-pressed={used} disabled={disabled || used} onClick={() => setPlaced((current) => [...current, index])} className="min-h-14 min-w-14 rounded-2xl border border-line bg-surface px-3 shadow-sm disabled:opacity-30"><ArabicText as="span" className="text-3xl">{tile}</ArabicText></button>;
         })}
       </div>
-      <button type="button" disabled={disabled || placed.length === 0} onClick={() => onAnswer(word)} className="mt-7 min-h-14 w-full rounded-2xl bg-ink font-semibold text-paper disabled:opacity-50">Vérifier le mot</button>
+      <button type="button" disabled={disabled || placed.length === 0} onClick={() => onAnswer(word)} className="mt-7 min-h-14 w-full rounded-2xl bg-primary font-semibold text-on-primary disabled:opacity-50">Vérifier le mot</button>
     </div>
   );
 }

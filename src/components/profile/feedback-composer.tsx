@@ -44,11 +44,11 @@ export function FeedbackComposer({ page = "/profil", version, copyText = (text) 
         <label className="grid gap-2 text-sm font-semibold">Message
           <textarea required aria-describedby={messageError ? "feedback-message-error" : undefined} maxLength={2000} rows={6} value={message} onChange={(event) => { setMessage(event.target.value); setPrepared(null); setMessageError(null); }} className="rounded-xl border border-line bg-surface p-3 text-base font-normal leading-6" />
         </label>
-        {messageError && <p id="feedback-message-error" role="alert" className="text-sm font-semibold text-[#A33A2B]">{messageError}</p>}
+        {messageError && <p id="feedback-message-error" role="alert" className="text-sm font-semibold text-danger">{messageError}</p>}
         <label className="grid gap-2 text-sm font-semibold">Adresse de réponse <span className="font-normal text-muted">(facultative)</span>
           <input type="email" value={replyTo} onChange={(event) => { setReplyTo(event.target.value); setPrepared(null); }} className="min-h-12 rounded-xl border border-line bg-surface px-3 text-base font-normal" />
         </label>
-        <button type="submit" className="min-h-14 rounded-2xl bg-ink font-semibold text-paper">Préparer l’e-mail</button>
+        <button type="submit" className="min-h-14 rounded-2xl bg-primary font-semibold text-on-primary">Préparer l’e-mail</button>
       </form>
       {prepared && <div className="mt-5 rounded-2xl border border-line bg-surface p-4">
         <p className="text-sm leading-6 text-muted">Vérifiez le message dans votre application de messagerie, puis envoyez-le.</p>

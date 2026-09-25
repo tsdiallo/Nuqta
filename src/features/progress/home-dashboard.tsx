@@ -36,9 +36,9 @@ export function HomeDashboard({ levels }: { levels: Level[] }) {
         <p className="mt-2 max-w-[18rem] text-[1.02rem] leading-6 text-muted">Un peu d’arabe aujourd’hui ?<br />5 à 10 minutes suffisent.</p>
       </section>
       {hydrated && <DailyProgress />}
-      <Link href={nextLesson ? `/lecon/${nextLesson}` : "/parcours"} className="mt-8 flex min-h-24 items-center gap-4 rounded-[1.35rem] bg-ink px-5 text-paper shadow-[0_12px_30px_rgba(8,46,74,0.2)]">
+      <Link href={nextLesson ? `/lecon/${nextLesson}` : "/parcours"} className="mt-8 flex min-h-24 items-center gap-4 rounded-[1.35rem] bg-primary px-5 text-on-primary shadow-[0_12px_30px_rgba(8,46,74,0.2)]">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-saffron text-ink"><Play size={21} fill="currentColor" /></span>
-        <span className="min-w-0 flex-1"><strong className="block font-serif text-xl">Continuer</strong>{nextLessonTitle && <MixedText className="mt-1 block truncate text-sm text-paper/75">{nextLessonTitle}</MixedText>}</span>
+        <span className="min-w-0 flex-1"><strong className="block font-serif text-xl">Continuer</strong>{nextLessonTitle && <MixedText className="mt-1 block truncate text-sm text-on-primary/75">{nextLessonTitle}</MixedText>}</span>
         <ArrowRight aria-hidden />
       </Link>
       {hydrated && Object.keys(learning.mastery).length > 0 && (

@@ -22,8 +22,8 @@ export function LessonPath({ levelId, path }: { levelId: string; path: LevelPath
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-line/70"><div className="h-full rounded-full bg-mastery" style={{ width: `${ratio * 100}%` }} /></div>
       {path.units.map((unit, index) => (
         <section key={unit.id} aria-labelledby={`unit-title-${unit.id}`} className="mt-8">
-          <div className="rounded-[1.35rem] bg-ink px-5 py-4 text-paper">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-paper/70">Unité {index + 1}</p>
+          <div className="rounded-[1.35rem] bg-primary px-5 py-4 text-on-primary">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-on-primary/70">Unité {index + 1}</p>
             <h2 id={`unit-title-${unit.id}`} className="mt-1 font-serif text-lg font-bold"><MixedText>{unit.title}</MixedText></h2>
           </div>
           <ol aria-label={`Leçons de l’unité ${index + 1}`} className="flex flex-col items-center gap-7 py-7">
@@ -38,10 +38,10 @@ export function LessonPath({ levelId, path }: { levelId: string; path: LevelPath
 
 function LessonNodeLink({ lesson }: { lesson: LessonNode }) {
   const circle = lesson.status === "done"
-    ? "bg-mastery text-white shadow-[0_5px_0_#17665d]"
+    ? "bg-mastery text-white shadow-[0_5px_0_var(--mastery-shadow)]"
     : lesson.status === "current"
-      ? "bg-saffron text-ink shadow-[0_5px_0_#a8751a]"
-      : "bg-[#E4E5E3] text-muted shadow-[0_5px_0_#c9cbc7]";
+      ? "bg-saffron text-ink shadow-[0_5px_0_var(--saffron-shadow)]"
+      : "bg-locked text-muted shadow-[0_5px_0_var(--locked-shadow)]";
   const label = `Leçon ${lesson.position} : ${lesson.title}, ${STATUS_LABEL[lesson.status]}`;
   const content = (
     <>
@@ -61,7 +61,7 @@ function LessonNodeLink({ lesson }: { lesson: LessonNode }) {
 function TestNode({ levelId, test }: { levelId: string; test: LevelPathModel["test"] }) {
   const body = (
     <>
-      <span aria-hidden className={`grid size-[4.75rem] place-items-center rounded-full ${test.status === "passed" ? "bg-saffron text-ink shadow-[0_5px_0_#a8751a]" : test.status === "available" ? "bg-ink text-paper shadow-[0_5px_0_#041a2a]" : "bg-[#E4E5E3] text-muted shadow-[0_5px_0_#c9cbc7]"}`}>
+      <span aria-hidden className={`grid size-[4.75rem] place-items-center rounded-full ${test.status === "passed" ? "bg-saffron text-ink shadow-[0_5px_0_var(--saffron-shadow)]" : test.status === "available" ? "bg-primary text-on-primary shadow-[0_5px_0_var(--ink-shadow)]" : "bg-locked text-muted shadow-[0_5px_0_var(--locked-shadow)]"}`}>
         {test.status === "locked" ? <LockKeyhole size={24} /> : <Crown size={30} fill={test.status === "passed" ? "currentColor" : "none"} />}
       </span>
       <strong className="mt-3 block font-serif text-lg">Test de passage</strong>

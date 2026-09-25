@@ -29,7 +29,7 @@ export function NameEditor({ firstName, onSave }: { firstName: string | null; on
       }}>
         <label htmlFor="profile-first-name" className="text-sm font-semibold">Votre prénom</label>
         <input id="profile-first-name" autoComplete="given-name" maxLength={80} value={value} onChange={(event) => { dirty.current = true; setValue(event.target.value); }} className="mt-2 min-h-12 w-full rounded-xl border border-line bg-paper px-4 text-base" />
-        <button type="submit" disabled={saving} className="mt-3 min-h-12 w-full rounded-xl bg-ink font-semibold text-paper disabled:opacity-50">Enregistrer</button>
+        <button type="submit" disabled={saving} className="mt-3 min-h-12 w-full rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50">Enregistrer</button>
         {saved && <p role="status" className="mt-3 text-sm font-semibold text-mastery">Prénom mis à jour</p>}
       </form>
     </section>

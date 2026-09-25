@@ -71,7 +71,7 @@ function WritingSession({ steps, onRestart }: { steps: WritingStep[]; onRestart(
       </section>
       <div className="mt-5"><ArabicInput label="Votre réponse en arabe" value={typed} onChange={setTyped} onSubmit={check} keyboard={preferences.keyboard} disabled={result !== null} /></div>
       {result ? (
-        <div aria-live="polite" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${result.correct ? "border-mastery/30 bg-[#E7F3EE]" : "border-saffron/30 bg-[#FFF3D8]"}`}>
+        <div aria-live="polite" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${result.correct ? "border-mastery/30 bg-success-soft" : "border-saffron/30 bg-warning-soft"}`}>
           <p className="font-serif text-lg font-bold">{result.correct ? "Bravo !" : "Pas tout à fait"}</p>
           {!result.correct && <Diff parts={result.diff} />}
           <p className="mt-2 text-sm">Réponse : <ArabicText className="text-2xl">{step.item.ar}</ArabicText></p>
@@ -89,7 +89,7 @@ function Settings({ preferences, onChange }: { preferences: WritingPreferences; 
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
       <div role="radiogroup" aria-label="Clavier" className="flex rounded-xl border border-line bg-surface p-1">
         {(["nuqta", "native"] as const).map((keyboard) => (
-          <button key={keyboard} type="button" role="radio" aria-checked={preferences.keyboard === keyboard} onClick={() => onChange({ keyboard })} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 font-semibold ${preferences.keyboard === keyboard ? "bg-ink text-paper" : "text-muted"}`}>
+          <button key={keyboard} type="button" role="radio" aria-checked={preferences.keyboard === keyboard} onClick={() => onChange({ keyboard })} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 font-semibold ${preferences.keyboard === keyboard ? "bg-primary text-on-primary" : "text-muted"}`}>
             {keyboard === "nuqta" && <Keyboard size={16} aria-hidden />}{keyboard === "nuqta" ? "Clavier Nuqta" : "Mon clavier"}
           </button>
         ))}
@@ -102,7 +102,7 @@ function Settings({ preferences, onChange }: { preferences: WritingPreferences; 
   );
 }
 
-const PART_STYLE: Record<DiffPart["status"], string> = { ok: "border-line bg-surface", missing: "border-dashed border-[var(--saffron-ink)] bg-saffron/30", extra: "border-[#C0504A] bg-[#F4C7C3] line-through" };
+const PART_STYLE: Record<DiffPart["status"], string> = { ok: "border-line bg-surface", missing: "border-dashed border-[var(--saffron-ink)] bg-saffron/30", extra: "border-danger bg-danger-soft line-through" };
 const PART_LABEL: Record<DiffPart["status"], string> = { ok: "juste", missing: "oublié", extra: "en trop" };
 
 // Letters are shown one by one, in their isolated form, so each mistake stays visible.
@@ -115,7 +115,7 @@ function Diff({ parts }: { parts: DiffPart[] }) {
           ? <li key={index} data-status={part.status} aria-label={`espace ${PART_LABEL[part.status]}`} className={`w-4 rounded-md border ${part.status === "ok" ? "border-transparent" : PART_STYLE[part.status]}`} />
           : <li key={index} data-status={part.status} aria-label={`${part.text} ${PART_LABEL[part.status]}`} className={`grid min-w-10 place-items-center rounded-md border px-1.5 font-arabic text-2xl leading-[1.7] ${PART_STYLE[part.status]}`}><span lang="ar" aria-hidden>{part.text}</span></li>)}
       </ol>
-      <p className="mt-2 text-xs text-muted"><span className="rounded border border-dashed border-[var(--saffron-ink)] bg-saffron/30 px-1">pointillé</span> : oublié · <span className="rounded border border-[#C0504A] bg-[#F4C7C3] px-1 line-through">barré</span> : en trop</p>
+      <p className="mt-2 text-xs text-muted"><span className="rounded border border-dashed border-[var(--saffron-ink)] bg-saffron/30 px-1">pointillé</span> : oublié · <span className="rounded border border-danger bg-danger-soft px-1 line-through">barré</span> : en trop</p>
     </div>
   );
 }

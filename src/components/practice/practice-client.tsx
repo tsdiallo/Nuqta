@@ -20,7 +20,7 @@ export function PracticeClient({ letters }: { letters: Letter[] }) {
     <div className="rounded-[1.5rem] border border-line bg-surface p-6 text-center">
       <h2 className="font-serif text-xl font-bold">Pas encore de lettres à renforcer</h2>
       <p className="mt-2 text-sm leading-6 text-muted">Terminez une première leçon de lettres : l’entraînement reprendra ensuite celles qui vous résistent le plus.</p>
-      <Link href="/parcours" className="mt-6 inline-flex min-h-12 items-center rounded-2xl bg-ink px-5 font-semibold text-paper">Voir le parcours</Link>
+      <Link href="/parcours" className="mt-6 inline-flex min-h-12 items-center rounded-2xl bg-primary px-5 font-semibold text-on-primary">Voir le parcours</Link>
     </div>
   );
 

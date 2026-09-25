@@ -41,7 +41,9 @@ test("the Quran index lists the 114 surahs and finds one by name", async ({ page
   // Opening a verse by its address, e.g. from a bookmark or « Reprendre ».
   await page.goto("/coran");
   await page.goto("/coran/2#v142");
-  await expect(page.locator("#v142")).toBeInViewport();
+  // Al-Baqarah has 286 verses: first wait for them, then for the scroll to the verse.
+  await expect(page.locator("#v142")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("#v142")).toBeInViewport({ timeout: 10_000 });
   await expect(page.getByRole("button", { name: "Lire depuis 142" })).toBeVisible();
 });
 

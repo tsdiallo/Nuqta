@@ -81,7 +81,7 @@ describe("learning repository", () => {
     const loaded = await repo.load();
     expect(loaded.state.version).toBe(3);
     expect(loaded.state.lessonProgress).toEqual({});
-    expect(loaded.state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "nuqta", harakat: "ignored" } });
+    expect(loaded.state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "nuqta", harakat: "ignored" }, theme: "system" });
   });
 
   it("keeps valid progress when a single entry is corrupted", async () => {
@@ -98,7 +98,7 @@ describe("learning repository", () => {
     expect(state.lessonProgress).toEqual({ ok: stored.lessonProgress.ok });
     expect(state.mastery).toEqual({ lettre_b: 0.8 });
     expect(state.srsCards).toEqual({});
-    expect(state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "nuqta", harakat: "ignored" } });
+    expect(state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "nuqta", harakat: "ignored" }, theme: "system" });
     expect(state.gamification).toEqual({ xp: 40, bestCombo: 0, skills: {} });
   });
 

@@ -22,7 +22,7 @@ export function QuranReader({ summary }: { summary: SurahSummary }) {
     return () => { active = false; };
   }, [summary.n]);
 
-  if (failed) return <p role="alert" className="mt-8 rounded-2xl bg-[#FFF3D8] p-4 text-sm">Cette sourate n’a pas pu être chargée. Ouvrez-la une fois en ligne pour la lire ensuite hors connexion.</p>;
+  if (failed) return <p role="alert" className="mt-8 rounded-2xl bg-warning-soft p-4 text-sm">Cette sourate n’a pas pu être chargée. Ouvrez-la une fois en ligne pour la lire ensuite hors connexion.</p>;
   if (!surah) return <p className="mt-8 text-muted">Chargement de la sourate…</p>;
   return <SurahText surah={surah} name={summary.name} />;
 }
@@ -45,7 +45,10 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   useEffect(() => {
     const verse = Number(window.location.hash.match(/^#v(\d+)$/)?.[1]);
     if (!verse || verse > surah.verses.length) return;
-    document.getElementById(`v${verse}`)?.scrollIntoView({ block: "center" });
+    const scroll = () => document.getElementById(`v${verse}`)?.scrollIntoView({ block: "center" });
+    scroll();
+    // The Arabic font can load after this first scroll and move the verse: scroll again then.
+    void document.fonts?.ready.then(scroll);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
     setTarget(verse);
   }, [surah.verses.length]);
@@ -59,9 +62,9 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
       <ol className="mt-4">
         {surah.verses.map((verse) => <VerseItem key={verse.n} surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation} tajweed={settings.tajweed} recitation={state} actions={reciter} />)}
       </ol>
-      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] rounded-xl bg-[#FFF3D8] p-3 text-sm shadow">{state.error}</p>}
+      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] rounded-xl bg-warning-soft p-3 text-sm shadow">{state.error}</p>}
       <div role="toolbar" aria-label="Récitation" className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[430px] items-center justify-between gap-1 border-t border-line bg-surface/95 px-3 py-2 backdrop-blur">
-        <button type="button" onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-ink px-3 text-sm font-semibold text-paper">
+        <button type="button" onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-sm font-semibold text-on-primary">
           {state.playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}{state.playing ? "Pause" : `Lire depuis ${resumeVerse}`}
         </button>
         <div className="flex items-center">
@@ -72,7 +75,7 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
           <button type="button" aria-pressed={settings.translation} aria-label="Traduction" onClick={() => void updateQuran({ translation: !settings.translation })} className={`grid size-10 place-items-center rounded-xl ${settings.translation ? "bg-mastery text-white" : "text-ink"}`}><Languages size={20} aria-hidden /></button>
         </div>
       </div>
-      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-30 mx-auto w-fit rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
+      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-30 mx-auto w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
     </div>
   );
 }
@@ -99,7 +102,7 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, recitation,
         <div className="flex items-center gap-1">
           <button type="button" aria-pressed={bookmarked} aria-label={`Favori, verset ${verse.n}`} onClick={() => void toggleBookmark(key)} className={`${icon} ${bookmarked ? "text-saffron" : "text-muted"}`}><Star size={18} fill={bookmarked ? "currentColor" : "none"} aria-hidden /></button>
           <button type="button" disabled={inReviews} aria-label={inReviews ? `Verset ${verse.n} dans les révisions` : `Réviser le verset ${verse.n}`} onClick={() => void addVerseReview({ key, reference: `${name} ${key}`, text: verseText(verse) })} className={`${icon} ${inReviews ? "text-mastery" : "text-muted"}`}>{inReviews ? <CalendarCheck size={18} aria-hidden /> : <CalendarPlus size={18} aria-hidden />}</button>
-          <button type="button" aria-expanded={writing} aria-label={`Écrire le verset ${verse.n}`} onClick={() => setWriting((value) => !value)} className={`${icon} ${writing ? "bg-ink text-paper" : "text-ink"}`}><PenLine size={18} aria-hidden /></button>
+          <button type="button" aria-expanded={writing} aria-label={`Écrire le verset ${verse.n}`} onClick={() => setWriting((value) => !value)} className={`${icon} ${writing ? "bg-primary text-on-primary" : "text-ink"}`}><PenLine size={18} aria-hidden /></button>
           <button type="button" onClick={() => (playing ? actions.pause() : actions.playVerse(verse.n, false))} aria-label={playing ? `Pause, verset ${verse.n}` : `Écouter le verset ${verse.n}`} className={`${icon} bg-surface text-ink shadow-sm`}>{playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}</button>
         </div>
       </div>

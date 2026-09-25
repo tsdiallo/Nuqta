@@ -14,16 +14,16 @@ const SKILLS: { id: LetterSkill; label: string }[] = [
 export function SessionResult({ summary, onContinue, onRetry, continueLabel = "Continuer le parcours" }: { summary: Summary; onContinue(): void; onRetry(): void; continueLabel?: string }) {
   return (
     <section className="space-y-6 pb-8 text-center">
-      <div className="rounded-[2rem] bg-ink px-6 py-8 text-paper shadow-card">
+      <div className="rounded-[2rem] bg-primary px-6 py-8 text-on-primary shadow-card">
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-saffron">Bravo</p>
         <h1 className="mt-2 font-display text-3xl font-bold">Leçon terminée !</h1>
         <p className="mt-5 font-display text-6xl font-black text-saffron">{Math.round(summary.score * 100)} %</p>
         <div className="mt-6 grid grid-cols-3 gap-2 text-sm font-bold">
-          <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">{summary.xp} XP</span><span className="text-paper/65">gagnés</span></div>
-          <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">Série {summary.bestCombo}</span><span className="text-paper/65">record</span></div>
-          <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">{summary.mistakes} à revoir</span><span className="text-paper/65">erreurs</span></div>
+          <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">{summary.xp} XP</span><span className="text-on-primary/65">gagnés</span></div>
+          <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">Série {summary.bestCombo}</span><span className="text-on-primary/65">record</span></div>
+          <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">{summary.mistakes} à revoir</span><span className="text-on-primary/65">erreurs</span></div>
         </div>
-        {summary.fastAnswers > 0 && <p className="mt-4 text-sm font-semibold text-paper/80">⚡ {summary.fastAnswers} réponse{summary.fastAnswers > 1 ? "s" : ""} rapide{summary.fastAnswers > 1 ? "s" : ""} · bonus inclus</p>}
+        {summary.fastAnswers > 0 && <p className="mt-4 text-sm font-semibold text-on-primary/80">⚡ {summary.fastAnswers} réponse{summary.fastAnswers > 1 ? "s" : ""} rapide{summary.fastAnswers > 1 ? "s" : ""} · bonus inclus</p>}
       </div>
 
       <div className="rounded-[2rem] border border-ink/10 bg-white p-5 text-left shadow-card">
@@ -37,7 +37,7 @@ export function SessionResult({ summary, onContinue, onRetry, continueLabel = "C
       </div>
 
       <div className="grid gap-3">
-        <button type="button" onClick={onContinue} className="min-h-12 rounded-2xl bg-ink px-5 font-bold text-paper">{continueLabel}</button>
+        <button type="button" onClick={onContinue} className="min-h-12 rounded-2xl bg-primary px-5 font-bold text-on-primary">{continueLabel}</button>
         <button type="button" onClick={onRetry} className="min-h-12 rounded-2xl border-2 border-ink bg-transparent px-5 font-bold text-ink">Refaire le défi</button>
       </div>
     </section>

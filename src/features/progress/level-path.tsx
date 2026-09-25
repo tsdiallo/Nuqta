@@ -37,7 +37,7 @@ export function LevelPath({ levels, unlockedIds, progress, passedIds = [] }: Lev
         const isCurrent = level.id === currentId;
         const content = (
           <>
-            <span className={`relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-4 border-paper ${crowned ? "bg-saffron text-ink" : lessonsDone ? "bg-mastery text-white" : isUnlocked ? "bg-ink text-paper" : "bg-[#E4E5E3] text-muted"}`}>
+            <span className={`relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-4 border-paper ${crowned ? "bg-saffron text-ink" : lessonsDone ? "bg-mastery text-white" : isUnlocked ? "bg-primary text-on-primary" : "bg-locked text-muted"}`}>
               {crowned ? <Crown size={19} fill="currentColor" aria-hidden /> : lessonsDone ? <Check size={20} aria-hidden /> : isUnlocked ? level.niveau : <LockKeyhole size={17} aria-hidden />}
             </span>
             <span className="min-w-0 flex-1 py-0.5">
