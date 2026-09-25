@@ -22,7 +22,7 @@ async function seed(page: Page, state: { lessonProgress: Record<string, unknown>
 
 const done = { completed: true, score: 1, attempts: 1 };
 
-test("the level path shows done, current and upcoming lessons, and locks the test", async ({ page }) => {
+test("the level path shows done, current and locked lessons, and locks the test", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, { lessonProgress: { n0u1l1: done, n0u2l1: { ...done, score: 0.8 } }, levelTests: {} });
   await page.goto("/parcours/n0");
@@ -30,13 +30,19 @@ test("the level path shows done, current and upcoming lessons, and locks the tes
   await expect(page.getByRole("link", { name: /Leçon 1 : On écrit de droite à gauche, terminée/ })).toBeVisible();
   const current = page.getByRole("link", { name: /Leçon 3 : Lettres 11 à 20.*leçon en cours/ });
   await expect(current).toHaveAttribute("aria-current", "step");
-  await expect(page.getByRole("link", { name: /Leçon 5 : .*à venir/ })).toBeVisible();
+  const locked = page.getByRole("link", { name: /Leçon 5 : .*verrouillée/ });
+  await expect(locked).toHaveAttribute("aria-disabled", "true");
+  await expect(locked).not.toHaveAttribute("href");
   await expect(page.getByText("2/5 leçons terminées")).toBeVisible();
   await expect(page.getByRole("group", { name: "Test de passage, verrouillé" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await current.click();
   await expect(page).toHaveURL(/\/lecon\/n0u2l2$/);
+
+  // A later lesson cannot be opened by URL either.
+  await page.goto("/lecon/n0u3l1");
+  await expect(page.getByRole("heading", { name: "Étape encore verrouillée" })).toBeVisible();
 });
 
 test("a passed level earns a crown and moves the learner to the next level", async ({ page }) => {

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { completed, seedProgress } from "./seed";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -19,6 +20,7 @@ for (const route of ["/", "/parcours", "/parcours/n0", "/profil", "/lecon/n0u1l1
 }
 
 test("Arabic text uses the loaded Noto Naskh font", async ({ page }) => {
+  await seedProgress(page, { lessonProgress: { n0u1l1: completed } });
   await page.goto("/lecon/n0u2l1");
   const arabic = page.locator('[lang="ar"]').first();
   await expect(arabic).toBeVisible();
@@ -40,6 +42,7 @@ test("Arabic text uses the loaded Noto Naskh font", async ({ page }) => {
 });
 
 test("letter discovery and tracing expose named progress without serious accessibility violations", async ({ page }) => {
+  await seedProgress(page, { lessonProgress: { n0u1l1: completed } });
   await page.goto("/lecon/n0u2l1");
   await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.getByRole("progressbar", { name: "Progression de la session" })).toBeVisible();

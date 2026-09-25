@@ -6,7 +6,7 @@ import type { LevelPathModel } from "./lesson-path";
 const path = (test: LevelPathModel["test"]): LevelPathModel => ({
   units: [
     { id: "u1", title: "Les premières lettres", lessons: [{ id: "l1", title: "Alif", position: 1, status: "done", score: 0.9 }, { id: "l2", title: "Ba ب", position: 2, status: "current" }] },
-    { id: "u2", title: "Suite", lessons: [{ id: "l3", title: "Ta", position: 3, status: "upcoming" }] },
+    { id: "u2", title: "Suite", lessons: [{ id: "l3", title: "Ta", position: 3, status: "locked" }] },
   ],
   test,
   completed: 1,
@@ -23,7 +23,9 @@ describe("LessonPath", () => {
     const current = screen.getByRole("link", { name: "Leçon 2 : Ba ب, leçon en cours" });
     expect(current).toHaveAttribute("aria-current", "step");
     expect(within(current).getByText("Commencer")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Leçon 3 : Ta, à venir" })).toHaveAttribute("href", "/lecon/l3");
+    const locked = screen.getByRole("link", { name: "Leçon 3 : Ta, verrouillée" });
+    expect(locked).toHaveAttribute("aria-disabled", "true");
+    expect(locked).not.toHaveAttribute("href");
   });
 
   it("keeps the test locked until every lesson is done", () => {

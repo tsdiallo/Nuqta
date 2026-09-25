@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { completed, seedProgress } from "./seed";
 
 async function dismissFirstRun(page: import("@playwright/test").Page) {
   const skip = page.getByRole("button", { name: "Plus tard" });
@@ -32,6 +33,7 @@ test("opens a precached level through a client link while offline", async ({ pag
 });
 
 test("opens a non-prefetched precached lesson through a client link while offline", async ({ page, context }) => {
+  await seedProgress(page, { lessonProgress: { n0u1l1: completed, n0u2l1: completed } });
   await page.goto("/parcours/n0");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { completed, seedProgress } from "./seed";
 
 for (const viewport of [
   { width: 360, height: 800 },
@@ -7,6 +8,7 @@ for (const viewport of [
 ]) {
   test(`captures the home at ${viewport.width}px without overflow`, async ({ page }) => {
     await page.setViewportSize(viewport);
+    await seedProgress(page, { lessonProgress: { n0u1l1: completed } });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
