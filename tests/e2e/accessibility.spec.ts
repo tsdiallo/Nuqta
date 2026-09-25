@@ -26,7 +26,10 @@ test("Arabic text uses the loaded Noto Naskh font", async ({ page }) => {
   const font = await arabic.evaluate(async (node) => {
     await document.fonts.ready;
     const family = getComputedStyle(node).fontFamily;
-    const faces = await document.fonts.load(`20px ${family}`, node.textContent || "ج");
+    // Load only the primary family: next/font's synthetic fallback face uses local(Arial),
+    // which is absent on Linux and would reject the whole load() call.
+    const primary = family.split(",")[0].trim().replace(/^["']|["']$/g, "");
+    const faces = await document.fonts.load(`20px "${primary}"`, node.textContent || "ج");
     return { family, size: Number.parseFloat(getComputedStyle(node).fontSize), loaded: faces.some((face) => face.status === "loaded"), count: document.fonts.size };
   });
 
