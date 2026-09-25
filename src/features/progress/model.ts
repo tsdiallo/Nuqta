@@ -21,7 +21,7 @@ export function emptyLearningState(): LearningState {
     profile: { firstName: null, onboardingSeen: false },
     gamification: { xp: 0, bestCombo: 0, skills: {} },
     activity: emptyActivity(),
-    quran: { lastRead: null, translation: true, speed: 1, bookmarks: [] },
+    quran: { lastRead: null, translation: true, speed: 1, bookmarks: [], tajweed: false, written: [] },
   };
 }
 

@@ -9,7 +9,37 @@
   --mastery: #238f83;
   --line: #ded8ce;
   --muted: #60717f;
+  /* Tajweed colors, as in the usual tajweed mushaf. */
+  --tj-silent: #9a9a9a;
+  --tj-madd-2: #537fff;
+  --tj-madd-246: #4050ff;
+  --tj-madd-45: #2144c1;
+  --tj-madd-6: #000ebc;
+  --tj-qalqala: #dd0008;
+  --tj-ghunna: #ff7e1e;
+  --tj-ikhfa: #9400a8;
+  --tj-ikhfa-shafawi: #d500b7;
+  --tj-iqlab: #26bffd;
+  --tj-idgham-ghunna: #169777;
+  --tj-idgham: #169200;
+  --tj-idgham-shafawi: #58b800;
+  --tj-idgham-other: #a1a1a1;
 }
+
+.tj-h, .tj-l, .tj-s { color: var(--tj-silent); }
+.tj-n { color: var(--tj-madd-2); }
+.tj-p { color: var(--tj-madd-246); }
+.tj-o { color: var(--tj-madd-45); }
+.tj-m { color: var(--tj-madd-6); }
+.tj-q { color: var(--tj-qalqala); }
+.tj-g { color: var(--tj-ghunna); }
+.tj-f { color: var(--tj-ikhfa); }
+.tj-c { color: var(--tj-ikhfa-shafawi); }
+.tj-i { color: var(--tj-iqlab); }
+.tj-a { color: var(--tj-idgham-ghunna); }
+.tj-u { color: var(--tj-idgham); }
+.tj-w { color: var(--tj-idgham-shafawi); }
+.tj-d, .tj-b { color: var(--tj-idgham-other); }
 
 @theme inline {
   --color-paper: var(--paper);

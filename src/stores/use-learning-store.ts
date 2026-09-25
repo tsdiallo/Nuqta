@@ -23,6 +23,7 @@ type LearningStore = {
   completeWriting(xp: number): Promise<void>;
   updateQuran(patch: Partial<LearningState["quran"]>): Promise<void>;
   toggleBookmark(verseKey: string): Promise<void>;
+  markVerseWritten(verseKey: string): Promise<void>;
   addVerseReview(verse: { key: string; reference: string; text: string }): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
@@ -57,8 +58,9 @@ export function createLearningStore(repository: LearningRepository) {
     async completeWriting(xp) {
       if (!get().hydrated) await get().hydrate();
       const next = recordActivity(get().learning, xp, new Date());
-      const storageMode = await repository.save(next);
-      set({ learning: next, storageMode });
+      // Applied before saving: a change made while the save runs (a verse marked written) is kept.
+      set({ learning: next });
+      set({ storageMode: await repository.save(next) });
     },
     async updateQuran(patch) {
       if (!get().hydrated) await get().hydrate();
@@ -73,6 +75,11 @@ export function createLearningStore(repository: LearningRepository) {
       const bookmarks = get().learning.quran.bookmarks;
       await get().updateQuran({ bookmarks: bookmarks.includes(verseKey) ? bookmarks.filter((key) => key !== verseKey) : [...bookmarks, verseKey] });
     },
+    async markVerseWritten(verseKey) {
+      if (!get().hydrated) await get().hydrate();
+      const written = get().learning.quran.written;
+      if (!written.includes(verseKey)) await get().updateQuran({ written: [...written, verseKey] });
+    },
     async addVerseReview(verse) {
       if (!get().hydrated) await get().hydrate();
       const learning = get().learning;
@@ -81,8 +88,8 @@ export function createLearningStore(repository: LearningRepository) {
       if (learning.srsCards[id]) return;
       const card = createOrStrengthenCard(undefined, { contentId: verse.key, contentType: "verse", front: verse.reference, back: verse.text }, new Date());
       const next = { ...learning, srsCards: { ...learning.srsCards, [id]: card } };
-      const storageMode = await repository.save(next);
-      set({ learning: next, storageMode });
+      set({ learning: next });
+      set({ storageMode: await repository.save(next) });
     },
     async recordExerciseErrors(items) {
       if (!get().hydrated) await get().hydrate();

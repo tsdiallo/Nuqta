@@ -81,6 +81,31 @@ describe("learning store daily activity", () => {
     expect(learning.mastery).toEqual({});
   });
 
+  it("bookmarks verses, records written verses and adds a verse to the reviews once", async () => {
+    const store = createLearningStore(memoryRepository());
+    await store.getState().toggleBookmark("2:255");
+    await store.getState().toggleBookmark("1:1");
+    await store.getState().toggleBookmark("2:255");
+    expect(store.getState().learning.quran.bookmarks).toEqual(["1:1"]);
+    await store.getState().markVerseWritten("114:1");
+    await store.getState().markVerseWritten("114:1");
+    expect(store.getState().learning.quran.written).toEqual(["114:1"]);
+    const verse = { key: "1:2", reference: "Al-Fatihah 1:2", text: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ" };
+    await store.getState().addVerseReview(verse);
+    const card = store.getState().learning.srsCards["verse:1:2"];
+    expect(card).toMatchObject({ contentType: "verse", contentId: "1:2", front: "Al-Fatihah 1:2", back: verse.text });
+    await store.getState().addVerseReview({ ...verse, text: "autre" });
+    expect(store.getState().learning.srsCards["verse:1:2"]).toEqual(card);
+  });
+
+  it("keeps a verse marked written while the writing XP is being saved", async () => {
+    const store = createLearningStore(memoryRepository());
+    await store.getState().hydrate();
+    await Promise.all([store.getState().completeWriting(10), store.getState().markVerseWritten("1:1")]);
+    expect(store.getState().learning.quran.written).toEqual(["1:1"]);
+    expect(store.getState().learning.gamification.xp).toBe(10);
+  });
+
   it("rewards each reviewed card", async () => {
     const store = createLearningStore(memoryRepository());
     await store.getState().hydrate();

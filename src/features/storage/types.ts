@@ -42,6 +42,9 @@ export type QuranState = {
   speed: 0.75 | 1 | 1.25;
   // Verse keys such as "2:255", in the order they were added.
   bookmarks: string[];
+  tajweed: boolean;
+  // Verse keys written correctly from memory on the « Apprendre à écrire le Coran » path.
+  written: string[];
 };
 
 export type LearningStateV3 = {
