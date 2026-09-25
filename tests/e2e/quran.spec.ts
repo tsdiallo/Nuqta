@@ -16,9 +16,11 @@ function silentWav() {
 async function serveRecitation(page: Page) {
   const requested: string[] = [];
   const body = silentWav();
-  await page.route(/everyayah\.com|audio\.qurancdn\.com/, async (route) => {
+  // Routed on the context so requests from the service worker are answered too (Chromium).
+  await page.context().route(/everyayah\.com|audio\.qurancdn\.com/, async (route) => {
     requested.push(new URL(route.request().url()).pathname);
-    await route.fulfill({ status: 200, contentType: "audio/wav", body });
+    // Like everyayah.com and audio.qurancdn.com, which allow cross-origin downloads.
+    await route.fulfill({ status: 200, contentType: "audio/wav", headers: { "Access-Control-Allow-Origin": "*" }, body });
   });
   return requested;
 }
@@ -166,4 +168,30 @@ test("a verse can be rewritten, memorized with masking, bookmarked and added to 
   await page.getByRole("button", { name: /voir la réponse/i }).click();
   const imported = await page.evaluate(async () => ((await (await fetch("/data/quran/sourates/001.json")).json()) as { verses: { words: string[] }[] }).verses[1].words.join(" "));
   await expect(page.getByText(imported, { exact: true })).toBeVisible();
+});
+
+test("a downloaded surah is recited offline, verse after verse, from the device", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  const requested = await serveRecitation(page);
+  await page.goto("/coran/114");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await expect(page.locator("li#v6")).toBeVisible();
+
+  await page.getByRole("button", { name: /Télécharger la récitation/ }).click();
+  await expect(page.getByText("Récitation disponible hors ligne")).toBeVisible();
+  expect(await page.evaluate(async () => (await (await caches.open("nuqta-quran-audio")).keys()).length)).toBe(6);
+  expect(await seriousViolations(page)).toEqual([]);
+
+  await context.setOffline(true);
+  const before = requested.length;
+  await page.getByRole("button", { name: "Lire depuis 1" }).click();
+  await expect(page.locator("li#v6")).toHaveAttribute("aria-current", "true");
+  await expect(page.getByText("Récitation indisponible")).toHaveCount(0);
+  expect(requested.length).toBe(before);
+
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Supprimer la récitation téléchargée" }).click();
+  await expect(page.getByRole("button", { name: /Télécharger la récitation/ })).toBeVisible();
 });
