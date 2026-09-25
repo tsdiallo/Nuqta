@@ -2,6 +2,10 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { seedProgress } from "./seed";
 
+// The headless shell has no notification support in service workers; the full Chromium
+// build (new headless mode) does, so these scenarios run on it.
+test.use({ channel: "chromium" });
+
 test("sets a daily reminder, keeps it after reload and exports it to a calendar", async ({ page, context }) => {
   await context.grantPermissions(["notifications"]);
   await page.setViewportSize({ width: 390, height: 844 });

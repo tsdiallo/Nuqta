@@ -81,3 +81,18 @@ describe("learning store daily activity", () => {
   });
 });
 
+describe("learning store preferences", () => {
+  it("applies a preference before its save completes", async () => {
+    let release: () => void = () => undefined;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const repository = createLearningRepository({ get: async () => undefined, set: () => pending, del: async () => undefined });
+    const store = createLearningStore(repository);
+    await store.getState().hydrate();
+
+    const saving = store.getState().setPreference("dailyGoal", 30);
+    expect(store.getState().learning.preferences.dailyGoal).toBe(30);
+    release();
+    await saving;
+    expect(store.getState().storageMode).toBe("persistent");
+  });
+});
