@@ -23,14 +23,14 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
 
   for (const skill of OPTIONAL_SKILLS) {
     if (selected.length >= capacity) break;
-    const candidate = shuffle(pool.filter((step) => step.skill === skill && !step.challenge && !selectedIds.has(step.id)), random)[0];
+    const candidate = shuffle(pool.filter((step) => step.skill === skill && !step.challenge && !step.variant && !selectedIds.has(step.id)), random)[0];
     if (candidate) {
       selected.push(candidate);
       selectedIds.add(candidate.id);
     }
   }
 
-  const remaining = shuffle(pool.filter((step) => !step.challenge && step.stage !== "discover" && step.skill !== "trace" && !selectedIds.has(step.id) && isAnswerable(step)), random);
+  const remaining = shuffle(pool.filter((step) => !step.challenge && !step.variant && step.stage !== "discover" && step.skill !== "trace" && !selectedIds.has(step.id) && isAnswerable(step)), random);
   for (const candidate of remaining) {
     if (selected.length >= capacity) break;
     selected.push(candidate);
@@ -40,7 +40,7 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
   const body: LearningStep[] = [];
   for (const letter of orderedLetters) {
     const discover = pool.find((step) => step.letter?.id === letter.id && step.stage === "discover" && !step.challenge);
-    const trace = pool.find((step) => step.letter?.id === letter.id && step.skill === "trace" && !step.challenge);
+    const trace = pool.find((step) => step.letter?.id === letter.id && step.skill === "trace" && !step.challenge && !step.variant);
     if (discover) body.push(discover);
     body.push(...selected.filter((step) => step.letter?.id === letter.id && step.skill === "listen"));
     if (trace) body.push(trace);
@@ -50,8 +50,11 @@ export function buildLessonSession(lesson: Lesson, random: RandomSource = Math.r
   }
 
   const curated = shuffle(pool.filter((step) => step.challenge && isAnswerable(step)), random)[0];
-  const generatedBySkill = shuffle(OPTIONAL_SKILLS, random).map((skill) => shuffle(pool.filter((step) => !step.challenge && step.skill === skill && isAnswerable(step)), random)[0]);
-  const challengeSources = shuffle([curated, ...generatedBySkill].filter((step): step is LearningStep => Boolean(step)).slice(0, 4), random);
+  // The final challenge always mixes in the two production exercises when the lesson allows them.
+  const dictation = shuffle(pool.filter((step) => step.variant === "dictation"), random)[0];
+  const assembly = shuffle(pool.filter((step) => step.variant === "assembly"), random)[0];
+  const generatedBySkill = shuffle(OPTIONAL_SKILLS, random).map((skill) => shuffle(pool.filter((step) => !step.challenge && !step.variant && step.skill === skill && isAnswerable(step)), random)[0]);
+  const challengeSources = shuffle([curated, dictation, assembly, ...generatedBySkill].filter((step): step is LearningStep => Boolean(step)).slice(0, 4), random);
   const challenge = challengeSources.map((step, index): LearningStep => ({ ...step, id: `${step.id}:challenge:${index}`, stage: "challenge", challenge: true }));
 
   return [...body, ...challenge];

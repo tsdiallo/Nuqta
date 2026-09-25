@@ -148,8 +148,20 @@ test("completes a randomized letter session, delays a mistake, and shows rewards
   let originalOrder: string[] = [];
   let stepsAfterFailure = 0;
   let challengeCaptured = false;
+  const seenVariants = new Set<string>();
   for (let guard = 0; guard < 20 && !(await page.getByRole("heading", { name: "Leçon terminée !" }).count()); guard += 1) {
     const stage = await page.locator("header h2").textContent();
+    const currentId = (await page.getByTestId("session-step").getAttribute("data-step-id")) ?? "";
+    for (const variant of ["dictation", "assembly"]) if (currentId.includes(`:${variant}`)) seenVariants.add(variant);
+    if (currentId.includes(":assembly")) {
+      // نُور rebuilt tile by tile, right to left.
+      for (const tile of ["نُ", "و", "ر"]) await page.getByRole("button", { name: `Lettre ${tile}` }).click();
+      await expect(page.getByRole("group", { name: "Mot formé" })).toHaveText("نُور");
+      await page.getByRole("button", { name: "Vérifier le mot" }).click();
+      await expect(page.getByRole("status")).toContainText("Bonne réponse");
+      await page.getByRole("button", { name: "Continuer", exact: true }).click();
+      continue;
+    }
     if (stage === "Découvrir") {
       await page.getByRole("button", { name: "J’ai compris" }).click();
       continue;
@@ -193,6 +205,7 @@ test("completes a randomized letter session, delays a mistake, and shows rewards
   }
 
   await expect(page.getByRole("heading", { name: "Leçon terminée !" })).toBeVisible();
+  expect([...seenVariants].sort()).toEqual(["assembly", "dictation"]);
   await expect(page.getByText(/XP$/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Continuer le parcours" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Refaire le défi" })).toBeVisible();

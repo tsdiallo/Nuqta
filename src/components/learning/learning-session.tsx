@@ -1,16 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Check, Minus, X } from "lucide-react";
 import type { Lesson } from "@/features/curriculum/schema";
 import { scoreExercise, type ExerciseResult } from "@/features/progress/scoring";
 import { buildLessonSession } from "@/features/session/build-session";
-import { buildSessionSummary, canRetry, createSessionProgress, recordSessionAnswer, type SessionProgress } from "@/features/session/progress";
+import { buildSessionSummary, canRetry, createSessionProgress, FAST_ANSWER_MS, recordSessionAnswer, type SessionProgress } from "@/features/session/progress";
 import { shuffle } from "@/features/session/random";
 import type { LearningStep, RandomSource } from "@/features/session/types";
 import { ChoiceExercise } from "@/components/exercises/choice-exercise";
 import { MatchingExercise } from "@/components/exercises/matching-exercise";
+import { AssemblyExercise } from "@/components/exercises/assembly-exercise";
 import { TraceExerciseLoading } from "@/components/exercises/trace-exercise-loading";
 import { LetterDiscovery } from "./letter-discovery";
 import { SessionHeader } from "./session-header";
@@ -60,10 +61,13 @@ export function LearningSession({ lesson, random = Math.random, onComplete, onCo
   const [progress, setProgress] = useState<SessionProgress>(() => createSessionProgress(queue.filter((step) => step.stage !== "discover").length));
   const [results, setResults] = useState<ExerciseResult[]>([]);
   const [attempts, setAttempts] = useState<Record<string, number>>({});
-  const [feedback, setFeedback] = useState<{ result: ExerciseResult; gainedXp: number; explanation?: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ result: ExerciseResult; gainedXp: number; fast: boolean; explanation?: string } | null>(null);
   const [completion, setCompletion] = useState<Completion | null>(null);
   const persisted = useRef(false);
+  const stepShownAt = useRef(0);
   const step = queue[position];
+  // Timed from when a step appears; used only to award the fast-answer bonus.
+  useEffect(() => { stepShownAt.current = performance.now(); }, [position, queue]);
 
   if (completion) return <SessionResult summary={completion} onContinue={onContinue} onRetry={retryChallenge} continueLabel={continueLabel} />;
   if (!step) return <p className="text-muted">Cette leçon ne contient aucune étape exploitable.</p>;
@@ -104,22 +108,25 @@ export function LearningSession({ lesson, random = Math.random, onComplete, onCo
       reviewBack: review.back,
     };
     const retry = (attempts[step.id] ?? 0) > 0;
-    const nextProgress = recordSessionAnswer(progress, { stepId: step.id, skill: step.skill, correct: result.correct, retry, scored: !result.skipped });
+    // Only quick recall counts: tracing, assembling and matching take time by nature.
+    const timed = step.exercise.type !== "tracage" && step.exercise.type !== "appariement" && !step.variant;
+    const fast = timed && performance.now() - stepShownAt.current <= FAST_ANSWER_MS;
+    const nextProgress = recordSessionAnswer(progress, { stepId: step.id, skill: step.skill, correct: result.correct, retry, scored: !result.skipped, fast });
     setAttempts((current) => ({ ...current, [step.id]: (current[step.id] ?? 0) + 1 }));
     setProgress(nextProgress);
     setResults((current) => [...current, result]);
     if (!result.correct && canRetry(step.id, nextProgress)) {
       setQueue((current) => [...current, { ...step, choices: reshuffleChoices(step.choices, random) }]);
     }
-    setFeedback({ result, gainedXp: nextProgress.xp - progress.xp, explanation: step.exercise.explication });
+    setFeedback({ result, gainedXp: nextProgress.xp - progress.xp, fast: nextProgress.fastAnswers > progress.fastAnswers, explanation: step.exercise.explication });
   }
 
   return (
     <div data-testid="session-step" data-step-id={step.id}>
       <SessionHeader stage={step.stage} position={position + 1} total={queue.length} combo={progress.combo} xp={progress.xp} />
-      <Fragment key={`${step.id}:${position}`}>{step.stage === "discover" && step.letter ? <LetterDiscovery letter={step.letter} onContinue={advance} /> : step.exercise?.type === "tracage" ? <TraceExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise?.type === "appariement" ? <MatchingExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise ? <ChoiceExercise exercise={step.exercise} choices={step.choices} onAnswer={answer} disabled={feedback !== null} /> : null}</Fragment>
+      <Fragment key={`${step.id}:${position}`}>{step.stage === "discover" && step.letter ? <LetterDiscovery letter={step.letter} onContinue={advance} /> : step.exercise?.type === "tracage" ? <TraceExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} dictation={step.variant === "dictation"} /> : step.variant === "assembly" && step.exercise ? <AssemblyExercise exercise={step.exercise} tiles={step.choices ?? []} onAnswer={answer} disabled={feedback !== null} /> : step.exercise?.type === "appariement" ? <MatchingExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise ? <ChoiceExercise exercise={step.exercise} choices={step.choices} onAnswer={answer} disabled={feedback !== null} /> : null}</Fragment>
       {feedback && <div role="status" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${feedback.result.skipped ? "border-line bg-surface" : feedback.result.correct ? "border-mastery/30 bg-[#E7F3EE]" : "border-saffron/30 bg-[#FFF3D8]"}`}>
-        <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.skipped ? "bg-muted" : feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.skipped ? <Minus size={20} /> : feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.skipped ? "Étape non notée" : feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong><p className="mt-1 text-sm font-semibold">{feedback.gainedXp > 0 ? `+${feedback.gainedXp} XP · Série ${progress.combo}` : `Série ${progress.combo}`}</p>{feedback.explanation && !feedback.result.skipped && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
+        <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.skipped ? "bg-muted" : feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.skipped ? <Minus size={20} /> : feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.skipped ? "Étape non notée" : feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong><p className="mt-1 text-sm font-semibold">{feedback.gainedXp > 0 ? `+${feedback.gainedXp} XP${feedback.fast ? " · Rapide !" : ""} · Série ${progress.combo}` : `Série ${progress.combo}`}</p>{feedback.explanation && !feedback.result.skipped && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
         <button type="button" onClick={advance} className="mt-4 min-h-12 w-full rounded-2xl bg-ink font-semibold text-paper">Continuer</button>
       </div>}
     </div>

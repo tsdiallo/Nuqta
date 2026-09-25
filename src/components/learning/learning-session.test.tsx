@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import raw from "../../../public/data/curriculum_arabe.json";
 import { parseCurriculum } from "@/features/curriculum/schema";
 import { buildLessonSession } from "@/features/session/build-session";
+import { wordTiles } from "@/features/session/assembly";
+import type { LearningStep } from "@/features/session/types";
 import type { TraceEvaluation } from "@/features/trace/evaluate";
 
 vi.mock("next/dynamic", () => ({
@@ -22,6 +24,17 @@ const lesson = { ...sourceLesson, exercices: [] };
 function seeded(seed: number) {
   let state = seed;
   return () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+async function answerCorrectly(user: ReturnType<typeof userEvent.setup>, step: LearningStep) {
+  if (step.skill === "trace") return user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
+  if (step.variant === "assembly") {
+    for (const tile of wordTiles(String(step.answer))) {
+      await user.click(screen.getAllByRole("button", { name: `Lettre ${tile}` }).find((button) => !(button as HTMLButtonElement).disabled)!);
+    }
+    return user.click(screen.getByRole("button", { name: "Vérifier le mot" }));
+  }
+  return user.click(screen.getByRole("button", { name: String(step.answer) }));
 }
 
 describe("LearningSession", () => {
@@ -59,13 +72,16 @@ describe("LearningSession", () => {
 
     expect(screen.getByRole("heading", { name: "Écouter" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: String(expected[1].answer) }));
-    expect(screen.getByText("10 XP")).toBeVisible();
+    // An instant first-try answer earns the fast bonus on top of the 10 XP.
+    expect(screen.getByText("15 XP")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("+15 XP · Rapide !");
     await user.click(screen.getByRole("button", { name: "Continuer" }));
 
     expect(screen.getByRole("heading", { name: "Tracer" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
     expect(screen.getByRole("status")).toHaveTextContent("Bonne réponse");
-    expect(screen.getByText("20 XP")).toBeVisible();
+    // Tracing is never timed, so no bonus here.
+    expect(screen.getByText("25 XP")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continuer" }));
 
     const failed = expected[3];
@@ -79,8 +95,7 @@ describe("LearningSession", () => {
     for (const step of expected.slice(4)) {
       expect(screen.getByTestId("session-step")).toHaveAttribute("data-step-id", step.id);
       if (step.stage === "discover") await user.click(screen.getByRole("button", { name: "J’ai compris" }));
-      else if (step.skill === "trace") await user.click(screen.getByRole("button", { name: "Valider le tracé test" }));
-      else await user.click(screen.getByRole("button", { name: String(step.answer) }));
+      else await answerCorrectly(user, step);
       if (step.stage === "discover") continue;
       await user.click(screen.getByRole("button", { name: "Continuer" }));
     }

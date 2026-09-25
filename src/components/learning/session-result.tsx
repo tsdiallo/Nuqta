@@ -23,6 +23,7 @@ export function SessionResult({ summary, onContinue, onRetry, continueLabel = "C
           <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">Série {summary.bestCombo}</span><span className="text-paper/65">record</span></div>
           <div className="rounded-2xl bg-paper/10 px-2 py-3"><span className="block text-lg">{summary.mistakes} à revoir</span><span className="text-paper/65">erreurs</span></div>
         </div>
+        {summary.fastAnswers > 0 && <p className="mt-4 text-sm font-semibold text-paper/80">⚡ {summary.fastAnswers} réponse{summary.fastAnswers > 1 ? "s" : ""} rapide{summary.fastAnswers > 1 ? "s" : ""} · bonus inclus</p>}
       </div>
 
       <div className="rounded-[2rem] border border-ink/10 bg-white p-5 text-left shadow-card">

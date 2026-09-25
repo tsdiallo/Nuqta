@@ -1,6 +1,7 @@
 import { ARABIC_LETTER_AUDIO } from "@/features/audio/catalog";
 import type { Exercise, Lesson, Letter } from "@/features/curriculum/schema";
 import type { LetterSkill } from "@/features/storage/types";
+import { distractorTiles, wordTiles } from "./assembly";
 import { shuffle, uniqueNormalized } from "./random";
 import type { LearningStep, RandomSource } from "./types";
 
@@ -43,6 +44,23 @@ function generatedLetterSteps(lesson: Lesson, letter: Letter, random: RandomSour
   steps.push(exerciseStep(letter, "form", {
     id: `${prefix}:form`, type: "formes_contextuelles", consigne: `Repérez la forme ${formName}.`, question: `Quelle est la forme ${formName} de ${letter.nom} ?`, arabe: letter.lettre, reponse: formAnswer, explication: `La forme ${formName} de ${letter.nom} est ${formAnswer}.`,
   }, choiceSet(formAnswer, [...formValues, ...otherForms], random), formAnswer));
+
+  // Final-challenge only: hear the letter, then trace it with no model on screen.
+  steps.push({
+    id: `${prefix}:dictation`, stage: "challenge", skill: "trace", letter, variant: "dictation", challenge: false, answer: letter.lettre,
+    exercise: { id: `${prefix}:dictation`, type: "tracage", consigne: "Écoutez, puis tracez la lettre sans modèle.", question: "Tracez la lettre que vous entendez.", reponse: letter.lettre, arabe: letter.lettre, audio: letter.audio, explication: `C’était ${letter.nom} : ${letter.lettre}.` },
+  });
+
+  const tiles = example ? wordTiles(example.ar) : [];
+  if (example && tiles.length >= 2) {
+    // Final-challenge only: rebuild the vocalized word from its letters, right to left.
+    const word = tiles.join("");
+    const decoys = distractorTiles(tiles, shuffle(otherLetters.filter((value) => value !== letter.lettre), random), 1);
+    steps.push({
+      id: `${prefix}:assembly`, stage: "challenge", skill: "form", letter, variant: "assembly", challenge: false, answer: word, choices: shuffle([...tiles, ...decoys], random),
+      exercise: { id: `${prefix}:assembly`, type: "composition", consigne: "Touchez les lettres dans l’ordre de lecture, de droite à gauche.", question: `Formez le mot « ${example.fr} »${example.sens ? ` (${example.sens})` : ""}.`, reponse: word, explication: `${word} s’écrit ${tiles.join(" + ")}.` },
+    });
+  }
 
   if (example) {
     const readings = lesson.lettres.flatMap((entry) => entry.exemples.map((item) => item.fr));

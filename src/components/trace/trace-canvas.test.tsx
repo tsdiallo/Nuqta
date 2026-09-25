@@ -74,6 +74,17 @@ describe("TraceCanvas", () => {
       vi.useRealTimers();
     }
   });
+  it("dictation scores against the letter without drawing it or offering a demo", async () => {
+    const onAnswer = vi.fn();
+    render(<TraceExercise exercise={{ id: "d", type: "tracage", consigne: "Écoutez.", question: "Tracez la lettre que vous entendez.", arabe: "ج", audio: "audio/lettres/jim.mp3" }} onAnswer={onAnswer} disabled={false} dictation />);
+    expect(screen.getByRole("button", { name: "Écouter" })).toBeVisible();
+    expect(screen.queryByText("ج")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /revoir le geste/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Tracez de mémoire, sans modèle.")).toBeVisible();
+    // The glyph is rendered once to build the scoring mask, then cleared.
+    expect(context.fillText).toHaveBeenCalledWith("ج", expect.any(Number), expect.any(Number));
+    expect(context.clearRect.mock.calls.length).toBeGreaterThan(context.fillText.mock.calls.length);
+  });
 });
 
 describe("demoStrokes", () => {

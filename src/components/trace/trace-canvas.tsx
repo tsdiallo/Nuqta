@@ -9,6 +9,8 @@ import { evaluateGlyphTrace, glyphMaskFromDevicePixels, type GlyphMask } from "@
 type TraceCanvasProps = {
   reference?: Stroke[];
   targetGlyph?: string;
+  // Dictation: the model is used to score the trace but never drawn, and there is no demo.
+  hideGuide?: boolean;
   onChange(evaluation: TraceEvaluation, strokes: Stroke[]): void;
 };
 
@@ -32,7 +34,7 @@ function canvasPoint(canvas: HTMLCanvasElement, event: React.PointerEvent<HTMLCa
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
 }
 
-export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }: TraceCanvasProps) {
+export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, hideGuide = false, onChange }: TraceCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glyphMask = useRef<GlyphMask | null>(null);
   const active = useRef<{ pointerId: number; startedAt: number; points: Stroke } | null>(null);
@@ -62,7 +64,7 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }:
     context.clearRect(0, 0, width, height);
     context.lineCap = "round";
     context.lineJoin = "round";
-    if (reference.length) {
+    if (reference.length && !hideGuide) {
       context.setLineDash([7, 8]);
       context.strokeStyle = "#B8B8B4";
       context.lineWidth = 5;
@@ -86,13 +88,14 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }:
       if (refreshMask || resized || !glyphMask.current) {
         try { glyphMask.current = glyphMaskFromDevicePixels(context.getImageData(0, 0, canvas.width, canvas.height), dpr); } catch { glyphMask.current = null; }
       }
+      if (hideGuide) context.clearRect(0, 0, width, height);
     }
     context.setLineDash([]);
     context.strokeStyle = "#082E4A";
     context.lineWidth = 7;
     for (const stroke of strokes) drawStroke(context, stroke);
     if (active.current) drawStroke(context, active.current.points);
-  }, [demoProgress, reference, strokes, targetGlyph]);
+  }, [demoProgress, hideGuide, reference, strokes, targetGlyph]);
 
   // The glyph mask only depends on the glyph, the canvas size and the loaded font, so it is
   // rebuilt when the glyph changes or fonts finish loading, never on each repaint.
@@ -167,9 +170,9 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }:
         />
         {demoProgress !== null && <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl bg-saffron px-4 py-3 text-center text-sm font-semibold text-ink">Suivez le guide proposé, puis tracez à votre tour.</div>}
       </div>
-      <p className="mt-3 text-center text-xs text-muted">{reference.length ? "Guide proposé à partir des indications éditoriales du cours." : "Suivez la silhouette de la lettre avec votre doigt."}</p>
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        <button type="button" aria-label="Revoir le geste" onClick={playDemo} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold"><RotateCcw className="mx-auto mb-1" size={20} />Revoir</button>
+      <p className="mt-3 text-center text-xs text-muted">{hideGuide ? "Tracez de mémoire, sans modèle." : reference.length ? "Guide proposé à partir des indications éditoriales du cours." : "Suivez la silhouette de la lettre avec votre doigt."}</p>
+      <div className={`mt-4 grid gap-3 ${hideGuide ? "grid-cols-2" : "grid-cols-3"}`}>
+        {!hideGuide && <button type="button" aria-label="Revoir le geste" onClick={playDemo} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold"><RotateCcw className="mx-auto mb-1" size={20} />Revoir</button>}
         <button type="button" aria-label="Annuler le dernier trait" disabled={!strokes.length} onClick={() => update(strokes.slice(0, -1))} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold disabled:opacity-40"><Undo2 className="mx-auto mb-1" size={20} />Annuler</button>
         <button type="button" aria-label="Effacer le tracé" disabled={!strokes.length} onClick={() => update([])} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold disabled:opacity-40"><Trash2 className="mx-auto mb-1" size={20} />Effacer</button>
       </div>
