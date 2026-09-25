@@ -12,19 +12,24 @@ type TraceCanvasProps = {
   onChange(evaluation: TraceEvaluation, strokes: Stroke[]): void;
 };
 
+const NO_REFERENCE: Stroke[] = [];
+
 function canvasPoint(canvas: HTMLCanvasElement, event: React.PointerEvent<HTMLCanvasElement>): Point {
   const rect = canvas.getBoundingClientRect();
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
 }
 
-export function TraceCanvas({ reference = [], targetGlyph, onChange }: TraceCanvasProps) {
+export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }: TraceCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glyphMask = useRef<GlyphMask | null>(null);
   const active = useRef<{ pointerId: number; startedAt: number; points: Stroke } | null>(null);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [demo, setDemo] = useState(false);
 
-  const redraw = useCallback(() => {
+  // Paints the guide, committed strokes and the stroke in progress. The canvas is only
+  // resized when its box changes, and the glyph mask is only rebuilt on request so a
+  // pointer move never pays for a full-canvas getImageData.
+  const paint = useCallback(({ refreshMask = false }: { refreshMask?: boolean } = {}) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let context: CanvasRenderingContext2D | null = null;
@@ -32,9 +37,14 @@ export function TraceCanvas({ reference = [], targetGlyph, onChange }: TraceCanv
     if (!context) return;
     const { width, height } = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.round(width * dpr));
-    canvas.height = Math.max(1, Math.round(height * dpr));
-    context.scale(dpr, dpr);
+    const pixelWidth = Math.max(1, Math.round(width * dpr));
+    const pixelHeight = Math.max(1, Math.round(height * dpr));
+    const resized = canvas.width !== pixelWidth || canvas.height !== pixelHeight;
+    if (resized) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, width, height);
     context.lineCap = "round";
     context.lineJoin = "round";
@@ -53,20 +63,23 @@ export function TraceCanvas({ reference = [], targetGlyph, onChange }: TraceCanv
       context.textBaseline = "middle";
       context.fillText(targetGlyph, width / 2, height / 2);
       context.globalAlpha = 1;
-      try { glyphMask.current = glyphMaskFromDevicePixels(context.getImageData(0, 0, canvas.width, canvas.height), dpr); } catch { glyphMask.current = null; }
+      if (refreshMask || resized || !glyphMask.current) {
+        try { glyphMask.current = glyphMaskFromDevicePixels(context.getImageData(0, 0, canvas.width, canvas.height), dpr); } catch { glyphMask.current = null; }
+      }
     }
     context.setLineDash([]);
     context.strokeStyle = "#082E4A";
     context.lineWidth = 7;
     for (const stroke of strokes) drawStroke(context, stroke);
+    if (active.current) drawStroke(context, active.current.points);
   }, [reference, strokes, targetGlyph]);
 
-  useEffect(() => { redraw(); }, [redraw]);
+  useEffect(() => { paint({ refreshMask: true }); }, [paint]);
   useEffect(() => {
     let mounted = true;
-    if (targetGlyph) void document.fonts?.ready.then(() => { if (mounted) redraw(); });
+    if (targetGlyph) void document.fonts?.ready.then(() => { if (mounted) paint({ refreshMask: true }); });
     return () => { mounted = false; };
-  }, [redraw, targetGlyph]);
+  }, [paint, targetGlyph]);
 
   function update(next: Stroke[]) {
     setStrokes(next);
@@ -93,16 +106,21 @@ export function TraceCanvas({ reference = [], targetGlyph, onChange }: TraceCanv
           onPointerMove={(event) => {
             if (active.current?.pointerId !== event.pointerId) return;
             active.current.points.push(canvasPoint(event.currentTarget, event));
-            redraw();
+            paint();
           }}
           onPointerUp={(event) => {
             const capture = active.current;
             if (!capture || capture.pointerId !== event.pointerId) return;
             capture.points.push(canvasPoint(event.currentTarget, event));
             active.current = null;
-            if (acceptStroke({ durationMs: performance.now() - capture.startedAt, points: capture.points, isPrimary: event.isPrimary, cancelled: false })) update([...strokes, capture.points]);
+            if (!acceptStroke({ durationMs: performance.now() - capture.startedAt, points: capture.points, isPrimary: event.isPrimary, cancelled: false })) { paint(); return; }
+            update([...strokes, capture.points]);
           }}
-          onPointerCancel={(event) => { if (active.current?.pointerId === event.pointerId) active.current = null; }}
+          onPointerCancel={(event) => {
+            if (active.current?.pointerId !== event.pointerId) return;
+            active.current = null;
+            paint();
+          }}
         />
         {demo && <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl bg-saffron px-4 py-3 text-center text-sm font-semibold text-ink">Suivez le guide proposé, puis tracez à votre tour.</div>}
       </div>

@@ -43,8 +43,11 @@ export function recordSessionAnswer(progress: SessionProgress, attempt: SessionA
   };
 }
 
+// An item is offered at most this many times; after the last failure it is not queued again.
+export const MAX_ATTEMPTS = 3;
+
 export function canRetry(stepId: string, progress: SessionProgress): boolean {
-  return (progress.retryCounts[stepId] ?? 0) <= 2;
+  return (progress.retryCounts[stepId] ?? 0) < MAX_ATTEMPTS;
 }
 
 export function buildSessionSummary(progress: SessionProgress) {

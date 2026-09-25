@@ -10,6 +10,7 @@ import { CompositionExercise } from "./composition-exercise";
 import { MatchingExercise } from "./matching-exercise";
 import { TraceExerciseLoading } from "./trace-exercise-loading";
 import { ARABIC_LETTER_AUDIO } from "@/features/audio/catalog";
+import { MAX_ATTEMPTS } from "@/features/session/progress";
 
 type Feedback = { result: ExerciseResult; explanation?: string };
 
@@ -47,6 +48,7 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, on
   const [position, setPosition] = useState(0);
   const [results, setResults] = useState<ExerciseResult[]>([]);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [failures, setFailures] = useState<Record<string, number>>({});
   const exercise = queue[position];
   const progress = useMemo(() => queue.length ? (position + 1) / queue.length : 1, [position, queue.length]);
 
@@ -55,7 +57,11 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, on
   function answer(value: unknown) {
     const result = scoreExercise(exercise, value);
     setResults((current) => [...current, result]);
-    if (!result.correct && !result.skipped && retryMistakes) setQueue((current) => [...current, exercise]);
+    if (!result.correct && !result.skipped) {
+      const failed = (failures[exercise.id] ?? 0) + 1;
+      setFailures((current) => ({ ...current, [exercise.id]: failed }));
+      if (retryMistakes && failed < MAX_ATTEMPTS) setQueue((current) => [...current, exercise]);
+    }
     setFeedback({ result, explanation: exercise.explication });
   }
 
