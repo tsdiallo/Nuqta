@@ -6,11 +6,13 @@ La progression est **locale** : elle est enregistrée dans IndexedDB sur l’app
 
 ## Fonctionnalités
 
-- Parcours par niveaux, débloqués par un test de passage (seuil 80 %).
-- Sessions de lettres randomisées, avec réessai différé des erreurs (3 tentatives au plus).
+- Parcours par niveaux, débloqués par un test de passage (seuil 80 %) ; dans un niveau, les leçons s’ouvrent une par une sur un chemin, et chaque test réussi rapporte une couronne.
+- Sessions de lettres randomisées : découverte, écoute, tracé, reconnaissance, formes, lecture, puis un défi final avec dictée (tracer une lettre entendue) et assemblage de mots.
+- Niveau « Les chiffres arabes ٠ à ٩ » avec la même boucle, et la lecture des nombres de gauche à droite.
 - Tracé au doigt ou à la souris, évalué contre un guide éditorial ou la silhouette de la lettre.
-- Audio des lettres, avec synthèse vocale arabe en secours.
-- Révisions espacées (FSRS) des exercices ratés.
+- Série de jours avec gels, objectif quotidien d’XP, bonus de rapidité, 13 badges.
+- Entraînement ciblé sur les lettres les plus fragiles et révisions espacées (FSRS) des erreurs.
+- Rappel quotidien : ajout au calendrier (.ics) partout, notification en arrière-plan là où le navigateur le permet.
 - Fonctionnement hors ligne grâce au service worker et au curriculum pré-caché.
 
 ## Stack
@@ -56,7 +58,7 @@ src/
   stores/         Store Zustand de la progression
 public/data/      Curriculum (`curriculum_arabe.json`)
 tests/e2e/        Scénarios Playwright
-docs/             Spécifications et plans de conception
+docs/             Spécifications, plans de conception et rétrospectives
 ```
 
 ## Intégration continue
