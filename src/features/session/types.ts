@@ -13,6 +13,8 @@ export type LearningStep = {
   choices?: string[];
   answer?: unknown;
   challenge: boolean;
+  // Exercise shapes generated for the final challenge only.
+  variant?: "dictation" | "assembly";
 };
 
 export type SessionAnswer = string | { skipped: true } | Record<string, unknown>;

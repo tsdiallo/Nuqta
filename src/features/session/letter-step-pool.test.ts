@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import raw from "../../../public/data/curriculum_arabe.json";
 import { parseCurriculum } from "@/features/curriculum/schema";
 import { buildLetterStepPool } from "./letter-step-pool";
+import { wordTiles } from "./assembly";
 
 const curriculum = parseCurriculum(raw);
 const letterLessons = curriculum.niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons).filter((lesson) => lesson.lettres.length > 0);
@@ -12,7 +13,7 @@ describe("buildLetterStepPool", () => {
     const stagesByLetter = new Map<string, Set<string>>();
     for (const lesson of discoveryLessons) {
       for (const step of buildLetterStepPool(lesson, () => 0.42)) {
-        if (!step.letter || step.challenge) continue;
+        if (!step.letter || step.challenge || step.variant) continue;
         const stages = stagesByLetter.get(step.letter.lettre) ?? new Set<string>();
         stages.add(step.stage);
         stagesByLetter.set(step.letter.lettre, stages);
@@ -20,6 +21,8 @@ describe("buildLetterStepPool", () => {
     }
 
     expect(stagesByLetter.size).toBe(28);
+    const dictated = new Set(discoveryLessons.flatMap((lesson) => buildLetterStepPool(lesson, () => 0.42)).filter((step) => step.variant === "dictation").map((step) => step.letter!.lettre));
+    expect(dictated.size).toBe(28);
     for (const stages of stagesByLetter.values()) {
       expect([...stages].sort()).toEqual(["discover", "form", "listen", "read", "recognize", "trace"]);
     }
@@ -27,8 +30,17 @@ describe("buildLetterStepPool", () => {
 
   it("uses only validated Arabic values and keeps answer lists unambiguous", () => {
     const validatedArabic = new Set(letterLessons.flatMap((lesson) => lesson.lettres).flatMap((letter) => [letter.lettre, ...Object.values(letter.formes), ...letter.exemples.map((example) => example.ar)]));
+    // Assembly tiles are pieces of validated words (or validated letters as decoys): generated
+    // exercises may recompose the content but never invent an Arabic spelling.
+    const validatedTiles = new Set([...validatedArabic].flatMap((value) => [value, ...wordTiles(value)]));
     for (const lesson of discoveryLessons) {
       for (const step of buildLetterStepPool(lesson, () => 0.31)) {
+        if (step.variant === "assembly") {
+          expect(step.choices!.every((tile) => validatedTiles.has(tile))).toBe(true);
+          expect(validatedArabic.has(String(step.answer))).toBe(true);
+          expect(wordTiles(String(step.answer)).every((tile) => step.choices!.includes(tile))).toBe(true);
+          continue;
+        }
         expect(step.choices?.length ?? 0).toBe(step.choices ? new Set(step.choices.map((choice) => choice.trim().normalize("NFC"))).size : 0);
         for (const value of [step.exercise?.arabe, ...(step.choices ?? [])]) {
           if (value && /\p{Script=Arabic}/u.test(value)) expect(validatedArabic.has(value)).toBe(true);

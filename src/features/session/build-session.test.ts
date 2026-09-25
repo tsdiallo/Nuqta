@@ -17,7 +17,7 @@ describe("buildLessonSession", () => {
     const session = buildLessonSession(lesson, seeded(11));
 
     expect(session.filter((step) => step.stage === "discover")).toHaveLength(10);
-    expect(session.filter((step) => step.skill === "trace")).toHaveLength(10);
+    expect(session.filter((step) => step.skill === "trace" && step.stage !== "challenge")).toHaveLength(10);
     expect(session.length).toBeLessThanOrEqual(24);
     expect(session.at(-1)?.stage).toBe("challenge");
     expect(session.filter((step) => step.stage === "challenge")).toHaveLength(4);
@@ -43,7 +43,8 @@ describe("buildLessonSession", () => {
   it("varies optional practice while keeping the mandatory set", () => {
     const first = buildLessonSession(lesson, seeded(3));
     const second = buildLessonSession(lesson, seeded(97));
-    const mandatory = (items: typeof first) => items.filter((step) => step.stage === "discover" || step.skill === "trace").map((step) => step.id).sort();
+    const body = (items: typeof first) => items.filter((step) => step.stage !== "challenge");
+    const mandatory = (items: typeof first) => body(items).filter((step) => step.stage === "discover" || step.skill === "trace").map((step) => step.id).sort();
     const optional = (items: typeof first) => items.filter((step) => step.stage !== "discover" && step.skill !== "trace").map((step) => step.id);
 
     expect(mandatory(first)).toEqual(mandatory(second));
@@ -113,4 +114,14 @@ describe("buildLessonSession", () => {
     expect([...selectedTypes]).toEqual(expect.arrayContaining(["qcm", "appariement", "tracage"]));
     expect(selectedPositions.size).toBeGreaterThan(1);
   });
+
+  it("mixes a dictation and a word assembly into the final challenge, never into the body", () => {
+    for (const candidate of lessons.filter((entry) => entry.lettres.some((letter) => letter.exemples.length > 0))) {
+      const session = buildLessonSession(candidate, seeded(candidate.lettres.length + 5));
+      const variants = session.filter((step) => step.variant);
+      expect(variants.every((step) => step.stage === "challenge")).toBe(true);
+      expect(variants.map((step) => step.variant).sort()).toEqual(["assembly", "dictation"]);
+    }
+  });
 });
+
