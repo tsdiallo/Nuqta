@@ -1,6 +1,7 @@
 import { del, get, set } from "idb-keyval";
 import { z } from "zod";
 import { emptyLearningState } from "@/features/progress/model";
+import { DAY_KEY_PATTERN, MAX_FREEZES } from "@/features/progress/activity";
 import { createMemoryState } from "./memory-repository";
 import type { LearningState, LoadedLearningState, StorageMode } from "./types";
 
@@ -51,20 +52,23 @@ function parseRecord<T>(schema: z.ZodType<T>, value: unknown): Record<string, T>
 }
 
 function migrateLearningState(value: unknown): LearningState | null {
-  if (typeof value !== "object" || value === null || !("version" in value) || (value.version !== 1 && value.version !== 2)) return null;
+  if (typeof value !== "object" || value === null || !("version" in value) || ![1, 2, 3].includes(value.version as number)) return null;
   const candidate = value as Record<string, unknown>;
   const fallback = emptyLearningState();
   const preferences = typeof candidate.preferences === "object" && candidate.preferences !== null ? candidate.preferences as Record<string, unknown> : {};
   const gamification = typeof candidate.gamification === "object" && candidate.gamification !== null ? candidate.gamification as Record<string, unknown> : {};
+  const activity = typeof candidate.activity === "object" && candidate.activity !== null ? candidate.activity as Record<string, unknown> : {};
+  const dayKey = z.string().regex(DAY_KEY_PATTERN);
   return {
-    version: 2,
+    version: 3,
     startedAt: parseOr(z.string(), candidate.startedAt, fallback.startedAt),
     lessonProgress: parseRecord(lessonProgressSchema, candidate.lessonProgress),
     levelTests: parseRecord(levelTestsSchema, candidate.levelTests),
     mastery: parseRecord(z.number().min(0).max(1), candidate.mastery),
     srsCards: parseRecord(srsCardSchema, candidate.srsCards),
     preferences: {
-      weeklyGoal: parseOr(z.number().int().positive(), preferences.weeklyGoal, fallback.preferences.weeklyGoal),
+      // v1/v2 stored an unused weeklyGoal; it has no daily equivalent, so the default applies.
+      dailyGoal: parseOr(z.union([z.literal(10), z.literal(20), z.literal(30)]), preferences.dailyGoal, fallback.preferences.dailyGoal),
       motion: parseOr(z.enum(["system", "reduced"]), preferences.motion, fallback.preferences.motion),
     },
     profile: parseOr(z.object({ firstName: z.string().nullable(), onboardingSeen: z.boolean() }), candidate.profile, fallback.profile),
@@ -72,6 +76,11 @@ function migrateLearningState(value: unknown): LearningState | null {
       xp: parseOr(z.number().nonnegative(), gamification.xp, fallback.gamification.xp),
       bestCombo: parseOr(z.number().int().nonnegative(), gamification.bestCombo, fallback.gamification.bestCombo),
       skills: parseOr(skillsSchema, gamification.skills, fallback.gamification.skills),
+    },
+    activity: {
+      days: Object.fromEntries(Object.entries(parseRecord(z.number().int().nonnegative(), activity.days)).filter(([key]) => DAY_KEY_PATTERN.test(key))),
+      frozenDays: parseOr(z.array(dayKey), activity.frozenDays, fallback.activity.frozenDays),
+      freezes: parseOr(z.number().int().min(0).max(MAX_FREEZES), activity.freezes, fallback.activity.freezes),
     },
   };
 }

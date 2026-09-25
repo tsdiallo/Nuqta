@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyLearningState } from "@/features/progress/model";
+import { getStreak, getTodayXp, REVIEW_XP } from "@/features/progress/activity";
+import { createOrStrengthenCard } from "@/features/srs/scheduler";
 import { createLearningRepository } from "@/features/storage/repository";
 import { createLearningStore } from "./use-learning-store";
 
@@ -48,3 +50,34 @@ describe("learning store hydration", () => {
     expect(saved.gamification).toEqual({ xp: 34, bestCombo: 4, skills: { listen: { correct: 2, total: 3 }, trace: { correct: 1, total: 1 } } });
   });
 });
+
+describe("learning store daily activity", () => {
+  const memoryRepository = () => {
+    const data = new Map<string, unknown>();
+    return createLearningRepository({ get: async (key) => data.get(key), set: async (key, value) => { data.set(key, value); }, del: async (key) => { data.delete(key); } });
+  };
+
+  it("counts session, practice and review XP toward today and the streak", async () => {
+    const store = createLearningStore(memoryRepository());
+    const now = new Date();
+    await store.getState().completeLearningSession({ lessonId: "l1", score: 1, contentIds: ["lettre_b"], xp: 40, bestCombo: 4, skills: { trace: { correct: 1, total: 1 } } });
+    await store.getState().completePractice({ score: 0.5, contentIds: ["lettre_b"], xp: 20, bestCombo: 2, skills: { trace: { correct: 1, total: 2 } } });
+    const learning = store.getState().learning;
+    expect(learning.gamification).toMatchObject({ xp: 60, bestCombo: 4, skills: { trace: { correct: 2, total: 3 } } });
+    expect(learning.mastery.lettre_b).toBe(0.75);
+    expect(learning.lessonProgress).not.toHaveProperty("entrainement");
+    expect(getTodayXp(learning.activity, now)).toBe(60);
+    expect(getStreak(learning.activity, now)).toMatchObject({ days: 1, activeToday: true });
+  });
+
+  it("rewards each reviewed card", async () => {
+    const store = createLearningStore(memoryRepository());
+    await store.getState().hydrate();
+    const now = new Date();
+    const card = createOrStrengthenCard(undefined, { contentId: "e1", contentType: "exercise", front: "Q", back: "R" }, now);
+    store.setState({ learning: { ...store.getState().learning, srsCards: { [card.id]: card } } });
+    await store.getState().reviewSrsCard(card.id, "good", now);
+    expect(getTodayXp(store.getState().learning.activity, now)).toBe(REVIEW_XP);
+  });
+});
+

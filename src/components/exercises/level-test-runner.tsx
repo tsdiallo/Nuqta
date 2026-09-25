@@ -6,6 +6,7 @@ import type { Level } from "@/features/curriculum/schema";
 import { buildLevelTest, calculateLevelScore, penalizeSkipped } from "@/features/progress/level-test";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { ExerciseRunner } from "./exercise-runner";
+import { exerciseXp } from "./lesson-client";
 
 export function LevelTestRunner({ level }: { level: Level }) {
   const [seed] = useState(() => `${level.id}-${Date.now()}`);
@@ -29,7 +30,7 @@ export function LevelTestRunner({ level }: { level: Level }) {
   return <ExerciseRunner exercises={exercises} retryMistakes={false} onComplete={async (rawResults) => {
     const results = penalizeSkipped(rawResults, exercises);
     const next = calculateLevelScore(results);
-    await submitLevelTest(level.id, next.score);
+    await submitLevelTest(level.id, next.score, exerciseXp(results));
     const errors = results.filter((entry) => !entry.correct).map((entry) => {
       const exercise = exercises.find((candidate) => candidate.id === entry.exerciseId);
       return { exerciseId: entry.exerciseId, front: exercise?.arabe ?? exercise?.question ?? "Exercice", back: exercise?.explication ?? String(exercise?.reponse ?? "À revoir") };

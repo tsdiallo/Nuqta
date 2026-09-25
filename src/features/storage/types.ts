@@ -23,22 +23,32 @@ export type GamificationState = {
   skills: Partial<Record<LetterSkill, SkillSummary>>;
 };
 
-export type LearningStateV2 = {
-  version: 2;
+export type DailyGoal = 10 | 20 | 30;
+
+// One entry per local calendar day (YYYY-MM-DD) with the XP earned that day.
+export type ActivityState = {
+  days: Record<string, number>;
+  frozenDays: string[];
+  freezes: number;
+};
+
+export type LearningStateV3 = {
+  version: 3;
   startedAt: string;
   lessonProgress: Record<string, LessonProgress>;
   levelTests: Record<string, LevelTestProgress>;
   mastery: Record<string, number>;
   srsCards: Record<string, SrsCard>;
   preferences: {
-    weeklyGoal: number;
+    dailyGoal: DailyGoal;
     motion: "system" | "reduced";
   };
   profile: LearnerProfile;
   gamification: GamificationState;
+  activity: ActivityState;
 };
 
-export type LearningState = LearningStateV2;
+export type LearningState = LearningStateV3;
 
 export type StorageMode = "persistent" | "temporary";
 
