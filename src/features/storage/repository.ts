@@ -5,6 +5,7 @@ import { createMemoryState } from "./memory-repository";
 import type { LearningState, LoadedLearningState, StorageMode } from "./types";
 
 const STORAGE_KEY = "nuqta:learning-state:v1";
+const BACKUP_KEY = `${STORAGE_KEY}:unreadable-backup`;
 
 export type KeyValueDriver = {
   get(key: string): Promise<unknown>;
@@ -21,8 +22,8 @@ export type LearningRepository = {
 
 const browserDriver: KeyValueDriver = { get, set, del };
 
-const lessonProgressSchema = z.record(z.string(), z.object({ completed: z.boolean(), score: z.number().min(0).max(1), attempts: z.number().int().nonnegative() }));
-const levelTestsSchema = z.record(z.string(), z.object({ bestScore: z.number().min(0).max(1), passed: z.boolean() }));
+const lessonProgressSchema = z.object({ completed: z.boolean(), score: z.number().min(0).max(1), attempts: z.number().int().nonnegative() });
+const levelTestsSchema = z.object({ bestScore: z.number().min(0).max(1), passed: z.boolean() });
 const srsCardSchema = z.object({ id: z.string(), contentId: z.string(), contentType: z.enum(["letter", "exercise"]), front: z.string(), back: z.string(), due: z.string(), stability: z.number(), difficulty: z.number(), elapsedDays: z.number(), scheduledDays: z.number(), learningSteps: z.number(), reps: z.number(), lapses: z.number(), state: z.number(), lastReview: z.string().optional() });
 const skillSummarySchema = z.object({ correct: z.number().int().nonnegative(), total: z.number().int().nonnegative() });
 const skillsSchema = z.object({
@@ -33,23 +34,46 @@ const skillsSchema = z.object({
   read: skillSummarySchema.optional(),
 });
 
+function parseOr<T>(schema: z.ZodType<T>, value: unknown, fallback: T): T {
+  const parsed = schema.safeParse(value);
+  return parsed.success ? parsed.data : fallback;
+}
+
+// Keeps every valid entry of a record so one corrupted entry never discards the others.
+function parseRecord<T>(schema: z.ZodType<T>, value: unknown): Record<string, T> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
+  const result: Record<string, T> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    const parsed = schema.safeParse(entry);
+    if (parsed.success) result[key] = parsed.data;
+  }
+  return result;
+}
+
 function migrateLearningState(value: unknown): LearningState | null {
   if (typeof value !== "object" || value === null || !("version" in value) || (value.version !== 1 && value.version !== 2)) return null;
   const candidate = value as Record<string, unknown>;
   const fallback = emptyLearningState();
-  const parsed = z.object({
-    version: z.union([z.literal(1), z.literal(2)]),
-    startedAt: z.string().default(fallback.startedAt),
-    lessonProgress: lessonProgressSchema.default({}),
-    levelTests: levelTestsSchema.default({}),
-    mastery: z.record(z.string(), z.number().min(0).max(1)).default({}),
-    srsCards: z.record(z.string(), srsCardSchema).default({}),
-    preferences: z.object({ weeklyGoal: z.number().int().positive().default(3), motion: z.enum(["system", "reduced"]).default("system") }).default(fallback.preferences),
-    profile: z.object({ firstName: z.string().nullable(), onboardingSeen: z.boolean() }).default(fallback.profile),
-    gamification: z.object({ xp: z.number().nonnegative(), bestCombo: z.number().int().nonnegative(), skills: skillsSchema }).default(fallback.gamification),
-  }).safeParse(candidate);
-  if (!parsed.success) return null;
-  return { ...parsed.data, version: 2 };
+  const preferences = typeof candidate.preferences === "object" && candidate.preferences !== null ? candidate.preferences as Record<string, unknown> : {};
+  const gamification = typeof candidate.gamification === "object" && candidate.gamification !== null ? candidate.gamification as Record<string, unknown> : {};
+  return {
+    version: 2,
+    startedAt: parseOr(z.string(), candidate.startedAt, fallback.startedAt),
+    lessonProgress: parseRecord(lessonProgressSchema, candidate.lessonProgress),
+    levelTests: parseRecord(levelTestsSchema, candidate.levelTests),
+    mastery: parseRecord(z.number().min(0).max(1), candidate.mastery),
+    srsCards: parseRecord(srsCardSchema, candidate.srsCards),
+    preferences: {
+      weeklyGoal: parseOr(z.number().int().positive(), preferences.weeklyGoal, fallback.preferences.weeklyGoal),
+      motion: parseOr(z.enum(["system", "reduced"]), preferences.motion, fallback.preferences.motion),
+    },
+    profile: parseOr(z.object({ firstName: z.string().nullable(), onboardingSeen: z.boolean() }), candidate.profile, fallback.profile),
+    gamification: {
+      xp: parseOr(z.number().nonnegative(), gamification.xp, fallback.gamification.xp),
+      bestCombo: parseOr(z.number().int().nonnegative(), gamification.bestCombo, fallback.gamification.bestCombo),
+      skills: parseOr(skillsSchema, gamification.skills, fallback.gamification.skills),
+    },
+  };
 }
 
 export function createLearningRepository(driver: KeyValueDriver = browserDriver): LearningRepository {
@@ -67,7 +91,10 @@ export function createLearningRepository(driver: KeyValueDriver = browserDriver)
       if (mode === "temporary") return { state: memory.load(), mode };
       try {
         const stored = await driver.get(STORAGE_KEY);
-        const state = migrateLearningState(stored) ?? empty;
+        const migrated = migrateLearningState(stored);
+        // Unreadable data (e.g. a newer version) is copied aside before the next save overwrites it.
+        if (!migrated && stored !== undefined) await driver.set(BACKUP_KEY, stored);
+        const state = migrated ?? empty;
         memory.save(state);
         return { state: structuredClone(state), mode };
       } catch {

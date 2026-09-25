@@ -3,13 +3,16 @@
 import { useState } from "react";
 import type { Exercise } from "@/features/curriculum/schema";
 import { MixedText } from "@/components/arabic/mixed-text";
+import { shuffle } from "@/features/session/random";
+import type { RandomSource } from "@/features/session/types";
 
 type Pair = Record<string, string>;
 
-export function MatchingExercise({ exercise, onAnswer, disabled }: { exercise: Exercise; onAnswer(answer: unknown): void; disabled: boolean }) {
+export function MatchingExercise({ exercise, onAnswer, disabled, random = Math.random }: { exercise: Exercise; onAnswer(answer: unknown): void; disabled: boolean; random?: RandomSource }) {
   const pairs = Array.isArray(exercise.reponses) ? exercise.reponses.filter((item): item is Pair => typeof item === "object" && item !== null && Object.keys(item).length >= 2) : [];
   const [selected, setSelected] = useState<Record<number, string>>({});
-  const options = [...new Set(pairs.map((pair) => Object.values(pair)[1]))];
+  // Options are shuffled once per mount so their order never mirrors the rows.
+  const [options] = useState(() => shuffle([...new Set(pairs.map((pair) => Object.values(pair)[1]))], random));
   const submittedPairs = () => pairs.map((pair, index) => {
     const [leftKey, rightKey] = Object.keys(pair);
     return { [leftKey]: pair[leftKey], [rightKey]: selected[index] };

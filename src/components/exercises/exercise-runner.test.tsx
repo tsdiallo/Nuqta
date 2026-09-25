@@ -17,6 +17,20 @@ const fixtureQcm: Exercise = {
 };
 
 describe("ExerciseRunner", () => {
+  it("resets exercise state when the same exercise comes back for a retry", async () => {
+    const user = userEvent.setup();
+    const matching: Exercise = { id: "match", type: "appariement", consigne: "Associe", question: "Relie", reponses: [{ lettre: "ب", translitteration: "b" }, { lettre: "ت", translitteration: "t" }] };
+    render(<ExerciseRunner exercises={[matching]} onComplete={vi.fn()} />);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Association pour ب" }), "t");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Association pour ت" }), "b");
+    await user.click(screen.getByRole("button", { name: "Vérifier les associations" }));
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
+
+    expect(screen.getByText("2/2")).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Association pour ب" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Vérifier les associations" })).toBeDisabled();
+  });
+
   it("gives every curriculum audio exercise an answerable choice", () => {
     const lessons = parseCurriculum(raw).niveaux.flatMap((level) => level.unites).flatMap((unit) => unit.lecons);
     for (const lesson of lessons) for (const exercise of lesson.exercices.filter((entry) => entry.type === "ecoute_audio")) {

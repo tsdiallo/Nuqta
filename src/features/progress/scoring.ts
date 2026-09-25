@@ -11,6 +11,10 @@ export type ExerciseResult = {
   reviewBack?: string;
 };
 
+export function exerciseWeight(exercise: Exercise): number {
+  return exercise.type === "tracage" ? 2 : 1;
+}
+
 function normalizeAnswer(value: unknown): string {
   if (typeof value === "string") return value.trim().toLocaleLowerCase("fr");
   return JSON.stringify(value);
@@ -22,7 +26,7 @@ export function scoreExercise(exercise: Exercise, answer: unknown): ExerciseResu
   }
   if (exercise.type === "tracage" && typeof answer === "object" && answer !== null && "passed" in answer) {
     const correct = answer.passed === true;
-    return { exerciseId: exercise.id, correct, points: correct ? 1 : 0, weight: 2, errorTags: correct ? [] : [`trace:${exercise.id}`] };
+    return { exerciseId: exercise.id, correct, points: correct ? 1 : 0, weight: exerciseWeight(exercise), errorTags: correct ? [] : [`trace:${exercise.id}`] };
   }
   const expected = exercise.reponse ?? exercise.reponses;
   const correct = normalizeAnswer(answer) === normalizeAnswer(expected);
@@ -30,7 +34,7 @@ export function scoreExercise(exercise: Exercise, answer: unknown): ExerciseResu
     exerciseId: exercise.id,
     correct,
     points: correct ? 1 : 0,
-    weight: exercise.type === "tracage" ? 2 : 1,
+    weight: exerciseWeight(exercise),
     errorTags: correct ? [] : [`exercise:${exercise.id}`],
   };
 }

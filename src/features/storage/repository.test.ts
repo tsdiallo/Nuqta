@@ -82,4 +82,30 @@ describe("learning repository", () => {
     expect(loaded.state.lessonProgress).toEqual({});
     expect(loaded.state.preferences).toEqual({ weeklyGoal: 3, motion: "system" });
   });
+
+  it("keeps valid progress when a single entry is corrupted", async () => {
+    const stored = {
+      version: 2,
+      lessonProgress: { ok: { completed: true, score: 0.9, attempts: 1 }, broken: { completed: "yes" } },
+      mastery: { lettre_b: 0.8, lettre_t: 1.0000001 },
+      srsCards: { bad: { id: "bad" } },
+      preferences: { weeklyGoal: 5, motion: "fast" },
+      gamification: { xp: 40, bestCombo: -1, skills: {} },
+    };
+    const repo = createLearningRepository({ get: async () => stored, set: async () => {}, del: async () => {} });
+    const { state } = await repo.load();
+    expect(state.lessonProgress).toEqual({ ok: stored.lessonProgress.ok });
+    expect(state.mastery).toEqual({ lettre_b: 0.8 });
+    expect(state.srsCards).toEqual({});
+    expect(state.preferences).toEqual({ weeklyGoal: 5, motion: "system" });
+    expect(state.gamification).toEqual({ xp: 40, bestCombo: 0, skills: {} });
+  });
+
+  it("backs up unreadable data before it can be overwritten", async () => {
+    const data = new Map<string, unknown>([["nuqta:learning-state:v1", { version: 3, lessonProgress: { future: true } }]]);
+    const repo = createLearningRepository({ get: async (key) => data.get(key), set: async (key, value) => { data.set(key, value); }, del: async (key) => { data.delete(key); } });
+    const { state } = await repo.load();
+    await repo.save(state);
+    expect(data.get("nuqta:learning-state:v1:unreadable-backup")).toEqual({ version: 3, lessonProgress: { future: true } });
+  });
 });

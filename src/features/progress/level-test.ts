@@ -1,5 +1,5 @@
 import type { Exercise, Level } from "@/features/curriculum/schema";
-import type { ExerciseResult } from "./scoring";
+import { exerciseWeight, type ExerciseResult } from "./scoring";
 import { PASS_THRESHOLD } from "./model";
 
 function hashSeed(seed: string) {
@@ -34,4 +34,13 @@ export function calculateLevelScore(results: ExerciseResult[]) {
     passed: score >= PASS_THRESHOLD,
     weakTags: [...new Set(results.flatMap((result) => result.errorTags))],
   };
+}
+
+// A pass test must not get easier by skipping: a skipped exercise counts as a failure at full weight.
+export function penalizeSkipped(results: ExerciseResult[], exercises: Exercise[]): ExerciseResult[] {
+  return results.map((result) => {
+    if (!result.skipped) return result;
+    const exercise = exercises.find((candidate) => candidate.id === result.exerciseId);
+    return { ...result, correct: false, points: 0, weight: exercise ? exerciseWeight(exercise) : 1, errorTags: [`exercise:${result.exerciseId}`] };
+  });
 }

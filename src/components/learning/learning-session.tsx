@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { Check, Minus, X } from "lucide-react";
 import type { Lesson } from "@/features/curriculum/schema";
 import { scoreExercise, type ExerciseResult } from "@/features/progress/scoring";
@@ -117,7 +117,7 @@ export function LearningSession({ lesson, random = Math.random, onComplete, onCo
   return (
     <div data-testid="session-step" data-step-id={step.id}>
       <SessionHeader stage={step.stage} position={position + 1} total={queue.length} combo={progress.combo} xp={progress.xp} />
-      {step.stage === "discover" && step.letter ? <LetterDiscovery letter={step.letter} onContinue={advance} /> : step.exercise?.type === "tracage" ? <TraceExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise?.type === "appariement" ? <MatchingExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise ? <ChoiceExercise exercise={step.exercise} choices={step.choices} onAnswer={answer} disabled={feedback !== null} /> : null}
+      <Fragment key={`${step.id}:${position}`}>{step.stage === "discover" && step.letter ? <LetterDiscovery letter={step.letter} onContinue={advance} /> : step.exercise?.type === "tracage" ? <TraceExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise?.type === "appariement" ? <MatchingExercise exercise={step.exercise} onAnswer={answer} disabled={feedback !== null} /> : step.exercise ? <ChoiceExercise exercise={step.exercise} choices={step.choices} onAnswer={answer} disabled={feedback !== null} /> : null}</Fragment>
       {feedback && <div role="status" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${feedback.result.skipped ? "border-line bg-surface" : feedback.result.correct ? "border-mastery/30 bg-[#E7F3EE]" : "border-saffron/30 bg-[#FFF3D8]"}`}>
         <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.skipped ? "bg-muted" : feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.skipped ? <Minus size={20} /> : feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.skipped ? "Étape non notée" : feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong><p className="mt-1 text-sm font-semibold">{feedback.gainedXp > 0 ? `+${feedback.gainedXp} XP · Série ${progress.combo}` : `Série ${progress.combo}`}</p>{feedback.explanation && !feedback.result.skipped && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
         <button type="button" onClick={advance} className="mt-4 min-h-12 w-full rounded-2xl bg-ink font-semibold text-paper">Continuer</button>

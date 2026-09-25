@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Level } from "@/features/curriculum/schema";
-import { buildLevelTest, calculateLevelScore } from "@/features/progress/level-test";
+import { buildLevelTest, calculateLevelScore, penalizeSkipped } from "@/features/progress/level-test";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { ExerciseRunner } from "./exercise-runner";
 
@@ -26,7 +26,8 @@ export function LevelTestRunner({ level }: { level: Level }) {
 
   if (exercises.length === 0) return <p className="rounded-2xl bg-surface p-5 text-muted">Aucune question compatible n’est disponible pour ce test.</p>;
 
-  return <ExerciseRunner exercises={exercises} retryMistakes={false} onComplete={async (results) => {
+  return <ExerciseRunner exercises={exercises} retryMistakes={false} onComplete={async (rawResults) => {
+    const results = penalizeSkipped(rawResults, exercises);
     const next = calculateLevelScore(results);
     await submitLevelTest(level.id, next.score);
     const errors = results.filter((entry) => !entry.correct).map((entry) => {
