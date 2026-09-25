@@ -5,7 +5,7 @@ import type { ReviewRating, SrsCard } from "@/features/srs/model";
 import { ArabicText } from "@/components/arabic/arabic-text";
 
 const ratings: { value: ReviewRating; label: string; className: string }[] = [
-  { value: "again", label: "À revoir", className: "border-[#C4685B]" },
+  { value: "again", label: "À revoir", className: "border-danger" },
   { value: "hard", label: "Difficile", className: "border-saffron" },
   { value: "good", label: "Bien", className: "border-mastery" },
   { value: "easy", label: "Facile", className: "border-ink" },
@@ -34,7 +34,7 @@ export function ReviewCard({ card, onRate }: { card: SrsCard; onRate(rating: Rev
           </div>
         </>
       )}
-      {!revealed ? <button type="button" onClick={() => setRevealed(true)} className="mt-5 min-h-14 w-full rounded-2xl bg-ink font-semibold text-paper">Voir la réponse</button> : <div className="mt-5 grid grid-cols-2 gap-3">{ratings.map((rating) => <button key={rating.value} type="button" onClick={() => onRate(rating.value)} className={`min-h-14 rounded-2xl border-2 bg-surface font-semibold ${rating.className}`}>{rating.label}</button>)}</div>}
+      {!revealed ? <button type="button" onClick={() => setRevealed(true)} className="mt-5 min-h-14 w-full rounded-2xl bg-primary font-semibold text-on-primary">Voir la réponse</button> : <div className="mt-5 grid grid-cols-2 gap-3">{ratings.map((rating) => <button key={rating.value} type="button" onClick={() => onRate(rating.value)} className={`min-h-14 rounded-2xl border-2 bg-surface font-semibold ${rating.className}`}>{rating.label}</button>)}</div>}
     </article>
   );
 }

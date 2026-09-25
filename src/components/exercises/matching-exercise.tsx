@@ -24,7 +24,7 @@ export function MatchingExercise({ exercise, onAnswer, disabled, random = Math.r
       <div className="mt-6 grid gap-3">
         {pairs.map((pair, index) => { const left = Object.values(pair)[0]; return <label key={`${left}-${index}`} className="grid min-h-16 grid-cols-[1fr_1.4fr] items-center gap-3 rounded-2xl border border-line bg-surface px-4"><MixedText className="text-xl font-semibold">{left}</MixedText><select aria-label={`Association pour ${left}`} disabled={disabled} value={selected[index] ?? ""} onChange={(event) => setSelected((current) => ({ ...current, [index]: event.target.value }))} className="min-h-11 rounded-xl border border-line bg-paper px-3"><option value="">Choisir…</option>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>; })}
       </div>
-      <button type="button" disabled={disabled || pairs.length === 0 || Object.keys(selected).length !== pairs.length} onClick={() => onAnswer(submittedPairs())} className="mt-7 min-h-14 w-full rounded-2xl bg-ink px-5 font-semibold text-paper disabled:opacity-50">Vérifier les associations</button>
+      <button type="button" disabled={disabled || pairs.length === 0 || Object.keys(selected).length !== pairs.length} onClick={() => onAnswer(submittedPairs())} className="mt-7 min-h-14 w-full rounded-2xl bg-primary px-5 font-semibold text-on-primary disabled:opacity-50">Vérifier les associations</button>
     </div>
   );
 }

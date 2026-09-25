@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/navigation/service-worker-registration";
 import { LearningProvider } from "@/components/navigation/learning-provider";
+import { THEME_BOOT_SCRIPT } from "@/features/theme/theme";
 
 const notoNaskhArabic = localFont({
   src: "./fonts/NotoNaskhArabic-Variable.woff2",
@@ -25,14 +26,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#082E4A",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#082E4A" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1A24" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${notoNaskhArabic.variable} h-full antialiased`}>
+    // data-theme is set before hydration by the boot script, hence suppressHydrationWarning.
+    <html lang="fr" className={`${notoNaskhArabic.variable} h-full antialiased`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} /></head>
       <body className="min-h-full flex flex-col"><ServiceWorkerRegistration /><LearningProvider>{children}</LearningProvider></body>
     </html>
   );

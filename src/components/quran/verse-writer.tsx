@@ -7,7 +7,7 @@ import { ArabicInput } from "@/components/writing/arabic-input";
 import { diffQuranicWords, type WordPart } from "@/features/writing/compare";
 import { WRITING_XP } from "@/features/writing/session";
 
-const PART_STYLE: Record<WordPart["status"], string> = { ok: "bg-mastery/15", missing: "border border-dashed border-[var(--saffron-ink)] bg-saffron/30", extra: "bg-[#F4C7C3] line-through" };
+const PART_STYLE: Record<WordPart["status"], string> = { ok: "bg-mastery/15", missing: "border border-dashed border-[var(--saffron-ink)] bg-saffron/30", extra: "bg-danger-soft line-through" };
 const PART_LABEL: Record<WordPart["status"], string> = { ok: "juste", missing: "oublié ou mal écrit", extra: "en trop" };
 
 // Rewrites a verse, from the model or from memory; letters are compared as in the mushaf, without
@@ -41,7 +41,7 @@ export function VerseWriter({ words, fromMemory, onFromMemoryChange, onClose, on
       <div className="mt-3"><ArabicInput label="Votre verset en arabe" value={typed} onChange={(value) => { setTyped(value); setResult(null); }} onSubmit={check} keyboard={preferences.keyboard} /></div>
       <Button className="mt-3 w-full" disabled={!typed.trim()} onClick={check}>Vérifier</Button>
       {result && (
-        <div aria-live="polite" className={`mt-3 rounded-xl p-3 ${correct ? "bg-[#E7F3EE]" : "bg-[#FFF3D8]"}`}>
+        <div aria-live="polite" className={`mt-3 rounded-xl p-3 ${correct ? "bg-success-soft" : "bg-warning-soft"}`}>
           <p className="font-serif font-bold">{correct ? `Verset juste !${rewarded ? ` +${WRITING_XP} XP` : ""}` : "Presque : voici la correction mot par mot"}</p>
           {!correct && (
             <ol dir="rtl" className="mt-2 flex flex-wrap gap-1.5">

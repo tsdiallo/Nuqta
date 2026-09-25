@@ -9,6 +9,21 @@
   --mastery: #238f83;
   --line: #ded8ce;
   --muted: #60717f;
+  --primary: #082e4a;
+  --on-primary: #f7f2e9;
+  --success-soft: #e7f3ee;
+  --success-ink: #14665e;
+  --warning-soft: #fff3d8;
+  --danger: #b5483a;
+  --danger-soft: #f4c7c3;
+  --locked: #e4e5e3;
+  --locked-shadow: #c9cbc7;
+  --saffron-shadow: #a8751a;
+  --mastery-shadow: #17665d;
+  --ink-shadow: #041a2a;
+  --trace-guide: #b8b8b4;
+  --trace-demo: #e8a33d;
+  color-scheme: light;
   /* Tajweed colors, as in the usual tajweed mushaf. */
   --tj-silent: #9a9a9a;
   --tj-madd-2: #537fff;
@@ -24,6 +39,89 @@
   --tj-idgham: #169200;
   --tj-idgham-shafawi: #58b800;
   --tj-idgham-other: #a1a1a1;
+}
+
+/* Dark theme: follows the device unless the learner picked light or dark in the profile. */
+:root[data-theme="dark"] {
+  --paper: #0f1a24;
+  --surface: #182735;
+  --ink: #e7edf2;
+  --saffron: #e3a843;
+  --saffron-ink: #f0c472;
+  --mastery: #3aae9f;
+  --line: #2d3f4f;
+  --muted: #9cb0be;
+  --primary: #1f4b6e;
+  --on-primary: #eef3f7;
+  --success-soft: #16352f;
+  --success-ink: #7fd6c4;
+  --warning-soft: #3a2e14;
+  --danger: #ef8a7c;
+  --danger-soft: #4a2420;
+  --locked: #2a3945;
+  --locked-shadow: #1c2832;
+  --saffron-shadow: #8a5d12;
+  --mastery-shadow: #1d6f65;
+  --ink-shadow: #0c2334;
+  --trace-guide: #5d6b76;
+  --trace-demo: #e8a33d;
+  color-scheme: dark;
+  --tj-silent: #8b949c;
+  --tj-madd-2: #7f9dff;
+  --tj-madd-246: #8a94ff;
+  --tj-madd-45: #6f8fff;
+  --tj-madd-6: #9aa2ff;
+  --tj-qalqala: #ff5a5f;
+  --tj-ghunna: #ff9a4d;
+  --tj-ikhfa: #d77be6;
+  --tj-ikhfa-shafawi: #f07ae0;
+  --tj-iqlab: #5fd0ff;
+  --tj-idgham-ghunna: #3cc9a4;
+  --tj-idgham: #5cc94c;
+  --tj-idgham-shafawi: #8fdc5a;
+  --tj-idgham-other: #a9a9a9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1a24;
+    --surface: #182735;
+    --ink: #e7edf2;
+    --saffron: #e3a843;
+    --saffron-ink: #f0c472;
+    --mastery: #3aae9f;
+    --line: #2d3f4f;
+    --muted: #9cb0be;
+    --primary: #1f4b6e;
+  --on-primary: #eef3f7;
+  --success-soft: #16352f;
+    --success-ink: #7fd6c4;
+    --warning-soft: #3a2e14;
+    --danger: #ef8a7c;
+    --danger-soft: #4a2420;
+    --locked: #2a3945;
+    --locked-shadow: #1c2832;
+    --saffron-shadow: #8a5d12;
+    --mastery-shadow: #1d6f65;
+    --ink-shadow: #0c2334;
+    --trace-guide: #5d6b76;
+    --trace-demo: #e8a33d;
+    color-scheme: dark;
+    --tj-silent: #8b949c;
+    --tj-madd-2: #7f9dff;
+    --tj-madd-246: #8a94ff;
+    --tj-madd-45: #6f8fff;
+    --tj-madd-6: #9aa2ff;
+    --tj-qalqala: #ff5a5f;
+    --tj-ghunna: #ff9a4d;
+    --tj-ikhfa: #d77be6;
+    --tj-ikhfa-shafawi: #f07ae0;
+    --tj-iqlab: #5fd0ff;
+    --tj-idgham-ghunna: #3cc9a4;
+    --tj-idgham: #5cc94c;
+    --tj-idgham-shafawi: #8fdc5a;
+    --tj-idgham-other: #a9a9a9;
+  }
 }
 
 .tj-h, .tj-l, .tj-s { color: var(--tj-silent); }
@@ -49,6 +147,14 @@
   --color-mastery: var(--mastery);
   --color-line: var(--line);
   --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-locked: var(--locked);
   --font-sans: "Aptos", "Segoe UI", system-ui, sans-serif;
   --font-arabic: var(--font-noto-naskh-arabic), "Noto Naskh Arabic", "Traditional Arabic", "Segoe UI", Tahoma, serif;
 }

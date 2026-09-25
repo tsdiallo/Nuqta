@@ -18,7 +18,7 @@ export function GuidedWriting({ summary, next }: { summary: SurahSummary; next?:
     loadSurah(summary.n).then((loaded) => { if (active) setSurah(loaded); }, () => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [summary.n]);
-  if (failed) return <p role="alert" className="mt-8 rounded-2xl bg-[#FFF3D8] p-4 text-sm">Cette sourate n’a pas pu être chargée. Ouvrez-la une fois en ligne pour l’écrire ensuite hors connexion.</p>;
+  if (failed) return <p role="alert" className="mt-8 rounded-2xl bg-warning-soft p-4 text-sm">Cette sourate n’a pas pu être chargée. Ouvrez-la une fois en ligne pour l’écrire ensuite hors connexion.</p>;
   if (!surah) return <p className="mt-8 text-muted">Chargement de la sourate…</p>;
   return <Steps surah={surah} next={next} />;
 }
@@ -53,7 +53,7 @@ function Steps({ surah, next }: { surah: Surah; next?: SurahSummary }) {
       <span className="mx-auto grid size-14 place-items-center rounded-full bg-mastery/15 text-mastery"><Check size={28} aria-hidden /></span>
       <h2 className="mt-4 font-serif text-2xl font-bold">Sourate écrite de mémoire</h2>
       <p className="mt-2 text-muted">Les {surah.verses.length} versets sont écrits. Qu’Allah vous en fasse profiter.</p>
-      {next && <Link href={`/coran/${next.n}/ecrire`} className="mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-ink font-semibold text-paper">Sourate suivante : {next.name}</Link>}
+      {next && <Link href={`/coran/${next.n}/ecrire`} className="mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-primary font-semibold text-on-primary">Sourate suivante : {next.name}</Link>}
       <button type="button" onClick={() => { setFinished(false); setVerseNumber(1); setStep("copy"); setRound((value) => value + 1); }} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl border border-line font-semibold">Réécrire depuis le début</button>
     </div>
   );

@@ -64,22 +64,26 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, hideGuide =
     context.clearRect(0, 0, width, height);
     context.lineCap = "round";
     context.lineJoin = "round";
+    // Colors follow the light or dark theme.
+    const styles = getComputedStyle(document.documentElement);
+    const color = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+    const ink = color("--ink", "#082e4a");
     if (reference.length && !hideGuide) {
       context.setLineDash([7, 8]);
-      context.strokeStyle = "#B8B8B4";
+      context.strokeStyle = color("--trace-guide", "#b8b8b4");
       context.lineWidth = 5;
       for (const stroke of reference) drawStroke(context, stroke.map((point) => ({ x: point.x * width, y: point.y * height })));
       if (demoProgress !== null) {
         context.setLineDash([]);
-        context.strokeStyle = "#E8A33D";
+        context.strokeStyle = color("--trace-demo", "#e8a33d");
         context.lineWidth = 9;
         for (const stroke of demoStrokes(reference, demoProgress)) drawStroke(context, stroke.map((point) => ({ x: point.x * width, y: point.y * height })));
       }
     } else if (targetGlyph) {
       context.setLineDash([]);
       context.globalAlpha = 0.2;
-      context.fillStyle = "#082E4A";
-      const arabicFamily = getComputedStyle(document.documentElement).getPropertyValue("--font-noto-naskh-arabic").trim() || '"Noto Naskh Arabic"';
+      context.fillStyle = ink;
+      const arabicFamily = styles.getPropertyValue("--font-noto-naskh-arabic").trim() || '"Noto Naskh Arabic"';
       context.font = `${Math.round(height * 0.72)}px ${arabicFamily}, serif`;
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -91,7 +95,7 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, hideGuide =
       if (hideGuide) context.clearRect(0, 0, width, height);
     }
     context.setLineDash([]);
-    context.strokeStyle = "#082E4A";
+    context.strokeStyle = ink;
     context.lineWidth = 7;
     for (const stroke of strokes) drawStroke(context, stroke);
     if (active.current) drawStroke(context, active.current.points);

@@ -59,6 +59,7 @@ export type LearningStateV3 = {
     motion: "system" | "reduced";
     reminder: { enabled: boolean; time: string };
     writing: WritingPreferences;
+    theme: "system" | "light" | "dark";
   };
   profile: LearnerProfile;
   gamification: GamificationState;

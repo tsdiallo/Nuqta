@@ -15,9 +15,9 @@ function WritingPathView({ index }: { index: QuranIndex }) {
     <div className="mt-4">
       <p className="text-sm leading-6 text-muted">Verset après verset : on écoute, on recopie, puis on écrit de mémoire. Comme à l’école coranique, Al-Fatiha d’abord, puis les sourates courtes de la fin.</p>
       {next && (
-        <Link href={`/coran/${next.surah.n}/ecrire`} className="mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] bg-ink px-5 text-paper">
+        <Link href={`/coran/${next.surah.n}/ecrire`} className="mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] bg-primary px-5 text-on-primary">
           <PenLine size={22} aria-hidden />
-          <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">{next.written > 0 ? "Continuer" : "Commencer"}</strong><span className="mt-1 block text-sm text-paper/75">{next.surah.name} · {next.written}/{next.surah.verses} versets</span></span>
+          <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">{next.written > 0 ? "Continuer" : "Commencer"}</strong><span className="mt-1 block text-sm text-on-primary/75">{next.surah.name} · {next.written}/{next.surah.verses} versets</span></span>
           <ArrowRight aria-hidden />
         </Link>
       )}
@@ -55,14 +55,14 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
   return (
     <div>
       {hydrated && lastRead && lastSurah && (
-        <Link href={`/coran/${lastRead.surah}#v${lastRead.verse}`} className="mt-6 flex min-h-20 items-center gap-4 rounded-[1.35rem] bg-ink px-5 text-paper">
-          <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">Reprendre la lecture</strong><span className="mt-1 block text-sm text-paper/75">{lastSurah.name} · verset {lastRead.verse}</span></span>
+        <Link href={`/coran/${lastRead.surah}#v${lastRead.verse}`} className="mt-6 flex min-h-20 items-center gap-4 rounded-[1.35rem] bg-primary px-5 text-on-primary">
+          <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">Reprendre la lecture</strong><span className="mt-1 block text-sm text-on-primary/75">{lastSurah.name} · verset {lastRead.verse}</span></span>
           <ArrowRight aria-hidden />
         </Link>
       )}
       <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-[1fr_1.6fr_1fr] rounded-xl border border-line bg-surface p-1">
         {(["surahs", "write", "bookmarks"] as const).map((value) => (
-          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-12 rounded-lg px-1 text-sm font-semibold leading-tight ${tab === value ? "bg-ink text-paper" : "text-muted"}`}>{TAB_LABEL[value]}</button>
+          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-12 rounded-lg px-1 text-sm font-semibold leading-tight ${tab === value ? "bg-primary text-on-primary" : "text-muted"}`}>{TAB_LABEL[value]}</button>
         ))}
       </div>
       {tab === "surahs" ? (
