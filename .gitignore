@@ -8,6 +8,8 @@ test-results/
 !.env.example
 .DS_Store
 *.log
+*.tsbuildinfo
+/artifacts/
 .superpowers/
 .worktrees/
 

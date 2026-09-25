@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { acceptStroke, evaluateTrace, type TraceEvaluation } from "@/features/trace/evaluate";
-import type { Point, Stroke } from "@/features/trace/geometry";
+import { resampleStroke, type Point, type Stroke } from "@/features/trace/geometry";
 import { evaluateGlyphTrace, glyphMaskFromDevicePixels, type GlyphMask } from "@/features/trace/glyph-mask";
 
 type TraceCanvasProps = {
@@ -13,6 +13,19 @@ type TraceCanvasProps = {
 };
 
 const NO_REFERENCE: Stroke[] = [];
+const DEMO_DURATION_MS = 1600;
+const DEMO_HOLD_MS = 1200;
+
+// Portion of each reference stroke drawn at a given demo progress, strokes played one after another.
+export function demoStrokes(reference: Stroke[], progress: number): Stroke[] {
+  const played = progress * reference.length;
+  return reference.flatMap((stroke, index) => {
+    const portion = Math.max(0, Math.min(1, played - index));
+    if (portion === 0) return [];
+    const sampled = resampleStroke(stroke, 32);
+    return [sampled.slice(0, Math.max(2, Math.ceil(portion * sampled.length)))];
+  });
+}
 
 function canvasPoint(canvas: HTMLCanvasElement, event: React.PointerEvent<HTMLCanvasElement>): Point {
   const rect = canvas.getBoundingClientRect();
@@ -24,7 +37,8 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }:
   const glyphMask = useRef<GlyphMask | null>(null);
   const active = useRef<{ pointerId: number; startedAt: number; points: Stroke } | null>(null);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
-  const [demo, setDemo] = useState(false);
+  const [demoProgress, setDemoProgress] = useState<number | null>(null);
+  const demoTimers = useRef<{ frame?: number; hide?: number }>({});
 
   // Paints the guide, committed strokes and the stroke in progress. The canvas is only
   // resized when its box changes, and the glyph mask is only rebuilt on request so a
@@ -53,6 +67,12 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }:
       context.strokeStyle = "#B8B8B4";
       context.lineWidth = 5;
       for (const stroke of reference) drawStroke(context, stroke.map((point) => ({ x: point.x * width, y: point.y * height })));
+      if (demoProgress !== null) {
+        context.setLineDash([]);
+        context.strokeStyle = "#E8A33D";
+        context.lineWidth = 9;
+        for (const stroke of demoStrokes(reference, demoProgress)) drawStroke(context, stroke.map((point) => ({ x: point.x * width, y: point.y * height })));
+      }
     } else if (targetGlyph) {
       context.setLineDash([]);
       context.globalAlpha = 0.2;
@@ -72,14 +92,37 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }:
     context.lineWidth = 7;
     for (const stroke of strokes) drawStroke(context, stroke);
     if (active.current) drawStroke(context, active.current.points);
-  }, [reference, strokes, targetGlyph]);
+  }, [demoProgress, reference, strokes, targetGlyph]);
 
-  useEffect(() => { paint({ refreshMask: true }); }, [paint]);
+  // The glyph mask only depends on the glyph, the canvas size and the loaded font, so it is
+  // rebuilt when the glyph changes or fonts finish loading, never on each repaint.
+  const latestPaint = useRef(paint);
+  useEffect(() => { latestPaint.current = paint; paint(); }, [paint]);
   useEffect(() => {
     let mounted = true;
-    if (targetGlyph) void document.fonts?.ready.then(() => { if (mounted) paint({ refreshMask: true }); });
+    latestPaint.current({ refreshMask: true });
+    if (targetGlyph) void document.fonts?.ready.then(() => { if (mounted) latestPaint.current({ refreshMask: true }); });
     return () => { mounted = false; };
-  }, [paint, targetGlyph]);
+  }, [targetGlyph]);
+
+  useEffect(() => () => {
+    if (demoTimers.current.frame !== undefined) cancelAnimationFrame(demoTimers.current.frame);
+    window.clearTimeout(demoTimers.current.hide);
+  }, []);
+
+  function playDemo() {
+    if (demoTimers.current.frame !== undefined) cancelAnimationFrame(demoTimers.current.frame);
+    window.clearTimeout(demoTimers.current.hide);
+    setDemoProgress(0);
+    const startedAt = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / DEMO_DURATION_MS);
+      setDemoProgress(progress);
+      if (progress < 1) demoTimers.current.frame = requestAnimationFrame(tick);
+      else demoTimers.current.hide = window.setTimeout(() => setDemoProgress(null), DEMO_HOLD_MS);
+    };
+    demoTimers.current.frame = requestAnimationFrame(tick);
+  }
 
   function update(next: Stroke[]) {
     setStrokes(next);
@@ -122,11 +165,11 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, onChange }:
             paint();
           }}
         />
-        {demo && <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl bg-saffron px-4 py-3 text-center text-sm font-semibold text-ink">Suivez le guide proposé, puis tracez à votre tour.</div>}
+        {demoProgress !== null && <div className="pointer-events-none absolute inset-x-4 top-4 rounded-xl bg-saffron px-4 py-3 text-center text-sm font-semibold text-ink">Suivez le guide proposé, puis tracez à votre tour.</div>}
       </div>
       <p className="mt-3 text-center text-xs text-muted">{reference.length ? "Guide proposé à partir des indications éditoriales du cours." : "Suivez la silhouette de la lettre avec votre doigt."}</p>
       <div className="mt-4 grid grid-cols-3 gap-3">
-        <button type="button" aria-label="Revoir le geste" onClick={() => setDemo(true)} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold"><RotateCcw className="mx-auto mb-1" size={20} />Revoir</button>
+        <button type="button" aria-label="Revoir le geste" onClick={playDemo} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold"><RotateCcw className="mx-auto mb-1" size={20} />Revoir</button>
         <button type="button" aria-label="Annuler le dernier trait" disabled={!strokes.length} onClick={() => update(strokes.slice(0, -1))} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold disabled:opacity-40"><Undo2 className="mx-auto mb-1" size={20} />Annuler</button>
         <button type="button" aria-label="Effacer le tracé" disabled={!strokes.length} onClick={() => update([])} className="min-h-16 rounded-2xl bg-surface text-xs font-semibold disabled:opacity-40"><Trash2 className="mx-auto mb-1" size={20} />Effacer</button>
       </div>

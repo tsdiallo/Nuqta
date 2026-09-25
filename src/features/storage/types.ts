@@ -1,3 +1,5 @@
+import type { SrsCard } from "@/features/srs/model";
+
 export type LessonProgress = {
   completed: boolean;
   score: number;
@@ -44,4 +46,3 @@ export type LoadedLearningState = {
   state: LearningState;
   mode: StorageMode;
 };
-import type { SrsCard } from "@/features/srs/model";

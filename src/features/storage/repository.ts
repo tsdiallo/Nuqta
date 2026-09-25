@@ -86,7 +86,7 @@ export function createLearningRepository(driver: KeyValueDriver = browserDriver)
     return { state: memory.load(), mode };
   }
 
-  return {
+  const repository: LearningRepository = {
     async load() {
       if (mode === "temporary") return { state: memory.load(), mode };
       try {
@@ -112,7 +112,7 @@ export function createLearningRepository(driver: KeyValueDriver = browserDriver)
       return mode;
     },
     async export() {
-      const loaded = await this.load();
+      const loaded = await repository.load();
       return JSON.stringify(loaded.state, null, 2);
     },
     async reset() {
@@ -123,4 +123,5 @@ export function createLearningRepository(driver: KeyValueDriver = browserDriver)
       }
     },
   };
+  return repository;
 }

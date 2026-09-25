@@ -1,6 +1,7 @@
 import type { Exercise, Level } from "@/features/curriculum/schema";
 import { exerciseWeight, type ExerciseResult } from "./scoring";
 import { PASS_THRESHOLD } from "./model";
+import { shuffle } from "@/features/session/random";
 
 function hashSeed(seed: string) {
   let hash = 2166136261;
@@ -22,7 +23,7 @@ export function buildLevelTest(level: Level, seed: string): Exercise[] {
   const allowed = new Set(level.test_de_passage.types);
   const candidates = level.unites.flatMap((unit) => unit.lecons).flatMap((lesson) => lesson.exercices).filter((exercise) => allowed.has(exercise.type));
   const random = randomFrom(`${level.id}:${seed}`);
-  return [...candidates].sort(() => random() - 0.5).slice(0, Math.min(level.test_de_passage.nombre_questions, candidates.length));
+  return shuffle(candidates, random).slice(0, Math.min(level.test_de_passage.nombre_questions, candidates.length));
 }
 
 export function calculateLevelScore(results: ExerciseResult[]) {

@@ -34,6 +34,21 @@ export function recordLevelTest(state: LearningState, levelId: string, score: nu
   };
 }
 
+// Marks a lesson completed, keeping its best score, and folds the score into each content's mastery.
+export function recordLessonCompletion(state: LearningState, lessonId: string, score: number, contentIds: readonly string[] = []): LearningState {
+  const previous = state.lessonProgress[lessonId];
+  const mastery = { ...state.mastery };
+  for (const id of contentIds) mastery[id] = mastery[id] === undefined ? score : (mastery[id] + score) / 2;
+  return {
+    ...state,
+    mastery,
+    lessonProgress: {
+      ...state.lessonProgress,
+      [lessonId]: { completed: true, score: Math.max(previous?.score ?? 0, score), attempts: (previous?.attempts ?? 0) + 1 },
+    },
+  };
+}
+
 export function getUnlockedLevelIds(state: LearningState, levels: readonly ProgressLevel[]): string[] {
   return levels
     .filter((level) => level.prerequis.every((id) => state.levelTests[id]?.passed === true))

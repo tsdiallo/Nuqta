@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { emptyLearningState, recordLevelTest } from "@/features/progress/model";
+import { emptyLearningState, recordLessonCompletion, recordLevelTest } from "@/features/progress/model";
 import { createLearningRepository, type LearningRepository } from "@/features/storage/repository";
 import type { LearningState, LetterSkill, SkillSummary, StorageMode } from "@/features/storage/types";
 import { createOrStrengthenCard, reviewCard } from "@/features/srs/scheduler";
@@ -36,18 +36,7 @@ export function createLearningStore(repository: LearningRepository) {
     },
     async completeLesson(lessonId, score, contentIds = []) {
       if (!get().hydrated) await get().hydrate();
-      const learning = get().learning;
-      const previous = learning.lessonProgress[lessonId];
-      const mastery = { ...learning.mastery };
-      for (const id of contentIds) mastery[id] = mastery[id] === undefined ? score : (mastery[id] + score) / 2;
-      const next = {
-        ...learning,
-        mastery,
-        lessonProgress: {
-          ...learning.lessonProgress,
-          [lessonId]: { completed: true, score: Math.max(previous?.score ?? 0, score), attempts: (previous?.attempts ?? 0) + 1 },
-        },
-      };
+      const next = recordLessonCompletion(get().learning, lessonId, score, contentIds);
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },
@@ -88,10 +77,7 @@ export function createLearningStore(repository: LearningRepository) {
     },
     async completeLearningSession(input) {
       if (!get().hydrated) await get().hydrate();
-      const learning = get().learning;
-      const previous = learning.lessonProgress[input.lessonId];
-      const mastery = { ...learning.mastery };
-      for (const id of input.contentIds) mastery[id] = mastery[id] === undefined ? input.score : (mastery[id] + input.score) / 2;
+      const learning = recordLessonCompletion(get().learning, input.lessonId, input.score, input.contentIds);
       const skills = { ...learning.gamification.skills };
       for (const [skill, summary] of Object.entries(input.skills) as [LetterSkill, SkillSummary][]) {
         const current = skills[skill] ?? { correct: 0, total: 0 };
@@ -99,11 +85,6 @@ export function createLearningStore(repository: LearningRepository) {
       }
       const next: LearningState = {
         ...learning,
-        mastery,
-        lessonProgress: {
-          ...learning.lessonProgress,
-          [input.lessonId]: { completed: true, score: Math.max(previous?.score ?? 0, input.score), attempts: (previous?.attempts ?? 0) + 1 },
-        },
         gamification: {
           xp: learning.gamification.xp + input.xp,
           bestCombo: Math.max(learning.gamification.bestCombo, input.bestCombo),

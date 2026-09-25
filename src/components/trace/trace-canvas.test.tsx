@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TraceCanvas } from "./trace-canvas";
+import { demoStrokes, TraceCanvas } from "./trace-canvas";
 import { TraceExercise } from "@/components/exercises/trace-exercise";
 import type { Exercise } from "@/features/curriculum/schema";
 
@@ -60,5 +60,33 @@ describe("TraceCanvas", () => {
 
     expect(context.lineTo).toHaveBeenCalledWith(70, 50);
     expect(context.getImageData.mock.calls.length).toBe(maskBuilds);
+  });
+
+  it("replays the guide stroke by stroke, then hides the demo", () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout", "performance"] });
+    try {
+      render(<TraceCanvas reference={[[{ x: 0, y: 0 }, { x: 1, y: 0 }], [{ x: 0, y: 1 }, { x: 1, y: 1 }]]} onChange={() => undefined} />);
+      fireEvent.click(screen.getByRole("button", { name: /revoir le geste/i }));
+      expect(screen.getByText(/suivez le guide/i)).toBeVisible();
+      act(() => { vi.advanceTimersByTime(4000); });
+      expect(screen.queryByText(/suivez le guide/i)).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("demoStrokes", () => {
+  const reference = [[{ x: 0, y: 0 }, { x: 1, y: 0 }], [{ x: 0, y: 1 }, { x: 1, y: 1 }]];
+
+  it("plays strokes one after another", () => {
+    expect(demoStrokes(reference, 0)).toEqual([]);
+    const half = demoStrokes(reference, 0.5);
+    expect(half).toHaveLength(1);
+    expect(half[0].at(-1)).toEqual({ x: 1, y: 0 });
+    const threeQuarters = demoStrokes(reference, 0.75);
+    expect(threeQuarters).toHaveLength(2);
+    expect(threeQuarters[1].at(-1)!.x).toBeCloseTo(0.5, 1);
+    expect(demoStrokes(reference, 1)[1].at(-1)).toEqual({ x: 1, y: 1 });
   });
 });
