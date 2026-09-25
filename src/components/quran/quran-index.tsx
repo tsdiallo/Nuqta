@@ -6,11 +6,14 @@ import { ArrowRight, Search } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import type { QuranIndex } from "@/features/quran/data";
 
+const TAB_LABEL = { surahs: "Sourates", juz: "Juz", bookmarks: "Favoris" } as const;
+
 export function QuranIndexView({ index }: { index: QuranIndex }) {
-  const [tab, setTab] = useState<"surahs" | "juz">("surahs");
+  const [tab, setTab] = useState<"surahs" | "juz" | "bookmarks">("surahs");
   const [query, setQuery] = useState("");
   const hydrated = useLearningStore((state) => state.hydrated);
   const lastRead = useLearningStore((state) => state.learning.quran.lastRead);
+  const bookmarks = useLearningStore((state) => state.learning.quran.bookmarks);
   const normalized = query.trim().toLocaleLowerCase("fr");
   const surahs = index.surahs.filter((surah) => !normalized || String(surah.n) === normalized || surah.name.toLocaleLowerCase("fr").includes(normalized) || surah.fr.toLocaleLowerCase("fr").includes(normalized) || surah.ar.includes(query.trim()));
   const lastSurah = lastRead && index.surahs[lastRead.surah - 1];
@@ -23,9 +26,9 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
           <ArrowRight aria-hidden />
         </Link>
       )}
-      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-2 rounded-xl border border-line bg-surface p-1">
-        {(["surahs", "juz"] as const).map((value) => (
-          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-10 rounded-lg text-sm font-semibold ${tab === value ? "bg-ink text-paper" : "text-muted"}`}>{value === "surahs" ? "Sourates" : "Juz"}</button>
+      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-3 rounded-xl border border-line bg-surface p-1">
+        {(["surahs", "juz", "bookmarks"] as const).map((value) => (
+          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-10 rounded-lg text-sm font-semibold ${tab === value ? "bg-ink text-paper" : "text-muted"}`}>{TAB_LABEL[value]}</button>
         ))}
       </div>
       {tab === "surahs" ? (
@@ -47,6 +50,17 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
           </ol>
           {surahs.length === 0 && <p className="mt-4 text-sm text-muted">Aucune sourate ne correspond.</p>}
         </>
+      ) : tab === "bookmarks" ? (
+        bookmarks.length === 0
+          ? <p className="mt-4 text-sm leading-6 text-muted">Touchez l’étoile d’un verset pour le retrouver ici.</p>
+          : (
+            <ol aria-label="Favoris" className="mt-2">
+              {bookmarks.map((key) => {
+                const [surah, verse] = key.split(":").map(Number);
+                return <li key={key}><Link href={`/coran/${surah}#v${verse}`} className="flex min-h-14 items-center justify-between border-b border-line py-2"><span><strong>{index.surahs[surah - 1]?.name}</strong> <span className="text-muted">· verset {verse}</span></span><ArrowRight size={18} aria-hidden /></Link></li>;
+              })}
+            </ol>
+          )
       ) : (
         <ol aria-label="Juz" className="mt-4 grid grid-cols-3 gap-2">
           {index.juz.map((part) => (

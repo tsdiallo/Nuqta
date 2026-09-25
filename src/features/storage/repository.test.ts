@@ -110,8 +110,10 @@ describe("learning repository", () => {
 
   it("keeps the Quran position and reader settings, and drops an invalid position", async () => {
     const read = async (quran: unknown) => (await createLearningRepository({ get: async () => ({ version: 3, quran }), set: async () => {}, del: async () => {} }).load()).state.quran;
-    expect(await read({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 })).toEqual({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 });
-    expect(await read({ lastRead: { surah: 115, verse: 1 }, speed: 3 })).toEqual({ lastRead: null, translation: true, speed: 1 });
+    expect(await read({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 })).toEqual({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75, bookmarks: [] });
+    expect(await read({ lastRead: { surah: 115, verse: 1 }, speed: 3 })).toEqual({ lastRead: null, translation: true, speed: 1, bookmarks: [] });
+    expect((await read({ bookmarks: ["2:255", "1:1"] })).bookmarks).toEqual(["2:255", "1:1"]);
+    expect((await read({ bookmarks: ["2:255", "x"] })).bookmarks).toEqual([]);
   });
 
   it("backs up unreadable data before it can be overwritten", async () => {

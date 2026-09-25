@@ -12,7 +12,7 @@ La progression est **locale** : elle est enregistrée dans IndexedDB sur l’app
 - Tracé au doigt ou à la souris, évalué contre un guide éditorial ou la silhouette de la lettre.
 - Série de jours avec gels, objectif quotidien d’XP, bonus de rapidité, 13 badges.
 - Écriture : recopier puis écrire sous la dictée les mots déjà étudiés, avec le clavier arabe de Nuqta (lettres, hamza et voyelles) ou celui du téléphone, et une correction lettre par lettre (voyelles exigées ou non).
-- Coran : les 114 sourates dans l’ordre, verset par verset, avec la récitation de Mishary Alafasy (lecture continue, répétition, vitesse), l’audio mot par mot en touchant un mot, la traduction de Hamidullah, la navigation par sourate ou par juz et la reprise de la lecture.
+- Coran : les 114 sourates dans l’ordre, verset par verset, avec la récitation de Mishary Alafasy (lecture continue, répétition, vitesse), l’audio mot par mot en touchant un mot, la traduction de Hamidullah, la navigation par sourate ou par juz et la reprise de la lecture. Chaque verset peut être réécrit (copié ou de mémoire, corrigé mot par mot), mémorisé par masquage progressif, mis en favori ou ajouté aux révisions espacées.
 - Entraînement ciblé sur les lettres les plus fragiles et révisions espacées (FSRS) des erreurs.
 - Rappel quotidien : ajout au calendrier (.ics) partout, notification en arrière-plan là où le navigateur le permet.
 - Fonctionnement hors ligne grâce au service worker et au curriculum pré-caché.
