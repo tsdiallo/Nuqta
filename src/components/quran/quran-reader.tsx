@@ -39,7 +39,7 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
     void updateQuran({ lastRead: { surah: surah.n, verse } });
     document.getElementById(`v${verse}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [surah.n, updateQuran]);
-  const { state, reciter } = useRecitation({ surah: surah.n, verseCount: surah.verses.length, speed: settings.speed, repeat, onVerse });
+  const { state, reciter } = useRecitation({ surah: surah.n, verseCount: surah.verses.length, speed: settings.speed, repeat, onVerse, label: name });
 
   // Opens at the verse named in the address (#v255), e.g. from a juz, a bookmark or « Reprendre ».
   useEffect(() => {

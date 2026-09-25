@@ -1,4 +1,7 @@
-const CACHE = "nuqta-v6";
+const CACHE = "nuqta-v7";
+// Recitations downloaded from the surah pages (see src/features/quran/audio-cache.ts).
+const AUDIO_CACHE = "nuqta-quran-audio";
+const AUDIO_HOSTS = ["everyayah.com", "audio.qurancdn.com"];
 const AUDIO = ["alif", "ba", "ta", "tha", "jim", "ha-emphatic", "kha", "dal", "dhal", "ra", "zay", "sin", "shin", "sad", "dad", "tah", "zah", "ayn", "ghayn", "fa", "qaf", "kaf", "lam", "mim", "nun", "ha", "waw", "ya"].map((name) => `/audio/lettres/${name}.mp3`);
 const SHELL = ["/", "/parcours", "/revisions", "/profil", "/offline", "/data/curriculum_arabe.json", "/manifest.webmanifest", "/icons/nuqta.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/audio/voyelles/ba-bou-bi.mp3", ...AUDIO];
 
@@ -29,10 +32,47 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== REMINDER_CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== REMINDER_CACHE && key !== AUDIO_CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
+// URLs of the downloaded recitations, kept in memory so a fetch can tell at once whether to
+// answer from the device; every other audio request goes to the network untouched. Pages post
+// "nuqta-audio-changed" after a download or a deletion.
+let storedAudio = new Set();
+let storedAudioReady = refreshStoredAudio();
+
+async function refreshStoredAudio() {
+  const keys = await (await caches.open(AUDIO_CACHE)).keys();
+  storedAudio = new Set(keys.map((request) => request.url));
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "nuqta-audio-changed") event.waitUntil(storedAudioReady = refreshStoredAudio());
+});
+
+// A downloaded recitation, served from the cache; media elements ask for byte ranges, and
+// Safari only plays a range answered with 206 Partial Content.
+async function cachedAudio(request) {
+  await storedAudioReady;
+  const cached = await (await caches.open(AUDIO_CACHE)).match(request.url);
+  if (!cached) return fetch(request);
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") || "");
+  if (!range) return cached;
+  const body = await cached.arrayBuffer();
+  const start = range[1] ? Number(range[1]) : Math.max(0, body.byteLength - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), body.byteLength - 1) : body.byteLength - 1;
+  if (start >= body.byteLength || start > end) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${body.byteLength}` } });
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: { "Content-Type": cached.headers.get("Content-Type") || "audio/mpeg", "Content-Range": `bytes ${start}-${end}/${body.byteLength}`, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes" },
+  });
+}
+
 self.addEventListener("fetch", (event) => {
+  if (AUDIO_HOSTS.includes(new URL(event.request.url).hostname)) {
+    if (event.request.method === "GET" && storedAudio.has(event.request.url)) event.respondWith(cachedAudio(event.request));
+    return;
+  }
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

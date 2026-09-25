@@ -9,7 +9,7 @@ function fakeAudio() {
 function setup() {
   const audios: ReturnType<typeof fakeAudio>[] = [];
   const states: RecitationState[] = [];
-  const reciter = new Reciter(1, 7, (state) => states.push(state), () => { const audio = fakeAudio(); audios.push(audio); return audio; });
+  const reciter = new Reciter(1, 7, (state) => states.push(state), () => { const audio = fakeAudio(); audios.push(audio); return audio; }, undefined);
   const onVerse = vi.fn();
   reciter.configure({ repeat: false, speed: 1, onVerse });
   const [verseAudio, wordAudio] = audios;
@@ -58,5 +58,42 @@ describe("Reciter", () => {
     reciter.playVerse(1);
     (verseAudio.onerror as () => void)();
     expect(last()).toMatchObject({ playing: false, error: expect.stringContaining("connexion") });
+  });
+});
+
+describe("Reciter and the Media Session", () => {
+  function sessionSetup() {
+    const handlers = new Map<string, (() => void) | null>();
+    const session = { metadata: null as unknown, playbackState: "none" as MediaSessionPlaybackState, setActionHandler: (action: string, handler: (() => void) | null) => void handlers.set(action, handler) };
+    const audios: ReturnType<typeof fakeAudio>[] = [];
+    const reciter = new Reciter(114, 6, () => {}, () => { const audio = fakeAudio(); audios.push(audio); return audio; }, session as never);
+    reciter.configure({ repeat: false, speed: 1, onVerse: () => {}, label: "An-Nas" });
+    return { reciter, session, handlers, verseAudio: audios[0] };
+  }
+
+  it("names the verse for the lock screen and follows play and pause", () => {
+    const { reciter, session } = sessionSetup();
+    reciter.playVerse(2);
+    expect(session.metadata).toMatchObject({ title: "An-Nas 114:2", artist: "Mishary Rashid Alafasy" });
+    expect(session.playbackState).toBe("playing");
+    reciter.pause();
+    expect(session.playbackState).toBe("paused");
+  });
+
+  it("answers the lock screen and headphone buttons, then releases them", () => {
+    const { reciter, session, handlers, verseAudio } = sessionSetup();
+    reciter.playVerse(3);
+    handlers.get("nexttrack")?.();
+    expect(verseAudio.src).toContain("114004.mp3");
+    handlers.get("previoustrack")?.();
+    handlers.get("previoustrack")?.();
+    expect(verseAudio.src).toContain("114002.mp3");
+    handlers.get("pause")?.();
+    expect(session.playbackState).toBe("paused");
+    handlers.get("play")?.();
+    expect(session.playbackState).toBe("playing");
+    reciter.dispose();
+    expect(handlers.get("play")).toBeNull();
+    expect(session.metadata).toBeNull();
   });
 });
