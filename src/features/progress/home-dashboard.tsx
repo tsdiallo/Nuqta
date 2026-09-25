@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock3, CloudOff, Dumbbell, Flame, PenLine, Play, Snowflake } from "lucide-react";
+import { ArrowRight, BookOpenText, Clock3, CloudOff, Dumbbell, Flame, PenLine, Play, Snowflake } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import type { Level } from "@/features/curriculum/schema";
 import { MixedText } from "@/components/arabic/mixed-text";
@@ -51,6 +51,11 @@ export function HomeDashboard({ levels }: { levels: Level[] }) {
       <Link href="/ecriture" className="mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] border border-line bg-surface px-5">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-saffron/20 text-ink"><PenLine size={21} /></span>
         <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">Écrire en arabe</strong><span className="mt-1 block text-sm text-muted">Recopiez et écrivez sous la dictée</span></span>
+        <ArrowRight aria-hidden />
+      </Link>
+      <Link href={hydrated && learning.quran.lastRead ? `/coran/${learning.quran.lastRead.surah}#v${learning.quran.lastRead.verse}` : "/coran"} className="mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] border border-line bg-surface px-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mastery/15 text-mastery"><BookOpenText size={21} /></span>
+        <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">Le Coran</strong><span className="mt-1 block text-sm text-muted">{hydrated && learning.quran.lastRead ? `Reprendre à la sourate ${learning.quran.lastRead.surah}, verset ${learning.quran.lastRead.verse}` : "Lire et écouter, verset par verset"}</span></span>
         <ArrowRight aria-hidden />
       </Link>
       <section className="mt-9">

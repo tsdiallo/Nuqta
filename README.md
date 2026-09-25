@@ -12,6 +12,7 @@ La progression est **locale** : elle est enregistrée dans IndexedDB sur l’app
 - Tracé au doigt ou à la souris, évalué contre un guide éditorial ou la silhouette de la lettre.
 - Série de jours avec gels, objectif quotidien d’XP, bonus de rapidité, 13 badges.
 - Écriture : recopier puis écrire sous la dictée les mots déjà étudiés, avec le clavier arabe de Nuqta (lettres, hamza et voyelles) ou celui du téléphone, et une correction lettre par lettre (voyelles exigées ou non).
+- Coran : les 114 sourates dans l’ordre, verset par verset, avec la récitation de Mishary Alafasy (lecture continue, répétition, vitesse), l’audio mot par mot en touchant un mot, la traduction de Hamidullah, la navigation par sourate ou par juz et la reprise de la lecture.
 - Entraînement ciblé sur les lettres les plus fragiles et révisions espacées (FSRS) des erreurs.
 - Rappel quotidien : ajout au calendrier (.ics) partout, notification en arrière-plan là où le navigateur le permet.
 - Fonctionnement hors ligne grâce au service worker et au curriculum pré-caché.
@@ -55,13 +56,19 @@ src/
     srs/          Cartes de révision espacée (FSRS)
     storage/      Persistance locale et migrations de l’état
     trace/        Géométrie et évaluation du tracé
+    quran/        Données et récitation du Coran
     writing/      Clavier arabe, mots à écrire et comparaison tolérante du texte arabe
     audio/        Lecture des sons et synthèse vocale
   stores/         Store Zustand de la progression
-public/data/      Curriculum (`curriculum_arabe.json`)
+public/data/      Curriculum (`curriculum_arabe.json`) et Coran (`quran/`, importé par `scripts/import-quran.mjs`)
+scripts/          Import du Coran depuis les sources de référence
 tests/e2e/        Scénarios Playwright
 docs/             Spécifications, plans de conception et rétrospectives
 ```
+
+## Texte du Coran
+
+Le texte n’est jamais saisi ni modifié à la main. `node scripts/import-quran.mjs` le télécharge tel quel depuis [Tanzil](https://tanzil.net) (Uthmani 1.1, avec son avis de licence), ainsi que la traduction de Muhammad Hamidullah et les métadonnées de [Quran.com](https://quran.com). Le script vérifie les 114 sourates, les 6236 versets et l’alignement mot par mot avec l’audio. Les tests recalculent l’empreinte SHA-256 du texte pour détecter toute modification. Récitation : Mishary Rashid Alafasy (everyayah.com), mot à mot : Quran.com, en streaming. Usage non commercial.
 
 ## Intégration continue
 

@@ -35,6 +35,13 @@ export type ActivityState = {
   freezes: number;
 };
 
+// Where the learner stopped in the Quran, and how the reader is set up.
+export type QuranState = {
+  lastRead: { surah: number; verse: number } | null;
+  translation: boolean;
+  speed: 0.75 | 1 | 1.25;
+};
+
 export type LearningStateV3 = {
   version: 3;
   startedAt: string;
@@ -51,6 +58,7 @@ export type LearningStateV3 = {
   profile: LearnerProfile;
   gamification: GamificationState;
   activity: ActivityState;
+  quran: QuranState;
 };
 
 export type LearningState = LearningStateV3;

@@ -57,6 +57,7 @@ function migrateLearningState(value: unknown): LearningState | null {
   const fallback = emptyLearningState();
   const preferences = typeof candidate.preferences === "object" && candidate.preferences !== null ? candidate.preferences as Record<string, unknown> : {};
   const gamification = typeof candidate.gamification === "object" && candidate.gamification !== null ? candidate.gamification as Record<string, unknown> : {};
+  const quran = typeof candidate.quran === "object" && candidate.quran !== null ? candidate.quran as Record<string, unknown> : {};
   const activity = typeof candidate.activity === "object" && candidate.activity !== null ? candidate.activity as Record<string, unknown> : {};
   const dayKey = z.string().regex(DAY_KEY_PATTERN);
   return {
@@ -83,6 +84,11 @@ function migrateLearningState(value: unknown): LearningState | null {
       days: Object.fromEntries(Object.entries(parseRecord(z.number().int().nonnegative(), activity.days)).filter(([key]) => DAY_KEY_PATTERN.test(key))),
       frozenDays: parseOr(z.array(dayKey), activity.frozenDays, fallback.activity.frozenDays),
       freezes: parseOr(z.number().int().min(0).max(MAX_FREEZES), activity.freezes, fallback.activity.freezes),
+    },
+    quran: {
+      lastRead: parseOr(z.object({ surah: z.number().int().min(1).max(114), verse: z.number().int().positive() }).nullable(), quran.lastRead, fallback.quran.lastRead),
+      translation: parseOr(z.boolean(), quran.translation, fallback.quran.translation),
+      speed: parseOr(z.union([z.literal(0.75), z.literal(1), z.literal(1.25)]), quran.speed, fallback.quran.speed),
     },
   };
 }
