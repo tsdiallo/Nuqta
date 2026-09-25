@@ -11,6 +11,7 @@ La progression est **locale** : elle est enregistrée dans IndexedDB sur l’app
 - Niveau « Les chiffres arabes ٠ à ٩ » avec la même boucle, et la lecture des nombres de gauche à droite.
 - Tracé au doigt ou à la souris, évalué contre un guide éditorial ou la silhouette de la lettre.
 - Série de jours avec gels, objectif quotidien d’XP, bonus de rapidité, 13 badges.
+- Écriture : recopier puis écrire sous la dictée les mots déjà étudiés, avec le clavier arabe de Nuqta (lettres, hamza et voyelles) ou celui du téléphone, et une correction lettre par lettre (voyelles exigées ou non).
 - Entraînement ciblé sur les lettres les plus fragiles et révisions espacées (FSRS) des erreurs.
 - Rappel quotidien : ajout au calendrier (.ics) partout, notification en arrière-plan là où le navigateur le permet.
 - Fonctionnement hors ligne grâce au service worker et au curriculum pré-caché.
@@ -45,7 +46,7 @@ npm run dev        # http://localhost:3000
 
 ```
 src/
-  app/            Routes (parcours, leçon, test de niveau, révisions, profil, hors ligne)
+  app/            Routes (parcours, leçon, test de niveau, écriture, révisions, profil, hors ligne)
   components/     Composants d’interface (exercices, session, tracé, navigation, profil)
   features/       Logique métier pure et testée
     curriculum/   Schéma et indexation du curriculum
@@ -54,6 +55,7 @@ src/
     srs/          Cartes de révision espacée (FSRS)
     storage/      Persistance locale et migrations de l’état
     trace/        Géométrie et évaluation du tracé
+    writing/      Clavier arabe, mots à écrire et comparaison tolérante du texte arabe
     audio/        Lecture des sons et synthèse vocale
   stores/         Store Zustand de la progression
 public/data/      Curriculum (`curriculum_arabe.json`)
