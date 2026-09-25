@@ -15,4 +15,14 @@ describe("ReviewCard", () => {
     expect(await screen.findByRole("button", { name: "Bien" })).toBeVisible();
     expect(screen.getByRole("button", { name: "À revoir" })).toBeVisible();
   });
+
+  it("asks to recite a verse from its reference and first word, then shows it", async () => {
+    const verse: SrsCard = { ...card, id: "verse:1:2", contentId: "1:2", contentType: "verse", front: "Al-Fatihah 1:2", back: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ" };
+    render(<ReviewCard card={verse} onRate={vi.fn()} />);
+    expect(screen.getByText("Al-Fatihah 1:2")).toBeVisible();
+    expect(screen.getByText("ٱلْحَمْدُ")).toBeVisible();
+    expect(screen.queryByText(verse.back)).not.toBeInTheDocument();
+    screen.getByRole("button", { name: /voir la réponse/i }).click();
+    expect(await screen.findByText(verse.back)).toBeVisible();
+  });
 });

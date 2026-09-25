@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffArabic, graphemes, isCorrectArabic, normalizeArabic } from "./compare";
+import { diffArabic, diffQuranicWords, graphemes, isCorrectArabic, normalizeArabic, normalizeQuranic } from "./compare";
 
 describe("normalizeArabic", () => {
   it("ignores Unicode form, tatweel, extra spaces and the wasla alif", () => {
@@ -41,5 +41,31 @@ describe("diffArabic", () => {
     expect(diffArabic("باب", "باب", "ignored").every((part) => part.status === "ok")).toBe(true);
     expect(diffArabic("باب", "با", "ignored")).toEqual([{ text: "ب", status: "ok" }, { text: "ا", status: "ok" }, { text: "ب", status: "missing" }]);
     expect(diffArabic("باب", "بات", "ignored").map((part) => part.status).sort()).toEqual(["extra", "missing", "ok", "ok"]);
+  });
+});
+
+describe("Quranic text", () => {
+  it("drops the reading marks of the mushaf and keeps the letters", () => {
+    // Words of 2:2, 2:181 and 1:4 as imported from Tanzil.
+    expect(normalizeQuranic("ٱلْكِتَٰبُ", "ignored")).toBe("الكتب");
+    expect(normalizeQuranic("بَدَّلَهُۥ", "ignored")).toBe("بدله");
+    expect(normalizeQuranic("مَٰلِكِ", "required")).toBe("مَٰلِكِ");
+    expect(normalizeQuranic("فَمَنۢ", "ignored")).toBe("فمن");
+  });
+
+  it("reads a hamza above a bare seat as the hamza letter", () => {
+    expect(normalizeQuranic("يَسْـَٔلُونَ", "ignored")).toBe("يسءلون");
+  });
+
+  it("corrects a verse word by word, keeping the mushaf spelling of expected words", () => {
+    const expected = ["ٱلْحَمْدُ", "لِلَّهِ", "رَبِّ", "ٱلْعَٰلَمِينَ"];
+    expect(diffQuranicWords(expected, "الحمد لله رب العلمين", "ignored").every((part) => part.status === "ok")).toBe(true);
+    expect(diffQuranicWords(expected, "الحمد لله ربي العلمين", "ignored")).toEqual([
+      { text: "ٱلْحَمْدُ", status: "ok" },
+      { text: "لِلَّهِ", status: "ok" },
+      { text: "ربي", status: "extra" },
+      { text: "رَبِّ", status: "missing" },
+      { text: "ٱلْعَٰلَمِينَ", status: "ok" },
+    ]);
   });
 });

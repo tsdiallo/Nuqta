@@ -73,3 +73,49 @@ test("the reader recites verse after verse, says a word, and remembers where the
   await page.goto("/");
   await expect(page.getByRole("link", { name: /Le Coran Reprendre à la sourate 1, verset \d/ })).toBeVisible();
 });
+
+test("a verse can be rewritten, memorized with masking, bookmarked and added to the reviews", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true }, preferences: { dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "native", harakat: "ignored" } } });
+  await serveRecitation(page);
+  await page.goto("/coran/1");
+  const verse = page.locator("li#v2");
+  await expect(verse).toContainText("Louange à Allah");
+
+  // Rewrite from memory: the text is hidden, a wrong word is shown in the correction, then the right verse earns XP.
+  await verse.getByRole("button", { name: "Écrire le verset 2" }).click();
+  await verse.getByRole("switch", { name: "De mémoire" }).check();
+  await expect(verse.locator("[data-masked]")).toHaveCount(4);
+  const answer = verse.getByRole("textbox", { name: "Votre verset en arabe" });
+  await answer.fill("الحمد لله ربي العلمين");
+  await verse.getByRole("button", { name: "Vérifier" }).click();
+  await expect(verse.getByText("Presque : voici la correction mot par mot")).toBeVisible();
+  await expect(verse.locator('[data-status="extra"]')).toHaveCount(1);
+  await expect(verse.locator('[data-status="missing"]')).toHaveCount(1);
+  await answer.fill("الحمد لله رب العلمين");
+  await answer.press("Enter");
+  await expect(verse.getByText("Verset juste ! +10 XP")).toBeVisible();
+  await verse.getByRole("button", { name: "Fermer" }).click();
+  expect(await seriousViolations(page)).toEqual([]);
+
+  // Progressive masking: one word in two, then a touch reveals a hidden word.
+  await page.getByRole("button", { name: "Mémoriser : Texte complet" }).click();
+  await expect(verse.getByRole("button", { name: "Mot 2 masqué" })).toBeVisible();
+  await verse.getByRole("button", { name: "Mot 2 masqué" }).click();
+  await expect(verse.getByRole("button", { name: "Mot 2 masqué" })).toHaveCount(0);
+
+  await verse.getByRole("button", { name: "Favori, verset 2" }).click();
+  await expect(verse.getByRole("button", { name: "Favori, verset 2" })).toHaveAttribute("aria-pressed", "true");
+  await verse.getByRole("button", { name: "Réviser le verset 2" }).click();
+  await expect(verse.getByRole("button", { name: "Verset 2 dans les révisions" })).toBeDisabled();
+
+  await page.goto("/coran");
+  await page.getByRole("tab", { name: "Favoris" }).click();
+  await expect(page.getByRole("list", { name: "Favoris" })).toContainText("Al-Fatihah · verset 2");
+
+  await page.goto("/revisions");
+  await expect(page.getByText("Al-Fatihah 1:2")).toBeVisible();
+  await page.getByRole("button", { name: /voir la réponse/i }).click();
+  const imported = await page.evaluate(async () => ((await (await fetch("/data/quran/sourates/001.json")).json()) as { verses: { words: string[] }[] }).verses[1].words.join(" "));
+  await expect(page.getByText(imported, { exact: true })).toBeVisible();
+});

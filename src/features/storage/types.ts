@@ -40,6 +40,8 @@ export type QuranState = {
   lastRead: { surah: number; verse: number } | null;
   translation: boolean;
   speed: 0.75 | 1 | 1.25;
+  // Verse keys such as "2:255", in the order they were added.
+  bookmarks: string[];
 };
 
 export type LearningStateV3 = {

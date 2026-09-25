@@ -25,7 +25,8 @@ const browserDriver: KeyValueDriver = { get, set, del };
 
 const lessonProgressSchema = z.object({ completed: z.boolean(), score: z.number().min(0).max(1), attempts: z.number().int().nonnegative() });
 const levelTestsSchema = z.object({ bestScore: z.number().min(0).max(1), passed: z.boolean() });
-const srsCardSchema = z.object({ id: z.string(), contentId: z.string(), contentType: z.enum(["letter", "exercise"]), front: z.string(), back: z.string(), due: z.string(), stability: z.number(), difficulty: z.number(), elapsedDays: z.number(), scheduledDays: z.number(), learningSteps: z.number(), reps: z.number(), lapses: z.number(), state: z.number(), lastReview: z.string().optional() });
+const VERSE_KEY = /^\d{1,3}:\d{1,3}$/;
+const srsCardSchema = z.object({ id: z.string(), contentId: z.string(), contentType: z.enum(["letter", "exercise", "verse"]), front: z.string(), back: z.string(), due: z.string(), stability: z.number(), difficulty: z.number(), elapsedDays: z.number(), scheduledDays: z.number(), learningSteps: z.number(), reps: z.number(), lapses: z.number(), state: z.number(), lastReview: z.string().optional() });
 const skillSummarySchema = z.object({ correct: z.number().int().nonnegative(), total: z.number().int().nonnegative() });
 const skillsSchema = z.object({
   listen: skillSummarySchema.optional(),
@@ -89,6 +90,7 @@ function migrateLearningState(value: unknown): LearningState | null {
       lastRead: parseOr(z.object({ surah: z.number().int().min(1).max(114), verse: z.number().int().positive() }).nullable(), quran.lastRead, fallback.quran.lastRead),
       translation: parseOr(z.boolean(), quran.translation, fallback.quran.translation),
       speed: parseOr(z.union([z.literal(0.75), z.literal(1), z.literal(1.25)]), quran.speed, fallback.quran.speed),
+      bookmarks: parseOr(z.array(z.string().regex(VERSE_KEY)), quran.bookmarks, fallback.quran.bookmarks),
     },
   };
 }

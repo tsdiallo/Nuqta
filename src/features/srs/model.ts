@@ -3,7 +3,7 @@ export type ReviewRating = "again" | "hard" | "good" | "easy";
 export type SrsCard = {
   id: string;
   contentId: string;
-  contentType: "letter" | "exercise";
+  contentType: "letter" | "exercise" | "verse";
   front: string;
   back: string;
   due: string;

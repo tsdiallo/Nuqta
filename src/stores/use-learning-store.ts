@@ -22,6 +22,8 @@ type LearningStore = {
   submitLevelTest(levelId: string, score: number, xp?: number): Promise<void>;
   completeWriting(xp: number): Promise<void>;
   updateQuran(patch: Partial<LearningState["quran"]>): Promise<void>;
+  toggleBookmark(verseKey: string): Promise<void>;
+  addVerseReview(verse: { key: string; reference: string; text: string }): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
   setPreference<K extends keyof LearningState["preferences"]>(key: K, value: LearningState["preferences"][K]): Promise<void>;
@@ -65,6 +67,22 @@ export function createLearningStore(repository: LearningRepository) {
       // Applied at once, like preferences, so the reader reacts before the save completes.
       set({ learning: next });
       set({ storageMode: await repository.save(next) });
+    },
+    async toggleBookmark(verseKey) {
+      if (!get().hydrated) await get().hydrate();
+      const bookmarks = get().learning.quran.bookmarks;
+      await get().updateQuran({ bookmarks: bookmarks.includes(verseKey) ? bookmarks.filter((key) => key !== verseKey) : [...bookmarks, verseKey] });
+    },
+    async addVerseReview(verse) {
+      if (!get().hydrated) await get().hydrate();
+      const learning = get().learning;
+      const id = `verse:${verse.key}`;
+      // A verse already in the reviews keeps its schedule.
+      if (learning.srsCards[id]) return;
+      const card = createOrStrengthenCard(undefined, { contentId: verse.key, contentType: "verse", front: verse.reference, back: verse.text }, new Date());
+      const next = { ...learning, srsCards: { ...learning.srsCards, [id]: card } };
+      const storageMode = await repository.save(next);
+      set({ learning: next, storageMode });
     },
     async recordExerciseErrors(items) {
       if (!get().hydrated) await get().hydrate();
