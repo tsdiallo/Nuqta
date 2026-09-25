@@ -10,4 +10,12 @@ describe("ArabicText", () => {
     expect(text).toHaveAttribute("dir", "rtl");
     expect(text).toHaveClass("font-arabic", "text-[20px]");
   });
+
+  it("lets a larger size through but keeps the 20px floor for smaller ones", () => {
+    render(<><ArabicText className="text-7xl">ب</ArabicText><ArabicText className="text-sm text-muted">ت</ArabicText></>);
+    expect(screen.getByText("ب")).toHaveClass("text-7xl");
+    expect(screen.getByText("ب")).not.toHaveClass("text-[20px]");
+    expect(screen.getByText("ت")).toHaveClass("text-[20px]");
+  });
 });
+

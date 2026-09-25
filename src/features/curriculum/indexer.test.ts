@@ -7,10 +7,10 @@ describe("curriculum", () => {
   it("indexes the supplied curriculum exactly", () => {
     const index = buildCurriculumIndex(parseCurriculum(raw));
 
-    expect(index.levels).toHaveLength(14);
-    expect(index.units.size).toBe(45);
-    expect(index.lessons.size).toBe(47);
-    expect(index.exercises.size).toBe(348);
+    expect(index.levels).toHaveLength(15);
+    expect(index.units.size).toBe(47);
+    expect(index.lessons.size).toBe(50);
+    expect(index.exercises.size).toBe(361);
     expect(index.letterEntries).toHaveLength(62);
   });
 

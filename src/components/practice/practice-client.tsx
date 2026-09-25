@@ -14,7 +14,7 @@ export const PRACTICE_LESSON_ID = "entrainement";
 export function PracticeClient({ letters }: { letters: Letter[] }) {
   const router = useRouter();
   const completePractice = useLearningStore((state) => state.completePractice);
-  const [lesson] = useState<Lesson>(() => ({ id: PRACTICE_LESSON_ID, titre: "Entraînement", lettres: selectPracticeLetters(useLearningStore.getState().learning, letters), exercices: [] }));
+  const [lesson] = useState<Lesson>(() => ({ id: PRACTICE_LESSON_ID, titre: "Entraînement", lettres: selectPracticeLetters(useLearningStore.getState().learning, letters), chiffres: [], exercices: [] }));
 
   if (lesson.lettres.length === 0) return (
     <div className="rounded-[1.5rem] border border-line bg-surface p-6 text-center">

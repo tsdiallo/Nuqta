@@ -39,10 +39,21 @@ export const letterSchema = z.object({
   exemples: z.array(z.object({ ar: z.string(), fr: z.string(), sens: z.string().optional() }).passthrough()).default([]),
 }).passthrough();
 
+// Arabic-Indic digits ٠–٩, kept apart from `lettres` so the audited alphabet stays exactly 28 letters.
+export const digitSchema = z.object({
+  id: z.string().min(1),
+  chiffre: z.string().min(1),
+  valeur: z.number().int().min(0).max(9),
+  nom: z.string(),
+  nom_arabe: z.string(),
+  translitteration: z.string(),
+}).passthrough();
+
 export const lessonSchema = z.object({
   id: z.string().min(1),
   titre: z.string(),
   lettres: z.array(letterSchema).default([]),
+  chiffres: z.array(digitSchema).default([]),
   exercices: z.array(exerciseSchema).default([]),
 }).passthrough();
 
@@ -81,6 +92,7 @@ export const curriculumSchema = z.object({
 
 export type Exercise = z.infer<typeof exerciseSchema>;
 export type Letter = z.infer<typeof letterSchema>;
+export type Digit = z.infer<typeof digitSchema>;
 export type Lesson = z.infer<typeof lessonSchema>;
 export type Unit = z.infer<typeof unitSchema>;
 export type Level = z.infer<typeof levelSchema>;

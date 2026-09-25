@@ -52,4 +52,18 @@ describe("audited curriculum content", () => {
     expect(serialized).toContain("ra's");
     expect(serialized).toContain("`ayn");
   });
+
+  it("gives each of the 28 letters its own id, so progress and sessions never mix two letters", () => {
+    const lettersById = new Map<string, Set<string>>();
+    for (const letter of index.letterEntries) lettersById.set(letter.id, (lettersById.get(letter.id) ?? new Set()).add(letter.lettre));
+    expect(lettersById.size).toBe(28);
+    expect([...lettersById.values()].every((letters) => letters.size === 1)).toBe(true);
+  });
+
+  it("describes the ten Arabic-Indic digits in order, apart from the audited letters", () => {
+    const digits = [...index.lessons.values()].flatMap((lesson) => lesson.chiffres);
+    expect(digits.map((digit) => digit.chiffre).join("")).toBe("٠١٢٣٤٥٦٧٨٩");
+    expect(digits.map((digit) => digit.valeur)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(digits.every((digit) => /\p{Script=Arabic}/u.test(digit.nom_arabe) && digit.translitteration.length > 0)).toBe(true);
+  });
 });

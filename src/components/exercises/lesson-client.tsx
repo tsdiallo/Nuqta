@@ -27,8 +27,8 @@ export function LessonClient({ lesson }: { lesson: Lesson }) {
   const recordExerciseErrors = useLearningStore((state) => state.recordExerciseErrors);
   const router = useRouter();
   const slides = buildLessonSlides(lesson);
-  if (lesson.lettres.length > 0) return <LearningSession lesson={lesson} onComplete={async (summary, results) => {
-    await completeLearningSession({ lessonId: lesson.id, score: summary.score, contentIds: lesson.lettres.map((letter) => letter.id), xp: summary.xp, bestCombo: summary.bestCombo, skills: summary.skills });
+  if (lesson.lettres.length > 0 || lesson.chiffres.length > 0) return <LearningSession lesson={lesson} onComplete={async (summary, results) => {
+    await completeLearningSession({ lessonId: lesson.id, score: summary.score, contentIds: [...lesson.lettres.map((letter) => letter.id), ...lesson.chiffres.map((digit) => digit.id)], xp: summary.xp, bestCombo: summary.bestCombo, skills: summary.skills });
     const errors = learningSessionReviewErrors(results);
     if (errors.length) await recordExerciseErrors(errors);
   }} onContinue={() => router.push("/parcours")} />;

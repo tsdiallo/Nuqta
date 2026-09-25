@@ -11,6 +11,7 @@ const lesson: Lesson = {
   id: "lesson-course-first",
   titre: "Le sens de lecture",
   lettres: [],
+  chiffres: [],
   exercices: [{ id: "q1", type: "qcm", consigne: "L'arabe se lit de droite à gauche.", question: "Dans quel sens ?", propositions: ["Gauche", "Droite"], reponse: "Droite", explication: "La lecture commence à droite." }],
 };
 

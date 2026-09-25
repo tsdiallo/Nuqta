@@ -123,5 +123,14 @@ describe("buildLessonSession", () => {
       expect(variants.map((step) => step.variant).sort()).toEqual(["assembly", "dictation"]);
     }
   });
+
+  it("never repeats a step id, even when a lesson mixes a letter and its emphatic twin", () => {
+    for (const candidate of lessons.filter((entry) => entry.lettres.length > 0)) {
+      const session = buildLessonSession(candidate, seeded(7));
+      expect(new Set(session.map((step) => step.id)).size).toBe(session.length);
+      const discovered = session.filter((step) => step.stage === "discover").map((step) => step.letter!.lettre).sort();
+      expect(discovered).toEqual(candidate.lettres.map((letter) => letter.lettre).sort());
+    }
+  });
 });
 
