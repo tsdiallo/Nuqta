@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Level } from "@/features/curriculum/schema";
 import type { ExerciseResult } from "./scoring";
-import { buildLevelTest, calculateLevelScore } from "./level-test";
+import { buildLevelTest, calculateLevelScore, penalizeSkipped } from "./level-test";
+import { scoreExercise } from "./scoring";
 
 const results: ExerciseResult[] = [
   { exerciseId: "trace", correct: true, points: 1, weight: 2, errorTags: [] },
@@ -40,5 +41,15 @@ describe("level tests", () => {
     expect(first).toEqual(second);
     expect(first).toHaveLength(2);
     expect(first.every((exercise) => level.test_de_passage.types.includes(exercise.type))).toBe(true);
+  });
+
+  it("counts a skipped trace as a failure at full weight", () => {
+    const exercises = level.unites[0].lecons[0].exercices;
+    const raw = [scoreExercise(exercises[0], "A"), scoreExercise(exercises[1], "B"), scoreExercise(exercises[2], { skipped: true })];
+    expect(calculateLevelScore(raw).passed).toBe(true);
+    const penalized = calculateLevelScore(penalizeSkipped(raw, exercises));
+    expect(penalized.score).toBe(0.5);
+    expect(penalized.passed).toBe(false);
+    expect(penalized.weakTags).toContain("exercise:t1");
   });
 });

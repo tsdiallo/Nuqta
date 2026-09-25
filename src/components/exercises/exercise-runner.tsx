@@ -73,7 +73,7 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, on
       {onReviewCourse && <button type="button" onClick={onReviewCourse} className="mb-5 min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-semibold">Revoir le cours</button>}
       <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-mastery transition-[width]" style={{ width: `${progress * 100}%` }} /></div>
       <p className="mt-3 text-right text-xs font-semibold text-muted">{position + 1}/{queue.length}</p>
-      <div className="mt-5">
+      <div key={`${exercise.id}:${position}`} className="mt-5">
         {exercise.type === "appariement" ? <MatchingExercise {...shared} /> : exercise.type === "composition" ? <CompositionExercise {...shared} /> : exercise.type === "tracage" ? <TraceExercise {...shared} /> : <ChoiceExercise {...shared} choices={audioChoices} />}
       </div>
       {feedback && (
