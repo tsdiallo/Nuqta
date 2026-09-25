@@ -25,6 +25,9 @@ export type GamificationState = {
 
 export type DailyGoal = 10 | 20 | 30;
 
+// Which keyboard types Arabic on the writing page, and whether vowels count in the answer.
+export type WritingPreferences = { keyboard: "nuqta" | "native"; harakat: "required" | "ignored" };
+
 // One entry per local calendar day (YYYY-MM-DD) with the XP earned that day.
 export type ActivityState = {
   days: Record<string, number>;
@@ -43,6 +46,7 @@ export type LearningStateV3 = {
     dailyGoal: DailyGoal;
     motion: "system" | "reduced";
     reminder: { enabled: boolean; time: string };
+    writing: WritingPreferences;
   };
   profile: LearnerProfile;
   gamification: GamificationState;

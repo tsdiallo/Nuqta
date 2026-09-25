@@ -81,7 +81,7 @@ describe("learning repository", () => {
     const loaded = await repo.load();
     expect(loaded.state.version).toBe(3);
     expect(loaded.state.lessonProgress).toEqual({});
-    expect(loaded.state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" } });
+    expect(loaded.state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "nuqta", harakat: "ignored" } });
   });
 
   it("keeps valid progress when a single entry is corrupted", async () => {
@@ -98,8 +98,14 @@ describe("learning repository", () => {
     expect(state.lessonProgress).toEqual({ ok: stored.lessonProgress.ok });
     expect(state.mastery).toEqual({ lettre_b: 0.8 });
     expect(state.srsCards).toEqual({});
-    expect(state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" } });
+    expect(state.preferences).toEqual({ dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "nuqta", harakat: "ignored" } });
     expect(state.gamification).toEqual({ xp: 40, bestCombo: 0, skills: {} });
+  });
+
+  it("keeps the writing preferences", async () => {
+    const stored = { version: 3, preferences: { dailyGoal: 10, motion: "system", writing: { keyboard: "native", harakat: "required" } } };
+    const repo = createLearningRepository({ get: async () => stored, set: async () => {}, del: async () => {} });
+    expect((await repo.load()).state.preferences.writing).toEqual({ keyboard: "native", harakat: "required" });
   });
 
   it("backs up unreadable data before it can be overwritten", async () => {

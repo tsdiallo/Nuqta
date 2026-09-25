@@ -20,6 +20,7 @@ type LearningStore = {
   completeLearningSession(input: SessionInput & { lessonId: string }): Promise<void>;
   completePractice(input: SessionInput): Promise<void>;
   submitLevelTest(levelId: string, score: number, xp?: number): Promise<void>;
+  completeWriting(xp: number): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
   setPreference<K extends keyof LearningState["preferences"]>(key: K, value: LearningState["preferences"][K]): Promise<void>;
@@ -47,6 +48,12 @@ export function createLearningStore(repository: LearningRepository) {
     async submitLevelTest(levelId, score, xp = 0) {
       if (!get().hydrated) await get().hydrate();
       const next = recordActivity(recordLevelTest(get().learning, levelId, score), xp, new Date());
+      const storageMode = await repository.save(next);
+      set({ learning: next, storageMode });
+    },
+    async completeWriting(xp) {
+      if (!get().hydrated) await get().hydrate();
+      const next = recordActivity(get().learning, xp, new Date());
       const storageMode = await repository.save(next);
       set({ learning: next, storageMode });
     },

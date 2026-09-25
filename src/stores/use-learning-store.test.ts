@@ -70,6 +70,17 @@ describe("learning store daily activity", () => {
     expect(getStreak(learning.activity, now)).toMatchObject({ days: 1, activeToday: true });
   });
 
+  it("counts writing XP toward today without touching lessons or mastery", async () => {
+    const store = createLearningStore(memoryRepository());
+    const now = new Date();
+    await store.getState().completeWriting(30);
+    const learning = store.getState().learning;
+    expect(learning.gamification.xp).toBe(30);
+    expect(getTodayXp(learning.activity, now)).toBe(30);
+    expect(learning.lessonProgress).toEqual({});
+    expect(learning.mastery).toEqual({});
+  });
+
   it("rewards each reviewed card", async () => {
     const store = createLearningStore(memoryRepository());
     await store.getState().hydrate();

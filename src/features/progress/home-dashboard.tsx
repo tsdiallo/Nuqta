@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock3, CloudOff, Dumbbell, Flame, Play, Snowflake } from "lucide-react";
+import { ArrowRight, Clock3, CloudOff, Dumbbell, Flame, PenLine, Play, Snowflake } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import type { Level } from "@/features/curriculum/schema";
 import { MixedText } from "@/components/arabic/mixed-text";
@@ -48,6 +48,11 @@ export function HomeDashboard({ levels }: { levels: Level[] }) {
           <ArrowRight aria-hidden />
         </Link>
       )}
+      <Link href="/ecriture" className="mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] border border-line bg-surface px-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-saffron/20 text-ink"><PenLine size={21} /></span>
+        <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">Écrire en arabe</strong><span className="mt-1 block text-sm text-muted">Recopiez et écrivez sous la dictée</span></span>
+        <ArrowRight aria-hidden />
+      </Link>
       <section className="mt-9">
         <h2 className="font-serif text-xl font-bold">Ma progression</h2>
         <div className="mt-4 flex items-center gap-5">
