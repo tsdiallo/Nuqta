@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyLearningState, getNextLessonId, getUnlockedLevelIds, recordLevelTest } from "./model";
+import { emptyLearningState, getNextLessonId, getUnlockedLevelIds, recordLessonCompletion, recordLevelTest } from "./model";
 
 const levels = [
   { id: "n0", prerequis: [], unites: [{ lecons: [{ id: "l0" }] }] },
@@ -18,5 +18,12 @@ describe("progress model", () => {
 
   it("selects the first incomplete lesson", () => {
     expect(getNextLessonId(emptyLearningState(), levels)).toBe("l0");
+  });
+
+  it("keeps the best lesson score and averages mastery across completions", () => {
+    const first = recordLessonCompletion(emptyLearningState(), "l0", 0.9, ["lettre_b"]);
+    const second = recordLessonCompletion(first, "l0", 0.5, ["lettre_b"]);
+    expect(second.lessonProgress.l0).toEqual({ completed: true, score: 0.9, attempts: 2 });
+    expect(second.mastery.lettre_b).toBeCloseTo(0.7);
   });
 });

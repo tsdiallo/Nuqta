@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nuqta — Apprendre à lire l’arabe
 
-## Getting Started
+Nuqta est une application web mobile (PWA) pour apprendre à lire et écrire l’alphabet arabe, pas à pas et hors ligne. Chaque lettre suit la même boucle d’apprentissage : découvrir, écouter, tracer, reconnaître, choisir la forme contextuelle, lire un mot vocalisé, puis relever un défi final noté.
 
-First, run the development server:
+La progression est **locale** : elle est enregistrée dans IndexedDB sur l’appareil, sans compte ni serveur. Si IndexedDB est indisponible, l’application bascule en mode temporaire (en mémoire).
+
+## Fonctionnalités
+
+- Parcours par niveaux, débloqués par un test de passage (seuil 80 %).
+- Sessions de lettres randomisées, avec réessai différé des erreurs (3 tentatives au plus).
+- Tracé au doigt ou à la souris, évalué contre un guide éditorial ou la silhouette de la lettre.
+- Audio des lettres, avec synthèse vocale arabe en secours.
+- Révisions espacées (FSRS) des exercices ratés.
+- Fonctionnement hors ligne grâce au service worker et au curriculum pré-caché.
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Zod · ts-fsrs · idb-keyval · Vitest · Playwright.
+
+> Cette version de Next.js a des changements incompatibles avec les versions précédentes : voir `AGENTS.md` et `node_modules/next/dist/docs/`.
+
+## Démarrer
+
+Prérequis : Node.js 22.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` / `npm start` | Build et serveur de production |
+| `npm run lint` | ESLint |
+| `npx next typegen && npx tsc --noEmit` | Vérification des types (génère d’abord les types des routes) |
+| `npm run test:run` | Tests unitaires et de composants (Vitest) |
+| `npm run test:e2e` | Tests de bout en bout (Playwright, lance un build de production) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Organisation du code
 
-## Learn More
+```
+src/
+  app/            Routes (parcours, leçon, test de niveau, révisions, profil, hors ligne)
+  components/     Composants d’interface (exercices, session, tracé, navigation, profil)
+  features/       Logique métier pure et testée
+    curriculum/   Schéma et indexation du curriculum
+    session/      Construction des sessions de lettres et suivi de progression
+    progress/     Notation, tests de niveau, déblocage et maîtrise
+    srs/          Cartes de révision espacée (FSRS)
+    storage/      Persistance locale et migrations de l’état
+    trace/        Géométrie et évaluation du tracé
+    audio/        Lecture des sons et synthèse vocale
+  stores/         Store Zustand de la progression
+public/data/      Curriculum (`curriculum_arabe.json`)
+tests/e2e/        Scénarios Playwright
+docs/             Spécifications et plans de conception
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Intégration continue
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Chaque pull request et chaque push sur `master` lancent `.github/workflows/ci.yml` : installation (`npm ci`), lint, vérification des types, tests unitaires, build, puis tests Playwright.
