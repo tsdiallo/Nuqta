@@ -81,3 +81,20 @@ export function recordActivity(state: LearningState, xp: number, now: Date): Lea
     },
   };
 }
+
+// Longest run of active days ever reached; frozen days bridge a run without adding to it,
+// so a streak badge stays earned after the streak itself breaks.
+export function getLongestStreak(activity: ActivityState): number {
+  const frozen = new Set(activity.frozenDays);
+  const keys = [...new Set([...Object.keys(activity.days), ...frozen])].sort();
+  let longest = 0;
+  let run = 0;
+  let previous: string | null = null;
+  for (const key of keys) {
+    if (previous === null || addDays(previous, 1) !== key) run = 0;
+    if (activity.days[key] !== undefined) run += 1;
+    longest = Math.max(longest, run);
+    previous = key;
+  }
+  return longest;
+}

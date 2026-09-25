@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ActivityState } from "@/features/storage/types";
-import { addDays, dayKey, emptyActivity, getStreak, getTodayXp, MAX_FREEZES, recordActivity, resolveFreezes, XP_PER_FREEZE } from "./activity";
+import { addDays, dayKey, emptyActivity, getLongestStreak, getStreak, getTodayXp, MAX_FREEZES, recordActivity, resolveFreezes, XP_PER_FREEZE } from "./activity";
 import { emptyLearningState } from "./model";
 
 const at = (key: string, hour = 12) => {
@@ -82,3 +82,18 @@ describe("recordActivity", () => {
     expect(getStreak(next.activity, at("2026-09-25")).days).toBe(2);
   });
 });
+
+describe("getLongestStreak", () => {
+  it("keeps the best run even after the streak broke", () => {
+    expect(getLongestStreak(activity(["2026-09-01", "2026-09-02", "2026-09-03", "2026-09-10"]))).toBe(3);
+  });
+
+  it("bridges frozen days without counting them", () => {
+    expect(getLongestStreak(activity(["2026-09-01", "2026-09-03"], { frozenDays: ["2026-09-02"] }))).toBe(2);
+  });
+
+  it("is zero without activity", () => {
+    expect(getLongestStreak(emptyActivity())).toBe(0);
+  });
+});
+
