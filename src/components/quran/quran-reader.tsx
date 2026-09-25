@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CalendarCheck, CalendarPlus, EyeOff, Gauge, Languages, Pause, PenLine, Play, Repeat1, Star } from "lucide-react";
+import { CalendarCheck, CalendarPlus, EyeOff, Gauge, Languages, Palette, Pause, PenLine, Play, Repeat1, Star } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
-import { loadSurah, toArabicDigits, verseText, type Surah, type SurahSummary, type Verse } from "@/features/quran/data";
+import { loadSurah, verseText, type Surah, type SurahSummary, type Verse } from "@/features/quran/data";
 import { nextSpeed } from "@/features/quran/recitation";
-import { MASK_LEVELS, maskWord, nextMaskLevel, type MaskLevel } from "@/features/quran/memorize";
+import { MASK_LEVELS, nextMaskLevel, type MaskLevel } from "@/features/quran/memorize";
+import { TajweedLegend } from "./tajweed-legend";
+import { VerseWords } from "./verse-words";
 import type { RecitationState } from "@/features/quran/reciter";
 import { useRecitation } from "./use-recitation";
 import { VerseWriter } from "./verse-writer";
@@ -52,20 +54,22 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
 
   return (
     <div className="pb-24">
+      {settings.tajweed && <TajweedLegend />}
       {surah.bismillah && <p dir="rtl" lang="ar" className="mt-6 text-center font-arabic text-[1.7rem] leading-[2.2]">{surah.bismillah}</p>}
       <ol className="mt-4">
-        {surah.verses.map((verse) => <VerseItem key={verse.n} surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation} recitation={state} actions={reciter} />)}
+        {surah.verses.map((verse) => <VerseItem key={verse.n} surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation} tajweed={settings.tajweed} recitation={state} actions={reciter} />)}
       </ol>
       {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] rounded-xl bg-[#FFF3D8] p-3 text-sm shadow">{state.error}</p>}
       <div role="toolbar" aria-label="Récitation" className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[430px] items-center justify-between gap-1 border-t border-line bg-surface/95 px-3 py-2 backdrop-blur">
-        <button type="button" onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-3 text-sm font-semibold text-paper">
+        <button type="button" onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-ink px-3 text-sm font-semibold text-paper">
           {state.playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}{state.playing ? "Pause" : `Lire depuis ${resumeVerse}`}
         </button>
         <div className="flex items-center">
-          <button type="button" aria-pressed={repeat} aria-label="Répéter le verset" onClick={() => setRepeat((value) => !value)} className={`grid size-11 place-items-center rounded-xl ${repeat ? "bg-mastery text-white" : "text-ink"}`}><Repeat1 size={20} aria-hidden /></button>
-          <button type="button" aria-label={`Vitesse ${settings.speed}×`} onClick={() => void updateQuran({ speed: nextSpeed(settings.speed) })} className="inline-flex min-h-11 items-center gap-0.5 rounded-xl px-1.5 text-sm font-semibold"><Gauge size={18} aria-hidden />{settings.speed}×</button>
-          <button type="button" aria-label={`Mémoriser : ${MASK_LEVELS[mask]}`} onClick={() => setMask(nextMaskLevel)} className={`grid size-11 place-items-center rounded-xl ${mask > 0 ? "bg-mastery text-white" : "text-ink"}`}><EyeOff size={20} aria-hidden /></button>
-          <button type="button" aria-pressed={settings.translation} aria-label="Traduction" onClick={() => void updateQuran({ translation: !settings.translation })} className={`grid size-11 place-items-center rounded-xl ${settings.translation ? "bg-mastery text-white" : "text-ink"}`}><Languages size={20} aria-hidden /></button>
+          <button type="button" aria-pressed={repeat} aria-label="Répéter le verset" onClick={() => setRepeat((value) => !value)} className={`grid size-10 place-items-center rounded-xl ${repeat ? "bg-mastery text-white" : "text-ink"}`}><Repeat1 size={20} aria-hidden /></button>
+          <button type="button" aria-label={`Vitesse ${settings.speed}×`} onClick={() => void updateQuran({ speed: nextSpeed(settings.speed) })} className="inline-flex min-h-10 items-center gap-0.5 whitespace-nowrap rounded-xl px-1 text-sm font-semibold"><Gauge size={18} aria-hidden />{settings.speed}×</button>
+          <button type="button" aria-pressed={settings.tajweed} aria-label="Couleurs du tajwid" onClick={() => void updateQuran({ tajweed: !settings.tajweed })} className={`grid size-10 place-items-center rounded-xl ${settings.tajweed ? "bg-mastery text-white" : "text-ink"}`}><Palette size={20} aria-hidden /></button>
+          <button type="button" aria-label={`Mémoriser : ${MASK_LEVELS[mask]}`} onClick={() => setMask(nextMaskLevel)} className={`grid size-10 place-items-center rounded-xl ${mask > 0 ? "bg-mastery text-white" : "text-ink"}`}><EyeOff size={20} aria-hidden /></button>
+          <button type="button" aria-pressed={settings.translation} aria-label="Traduction" onClick={() => void updateQuran({ translation: !settings.translation })} className={`grid size-10 place-items-center rounded-xl ${settings.translation ? "bg-mastery text-white" : "text-ink"}`}><Languages size={20} aria-hidden /></button>
         </div>
       </div>
       {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-30 mx-auto w-fit rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
@@ -73,12 +77,13 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   );
 }
 
-function VerseItem({ surah, name, verse, mask, translation, recitation, actions }: { surah: number; name: string; verse: Verse; mask: MaskLevel; translation: boolean; recitation: RecitationState; actions: Actions }) {
+function VerseItem({ surah, name, verse, mask, translation, tajweed, recitation, actions }: { surah: number; name: string; verse: Verse; mask: MaskLevel; translation: boolean; tajweed: boolean; recitation: RecitationState; actions: Actions }) {
   const key = `${surah}:${verse.n}`;
   const bookmarked = useLearningStore((state) => state.learning.quran.bookmarks.includes(key));
   const inReviews = useLearningStore((state) => Boolean(state.learning.srsCards[`verse:${key}`]));
   const toggleBookmark = useLearningStore((state) => state.toggleBookmark);
   const addVerseReview = useLearningStore((state) => state.addVerseReview);
+  const markVerseWritten = useLearningStore((state) => state.markVerseWritten);
   const [writing, setWriting] = useState(false);
   const [fromMemory, setFromMemory] = useState(false);
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
@@ -98,23 +103,9 @@ function VerseItem({ surah, name, verse, mask, translation, recitation, actions 
           <button type="button" onClick={() => (playing ? actions.pause() : actions.playVerse(verse.n, false))} aria-label={playing ? `Pause, verset ${verse.n}` : `Écouter le verset ${verse.n}`} className={`${icon} bg-surface text-ink shadow-sm`}>{playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}</button>
         </div>
       </div>
-      <p dir="rtl" lang="ar" className="mt-2 font-arabic text-[1.85rem] leading-[2.3]">
-        {verse.words.map((word, index) => {
-          const active = recitation.word?.verse === verse.n && recitation.word.word === index + 1;
-          const { shown, hidden } = revealed.has(index) ? { shown: word, hidden: "" } : maskWord(word, index, level);
-          const masked = hidden !== "";
-          return (
-            <span key={index}>
-              <button type="button" aria-label={masked ? `Mot ${index + 1} masqué` : undefined} data-masked={masked || undefined} onClick={() => { if (masked) setRevealed((set) => new Set(set).add(index)); actions.playWord(verse.n, index + 1); }} className={`rounded-lg px-0.5 transition ${active ? "bg-saffron/40" : "hover:bg-line/50"}`}>
-                {shown}{masked && <span aria-hidden className="rounded bg-line/80 text-transparent">{hidden}</span>}
-              </button>{" "}
-            </span>
-          );
-        })}
-        <span aria-label={`fin du verset ${verse.n}`} className="text-[1.4rem] text-mastery">﴿{toArabicDigits(verse.n)}﴾</span>
-      </p>
+      <VerseWords verse={verse} tajweed={tajweed} level={level} revealed={revealed} activeWord={recitation.word?.verse === verse.n ? recitation.word.word - 1 : undefined} onWord={(index, wasMasked) => { if (wasMasked) setRevealed((set) => new Set(set).add(index)); actions.playWord(verse.n, index + 1); }} />
       {translation && !(writing && fromMemory) && <p lang="fr" className="mt-2 text-[0.95rem] leading-6 text-ink/85">{verse.fr}</p>}
-      {writing && <VerseWriter words={verse.words} fromMemory={fromMemory} onFromMemoryChange={setFromMemory} onClose={() => setWriting(false)} />}
+      {writing && <VerseWriter words={verse.words} fromMemory={fromMemory} onFromMemoryChange={setFromMemory} onClose={() => setWriting(false)} onCorrect={() => { if (fromMemory) void markVerseWritten(key); }} />}
     </li>
   );
 }

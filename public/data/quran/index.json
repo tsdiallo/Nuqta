@@ -14,6 +14,10 @@
    "name": "Quran.com API",
    "url": "https://api.quran.com"
   },
+  "tajweed": {
+   "name": "alquran.cloud, quran-tajweed",
+   "url": "https://alquran.cloud"
+  },
   "audio": {
    "verses": "Mishary Rashid Alafasy, everyayah.com",
    "words": "Quran.com (audio.qurancdn.com)"

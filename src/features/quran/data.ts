@@ -13,7 +13,9 @@ export const quranIndexSchema = z.object({
   juz: z.array(z.object({ juz: z.number().int(), surah: z.number().int(), verse: z.number().int() })).length(30),
 });
 
-export const verseSchema = z.object({ n: z.number().int().positive(), juz: z.number().int(), hizb: z.number().int(), words: z.array(z.string().min(1)).min(1), fr: z.string() });
+// Tajweed rules as [start, end, code] on the verse text (its words joined by spaces).
+export const tajweedRuleSchema = z.tuple([z.number().int().nonnegative(), z.number().int().positive(), z.string().length(1)]);
+export const verseSchema = z.object({ n: z.number().int().positive(), juz: z.number().int(), hizb: z.number().int(), words: z.array(z.string().min(1)).min(1), fr: z.string(), tj: z.array(tajweedRuleSchema).default([]) });
 export const surahSchema = z.object({ source: z.record(z.string(), z.string()), n: z.number().int(), ar: z.string(), bismillah: z.string().nullable(), verses: z.array(verseSchema).min(1) });
 
 export type SurahSummary = z.infer<typeof surahSummarySchema>;

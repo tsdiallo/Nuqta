@@ -1,16 +1,21 @@
 // Imports the Quran for Nuqta, verbatim, from reference sources. Nothing here writes Quran text:
 // - Arabic text: Tanzil Project, Uthmani 1.1 (XML, pause marks excluded), with its license block;
 // - French translation: Muhammad Hamidullah, from Tanzil (fr.hamidullah);
-// - surah names and juz / hizb numbers: api.quran.com.
+// - surah names and juz / hizb numbers: api.quran.com;
+// - tajweed rules: alquran.cloud "quran-tajweed", projected onto the Tanzil text (scripts/tajweed.mjs).
 // Integrity checks: 114 surahs, 6236 verses, the verse count of each surah from both sources,
 // and each verse's word count against the word-by-word data of quran.com (used for word audio).
 // Usage: node scripts/import-quran.mjs
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
+import { projectTajweed } from "./tajweed.mjs";
 
 const TEXT_URL = "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=xml&agree=true";
 const TRANSLATION_URL = "https://tanzil.net/trans/?transID=fr.hamidullah&type=txt-2";
 const API = "https://api.quran.com/api/v4";
+const TAJWEED_URL = "https://api.alquran.cloud/v1/quran/quran-tajweed";
+// Share of tajweed rules allowed to find no letter in the Tanzil text (e.g. on pause signs).
+const MAX_LOST_TAJWEED = 0.01;
 // 11:13 word 3: ٱفْتَرَىٰهُ (Tanzil) / افْتَرَاهُ (quran.com), the same word in two spellings.
 const MAX_SPELLING_DIFFERENCES = 1;
 const OUT = new URL("../public/data/quran/", import.meta.url);
@@ -87,6 +92,11 @@ for (const line of translationFile.split("\n")) {
 const translationNotice = translationFile.split("\n").filter((line) => line.startsWith("#")).join("\n").trim();
 assert(translation.size === 6236, `6236 translated verses, got ${translation.size}`);
 
+const tajweed = JSON.parse(await fetchText(TAJWEED_URL)).data.surahs;
+assert(tajweed.length === 114, "114 surahs in the tajweed edition");
+let tajweedRules = 0;
+let tajweedLost = 0;
+
 const chapters = JSON.parse(await fetchText(`${API}/chapters?language=fr`)).chapters;
 assert(chapters.length === 114, "114 chapters from quran.com");
 
@@ -110,7 +120,13 @@ for (const surah of surahs) {
     const words = groupWords(verse.text, info.words.filter((word) => word.char_type_name === "word"), key);
     if (juzStarts.length < info.juz_number) juzStarts.push({ juz: info.juz_number, surah: surah.n, verse: verse.n });
     checksum.update(`${key}|${verse.text}\n`);
-    return { n: verse.n, juz: info.juz_number, hizb: info.hizb_number, words, fr: translation.get(key) };
+    let marked = tajweed[surah.n - 1].ayahs[position].text;
+    // The edition opens surahs with the basmala, which Nuqta shows apart.
+    if (position === 0 && surah.verses[0].bismillah) marked = marked.split(" ").slice(4).join(" ");
+    const projection = projectTajweed(marked, verse.text);
+    tajweedRules += projection.rules.length + projection.lost;
+    tajweedLost += projection.lost;
+    return { n: verse.n, juz: info.juz_number, hizb: info.hizb_number, words, fr: translation.get(key), tj: projection.rules };
   });
   const bismillah = surah.verses[0].bismillah ?? null;
   await writeFile(new URL(`sourates/${String(surah.n).padStart(3, "0")}.json`, OUT), `${JSON.stringify({ source: SOURCE_NOTICE, n: surah.n, ar: surah.ar, bismillah, verses })}\n`);
@@ -118,6 +134,8 @@ for (const surah of surahs) {
   if (process.stdout.isTTY) process.stdout.write(`\r${surah.n}/114`);
 }
 assert(juzStarts.length === 30, "30 juz");
+console.log(`\nTajweed rules projected: ${tajweedRules - tajweedLost} / ${tajweedRules} (${tajweedLost} without a letter)`);
+assert(tajweedLost / tajweedRules <= MAX_LOST_TAJWEED, "tajweed projection");
 console.log(`\nWords whose letters differ between Tanzil and quran.com: ${mismatches.length}`);
 for (const line of mismatches.slice(0, 40)) console.log(line);
 assert(mismatches.length <= MAX_SPELLING_DIFFERENCES, "word alignment");
@@ -127,6 +145,7 @@ await writeFile(new URL("index.json", OUT), `${JSON.stringify({
     text: { name: "Tanzil Project, Uthmani 1.1", url: "https://tanzil.net", license },
     translation: { name: "Muhammad Hamidullah (fr.hamidullah)", url: "https://tanzil.net/trans/", notice: translationNotice },
     metadata: { name: "Quran.com API", url: "https://api.quran.com" },
+    tajweed: { name: "alquran.cloud, quran-tajweed", url: "https://alquran.cloud" },
     audio: { verses: "Mishary Rashid Alafasy, everyayah.com", words: "Quran.com (audio.qurancdn.com)" },
   },
   // SHA-256 of every "surah:verse|text" line: the tests recompute it from the surah files.

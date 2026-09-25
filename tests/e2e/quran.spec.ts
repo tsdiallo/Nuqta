@@ -25,7 +25,7 @@ async function serveRecitation(page: Page) {
 
 const seriousViolations = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
 
-test("the Quran index lists the 114 surahs, finds one by name and opens a juz at its verse", async ({ page }) => {
+test("the Quran index lists the 114 surahs and finds one by name", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
   await page.goto("/");
@@ -36,12 +36,58 @@ test("the Quran index lists the 114 surahs, finds one by name and opens a juz at
 
   await page.getByRole("searchbox", { name: "Chercher une sourate" }).fill("baqara");
   await expect(page.getByRole("list", { name: "Sourates" }).getByRole("listitem")).toHaveCount(1);
-
-  await page.getByRole("tab", { name: "Juz" }).click();
-  await page.getByRole("link", { name: /^Juz 2 / }).click();
-  await expect(page).toHaveURL(/\/coran\/2#v142$/);
+  await page.getByRole("link", { name: /Al-Baqarah/ }).click();
+  await expect(page.getByRole("heading", { name: "Al-Baqarah" })).toBeVisible();
+  // Opening a verse by its address, e.g. from a bookmark or « Reprendre ».
+  await page.goto("/coran");
+  await page.goto("/coran/2#v142");
   await expect(page.locator("#v142")).toBeInViewport();
   await expect(page.getByRole("button", { name: "Lire depuis 142" })).toBeVisible();
+});
+
+test("learning to write the Quran: listen and copy a verse, write it from memory, then resume at the next one", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true }, preferences: { dailyGoal: 20, motion: "system", reminder: { enabled: false, time: "19:00" }, writing: { keyboard: "native", harakat: "ignored" } } });
+  await serveRecitation(page);
+  await page.goto("/coran");
+  await page.getByRole("tab", { name: "Apprendre à écrire le Coran" }).click();
+  await expect(page.getByRole("list", { name: "Parcours d’écriture" }).getByRole("listitem")).toHaveCount(114);
+  await expect(page.getByRole("list", { name: "Parcours d’écriture" }).getByRole("listitem").nth(1)).toContainText("An-Nas");
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.getByRole("link", { name: /Commencer Al-Fatihah/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Écoutez, puis recopiez" })).toBeVisible();
+  const answer = page.getByRole("textbox", { name: "Votre verset en arabe" });
+  await answer.fill("بسم الله الرحمن الرحيم");
+  await answer.press("Enter");
+  await expect(page.getByRole("heading", { name: "Écrivez-le de mémoire" })).toBeVisible();
+  await expect(page.locator("[data-masked]")).toHaveCount(4);
+  await answer.fill("بسم الله الرحمن الرحيم");
+  await answer.press("Enter");
+  await expect(page.getByText("Verset 2 · étape 1 sur 2")).toBeVisible();
+  await expect(page.getByText("1/7 versets écrits de mémoire")).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+
+  await page.reload();
+  await expect(page.getByText("Verset 2 · étape 1 sur 2")).toBeVisible();
+  await page.goto("/coran");
+  await page.getByRole("tab", { name: "Apprendre à écrire le Coran" }).click();
+  await expect(page.getByRole("link", { name: /Continuer Al-Fatihah · 1\/7 versets/ })).toBeVisible();
+});
+
+test("tajweed colors the text with a legend, and stays on after a reload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  await page.goto("/coran/1");
+  await expect(page.locator("li#v1")).toBeVisible();
+  await expect(page.locator("li#v1 .tj-h")).toHaveCount(0);
+  await page.getByRole("button", { name: "Couleurs du tajwid" }).click();
+  await expect(page.locator("li#v1 .tj-h").first()).toBeVisible();
+  await page.getByText("Légende du tajwid").click();
+  await expect(page.getByText("Qalqala, rebond")).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.reload();
+  await expect(page.locator("li#v1 .tj-h").first()).toBeVisible();
 });
 
 test("the reader recites verse after verse, says a word, and remembers where the learner stopped", async ({ page }) => {

@@ -2,14 +2,48 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Check, PenLine, Search } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import type { QuranIndex } from "@/features/quran/data";
+import { writingPath } from "@/features/quran/writing-path";
 
-const TAB_LABEL = { surahs: "Sourates", juz: "Juz", bookmarks: "Favoris" } as const;
+function WritingPathView({ index }: { index: QuranIndex }) {
+  const written = useLearningStore((state) => state.learning.quran.written);
+  const path = writingPath(index.surahs, written);
+  const next = path.find((step) => !step.done);
+  return (
+    <div className="mt-4">
+      <p className="text-sm leading-6 text-muted">Verset après verset : on écoute, on recopie, puis on écrit de mémoire. Comme à l’école coranique, Al-Fatiha d’abord, puis les sourates courtes de la fin.</p>
+      {next && (
+        <Link href={`/coran/${next.surah.n}/ecrire`} className="mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] bg-ink px-5 text-paper">
+          <PenLine size={22} aria-hidden />
+          <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">{next.written > 0 ? "Continuer" : "Commencer"}</strong><span className="mt-1 block text-sm text-paper/75">{next.surah.name} · {next.written}/{next.surah.verses} versets</span></span>
+          <ArrowRight aria-hidden />
+        </Link>
+      )}
+      <ol aria-label="Parcours d’écriture" className="mt-3">
+        {path.map((step) => (
+          <li key={step.surah.n}>
+            <Link href={`/coran/${step.surah.n}/ecrire`} className="flex min-h-16 items-center gap-3 border-b border-line py-2">
+              <span className={`grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold ${step.done ? "bg-mastery text-white" : "bg-surface"}`}>{step.done ? <Check size={18} aria-label="terminée" /> : step.surah.n}</span>
+              <span className="min-w-0 flex-1">
+                <strong className="block truncate">{step.surah.name}</strong>
+                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-line/70"><span className="block h-full rounded-full bg-mastery" style={{ width: `${(step.written / step.surah.verses) * 100}%` }} /></span>
+                <span className="mt-1 block text-xs text-muted">{step.written}/{step.surah.verses} versets écrits</span>
+              </span>
+              <span dir="rtl" lang="ar" className="font-arabic text-xl">{step.surah.ar}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+const TAB_LABEL = { surahs: "Sourates", write: "Apprendre à écrire le Coran", bookmarks: "Favoris" } as const;
 
 export function QuranIndexView({ index }: { index: QuranIndex }) {
-  const [tab, setTab] = useState<"surahs" | "juz" | "bookmarks">("surahs");
+  const [tab, setTab] = useState<"surahs" | "write" | "bookmarks">("surahs");
   const [query, setQuery] = useState("");
   const hydrated = useLearningStore((state) => state.hydrated);
   const lastRead = useLearningStore((state) => state.learning.quran.lastRead);
@@ -26,9 +60,9 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
           <ArrowRight aria-hidden />
         </Link>
       )}
-      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-3 rounded-xl border border-line bg-surface p-1">
-        {(["surahs", "juz", "bookmarks"] as const).map((value) => (
-          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-10 rounded-lg text-sm font-semibold ${tab === value ? "bg-ink text-paper" : "text-muted"}`}>{TAB_LABEL[value]}</button>
+      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-[1fr_1.6fr_1fr] rounded-xl border border-line bg-surface p-1">
+        {(["surahs", "write", "bookmarks"] as const).map((value) => (
+          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-12 rounded-lg px-1 text-sm font-semibold leading-tight ${tab === value ? "bg-ink text-paper" : "text-muted"}`}>{TAB_LABEL[value]}</button>
         ))}
       </div>
       {tab === "surahs" ? (
@@ -62,15 +96,7 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
             </ol>
           )
       ) : (
-        <ol aria-label="Juz" className="mt-4 grid grid-cols-3 gap-2">
-          {index.juz.map((part) => (
-            <li key={part.juz}>
-              <Link href={`/coran/${part.surah}#v${part.verse}`} className="flex min-h-16 flex-col items-center justify-center rounded-xl border border-line bg-surface text-center">
-                <strong>Juz {part.juz}</strong><span className="text-xs text-muted">{index.surahs[part.surah - 1].name} {part.verse > 1 ? `· ${part.verse}` : ""}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <WritingPathView index={index} />
       )}
       <p className="mt-8 text-xs leading-5 text-muted">
         Texte : <a href="https://tanzil.net" className="underline">Tanzil Project</a> (Uthmani, reproduit à l’identique) · Traduction : Muhammad Hamidullah · Récitation : Mishary Rashid Alafasy (<a href="https://everyayah.com" className="underline">everyayah.com</a>) · Mot à mot : <a href="https://quran.com" className="underline">Quran.com</a>. Usage non commercial.

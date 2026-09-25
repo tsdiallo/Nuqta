@@ -12,7 +12,7 @@ const PART_LABEL: Record<WordPart["status"], string> = { ok: "juste", missing: "
 
 // Rewrites a verse, from the model or from memory; letters are compared as in the mushaf, without
 // its reading marks, and vowels only when the learner asks for them.
-export function VerseWriter({ words, fromMemory, onFromMemoryChange, onClose }: { words: string[]; fromMemory: boolean; onFromMemoryChange(value: boolean): void; onClose(): void }) {
+export function VerseWriter({ words, fromMemory, onFromMemoryChange, onClose, onCorrect }: { words: string[]; fromMemory: boolean; onFromMemoryChange?(value: boolean): void; onClose?(): void; onCorrect?(): void }) {
   const preferences = useLearningStore((state) => state.learning.preferences.writing);
   const completeWriting = useLearningStore((state) => state.completeWriting);
   const [typed, setTyped] = useState("");
@@ -24,15 +24,19 @@ export function VerseWriter({ words, fromMemory, onFromMemoryChange, onClose }: 
     if (!typed.trim()) return;
     const parts = diffQuranicWords(words, typed, preferences.harakat);
     setResult(parts);
-    if (parts.every((part) => part.status === "ok") && !rewarded) { setRewarded(true); void completeWriting(WRITING_XP); }
+    if (!parts.every((part) => part.status === "ok")) return;
+    if (!rewarded) { setRewarded(true); void completeWriting(WRITING_XP); }
+    onCorrect?.();
   }
 
   return (
     <section aria-label="Écrire ce verset" className="mt-3 rounded-2xl border border-line bg-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <label className="flex min-h-10 items-center gap-2"><input type="checkbox" role="switch" checked={fromMemory} onChange={(event) => onFromMemoryChange(event.target.checked)} className="size-5 accent-[var(--mastery)]" />De mémoire</label>
-        <button type="button" onClick={onClose} className="min-h-10 px-2 font-semibold text-muted">Fermer</button>
-      </div>
+      {(onFromMemoryChange || onClose) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          {onFromMemoryChange && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" role="switch" checked={fromMemory} onChange={(event) => onFromMemoryChange(event.target.checked)} className="size-5 accent-[var(--mastery)]" />De mémoire</label>}
+          {onClose && <button type="button" onClick={onClose} className="min-h-10 px-2 font-semibold text-muted">Fermer</button>}
+        </div>
+      )}
       <p className="mt-1 text-xs leading-5 text-muted">Écrivez comme dans le mushaf. Les signes de lecture (pauses, petites lettres) ne comptent pas{preferences.harakat === "required" ? ", les voyelles oui" : ", ni les voyelles"}.</p>
       <div className="mt-3"><ArabicInput label="Votre verset en arabe" value={typed} onChange={(value) => { setTyped(value); setResult(null); }} onSubmit={check} keyboard={preferences.keyboard} /></div>
       <Button className="mt-3 w-full" disabled={!typed.trim()} onClick={check}>Vérifier</Button>

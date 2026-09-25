@@ -91,6 +91,8 @@ function migrateLearningState(value: unknown): LearningState | null {
       translation: parseOr(z.boolean(), quran.translation, fallback.quran.translation),
       speed: parseOr(z.union([z.literal(0.75), z.literal(1), z.literal(1.25)]), quran.speed, fallback.quran.speed),
       bookmarks: parseOr(z.array(z.string().regex(VERSE_KEY)), quran.bookmarks, fallback.quran.bookmarks),
+      tajweed: parseOr(z.boolean(), quran.tajweed, fallback.quran.tajweed),
+      written: parseOr(z.array(z.string().regex(VERSE_KEY)), quran.written, fallback.quran.written),
     },
   };
 }
