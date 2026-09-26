@@ -74,6 +74,8 @@ export type QuranState = {
   collections: VerseCollection[];
   goals: QuranGoal[];
   reading: QuranReading;
+  // Exercise sessions per surah (« 112 »): best score (0 to 1) and number of sessions.
+  practice: Record<string, { best: number; sessions: number }>;
 };
 
 export type LearningStateV3 = {

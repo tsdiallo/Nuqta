@@ -28,6 +28,7 @@ type LearningStore = {
   markVerseWritten(verseKey: string): Promise<void>;
   recordVerseRead(verseKey: string, now?: Date): Promise<void>;
   addStudyTime(seconds: number, now?: Date): Promise<void>;
+  completeQuranSession(input: { surah: number; score: number; xp: number; missed: { key: string; reference: string; text: string }[] }): Promise<void>;
   setNote(noteKey: string, text: string): Promise<void>;
   createCollection(name: string, verseKey?: string): Promise<string | null>;
   toggleCollectionVerse(collectionId: string, verseKey: string): Promise<void>;
@@ -91,6 +92,22 @@ export function createLearningStore(repository: LearningRepository) {
       const quran = get().learning.quran;
       const reading = recordReading(quran.reading, verseKey, new Date());
       if (!quran.written.includes(verseKey) || reading !== quran.reading) await get().updateQuran({ written: quran.written.includes(verseKey) ? quran.written : [...quran.written, verseKey], reading });
+    },
+    async completeQuranSession({ surah, score, xp, missed }) {
+      if (!get().hydrated) await get().hydrate();
+      const now = new Date();
+      const learning = recordActivity(get().learning, xp, now);
+      const previous = learning.quran.practice[surah];
+      const practice = { ...learning.quran.practice, [surah]: { best: Math.max(previous?.best ?? 0, Math.min(1, Math.max(0, score))), sessions: (previous?.sessions ?? 0) + 1 } };
+      // A verse missed comes back in the reviews; one already there keeps its schedule.
+      const srsCards = { ...learning.srsCards };
+      for (const verse of missed) {
+        const id = `verse:${verse.key}`;
+        srsCards[id] ??= createOrStrengthenCard(undefined, { contentId: verse.key, contentType: "verse", front: verse.reference, back: verse.text }, now);
+      }
+      const next = { ...learning, srsCards, quran: { ...learning.quran, practice } };
+      set({ learning: next });
+      set({ storageMode: await repository.save(next) });
     },
     async addStudyTime(seconds, now = new Date()) {
       if (!get().hydrated) await get().hydrate();

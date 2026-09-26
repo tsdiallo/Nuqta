@@ -76,7 +76,8 @@ test("learns from an error, completes the first lesson, and persists progress", 
   await page.reload();
   await expect(page.getByText("1/5 leçons")).toBeVisible();
 
-  await page.getByRole("link", { name: "Révisions" }).click();
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Mémoriser" }).click();
+  await page.getByRole("link", { name: /^Révisions/ }).click();
   await expect(page.getByText("Dans quel sens s'écrit la langue arabe ?")).toBeVisible();
 
   await page.getByRole("link", { name: "Profil" }).click();
@@ -86,14 +87,14 @@ test("learns from an error, completes the first lesson, and persists progress", 
 
   await page.getByRole("button", { name: "Réinitialiser mes données" }).click();
   await page.getByRole("button", { name: "Annuler" }).click();
-  await page.getByRole("link", { name: "Parcours" }).click();
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Apprendre" }).click();
   await expect(page.getByText("1/5 leçons")).toBeVisible();
 
   await page.getByRole("link", { name: "Profil" }).click();
   await page.getByRole("button", { name: "Réinitialiser mes données" }).click();
   await page.getByRole("button", { name: "Tout effacer" }).click();
   await page.getByRole("button", { name: "Plus tard" }).click();
-  await page.getByRole("link", { name: "Parcours" }).click();
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Apprendre" }).click();
   await expect(page.getByText("0/5 leçons")).toBeVisible();
 });
 

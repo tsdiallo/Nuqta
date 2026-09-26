@@ -2,6 +2,11 @@ import raw from "../../../../public/data/curriculum_arabe.json";
 import { parseCurriculum } from "@/features/curriculum/schema";
 import { PathClient } from "@/features/progress/path-client";
 import { PageIntro } from "@/components/ui/page-intro";
+import quranRaw from "../../../../public/data/quran/index.json";
+import { quranIndexSchema } from "@/features/quran/data";
+import { ReadingLevels } from "@/components/quran/reading-levels";
+
+const surahs = quranIndexSchema.parse(quranRaw).surahs.map(({ n, name, ar, verses }) => ({ n, name, ar, verses }));
 
 export default function PathPage() {
   const curriculum = parseCurriculum(raw);
@@ -19,6 +24,7 @@ export default function PathPage() {
         ]}
       />
       <PathClient levels={curriculum.niveaux} />
+      <ReadingLevels surahs={surahs} />
     </div>
   );
 }

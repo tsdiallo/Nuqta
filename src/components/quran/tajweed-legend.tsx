@@ -1,7 +1,4 @@
-import { TAJWEED_RULES, type TajweedCode } from "@/features/quran/tajweed";
-
-// One entry per color: rules sharing a color are listed together.
-const GROUPS: TajweedCode[][] = [["h", "l", "s"], ["n"], ["p"], ["o"], ["m"], ["q"], ["g"], ["f"], ["c"], ["i"], ["a"], ["u"], ["w"], ["d", "b"]];
+import { TAJWEED_GROUPS as GROUPS, TAJWEED_RULES } from "@/features/quran/tajweed";
 
 export function TajweedLegend() {
   return (
