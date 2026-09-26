@@ -29,6 +29,16 @@ describe("Reciter", () => {
     expect(last()).toMatchObject({ verse: 7, playing: false });
   });
 
+  it("reports each verse heard to the end", () => {
+    const { reciter, end } = setup();
+    const onRecited = vi.fn();
+    reciter.configure({ repeat: 1, speed: 1, onVerse: () => {}, onRecited });
+    reciter.playVerse(6);
+    end();
+    end();
+    expect(onRecited.mock.calls).toEqual([[6], [7]]);
+  });
+
   it("plays a single verse only when asked, or repeats it", () => {
     const { reciter, verseAudio, end, last } = setup();
     reciter.playVerse(2, false);

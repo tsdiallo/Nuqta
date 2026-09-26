@@ -4,7 +4,8 @@ import { create } from "zustand";
 import { applySessionRewards, emptyLearningState, recordLessonCompletion, recordLevelTest, updateMastery } from "@/features/progress/model";
 import { recordActivity, REVIEW_XP } from "@/features/progress/activity";
 import { createLearningRepository, type LearningRepository } from "@/features/storage/repository";
-import type { LearningState, LetterSkill, SkillSummary, StorageMode } from "@/features/storage/types";
+import { newId, recordReading } from "@/features/quran/goals";
+import type { LearningState, LetterSkill, QuranGoal, SkillSummary, StorageMode } from "@/features/storage/types";
 
 type SessionInput = { score: number; contentIds: string[]; xp: number; bestCombo: number; skills: Partial<Record<LetterSkill, SkillSummary>> };
 import { createOrStrengthenCard, reviewCard } from "@/features/srs/scheduler";
@@ -24,6 +25,14 @@ type LearningStore = {
   updateQuran(patch: Partial<LearningState["quran"]>): Promise<void>;
   toggleBookmark(verseKey: string): Promise<void>;
   markVerseWritten(verseKey: string): Promise<void>;
+  recordVerseRead(verseKey: string, now?: Date): Promise<void>;
+  setNote(noteKey: string, text: string): Promise<void>;
+  createCollection(name: string, verseKey?: string): Promise<string | null>;
+  toggleCollectionVerse(collectionId: string, verseKey: string): Promise<void>;
+  renameCollection(collectionId: string, name: string): Promise<void>;
+  deleteCollection(collectionId: string): Promise<void>;
+  addGoal(goal: QuranGoal): Promise<void>;
+  removeGoal(goalId: string): Promise<void>;
   addVerseReview(verse: { key: string; reference: string; text: string }): Promise<void>;
   recordExerciseErrors(items: { exerciseId: string; front: string; back: string }[]): Promise<void>;
   reviewSrsCard(cardId: string, rating: ReviewRating, now?: Date): Promise<void>;
@@ -77,8 +86,52 @@ export function createLearningStore(repository: LearningRepository) {
     },
     async markVerseWritten(verseKey) {
       if (!get().hydrated) await get().hydrate();
-      const written = get().learning.quran.written;
-      if (!written.includes(verseKey)) await get().updateQuran({ written: [...written, verseKey] });
+      const quran = get().learning.quran;
+      const reading = recordReading(quran.reading, verseKey, new Date());
+      if (!quran.written.includes(verseKey) || reading !== quran.reading) await get().updateQuran({ written: quran.written.includes(verseKey) ? quran.written : [...quran.written, verseKey], reading });
+    },
+    async recordVerseRead(verseKey, now = new Date()) {
+      if (!get().hydrated) await get().hydrate();
+      const reading = get().learning.quran.reading;
+      const next = recordReading(reading, verseKey, now);
+      if (next !== reading) await get().updateQuran({ reading: next });
+    },
+    async setNote(noteKey, text) {
+      if (!get().hydrated) await get().hydrate();
+      const notes = { ...get().learning.quran.notes };
+      const trimmed = text.trim().slice(0, 2000);
+      if (trimmed) notes[noteKey] = trimmed;
+      else delete notes[noteKey];
+      await get().updateQuran({ notes });
+    },
+    async createCollection(name, verseKey) {
+      if (!get().hydrated) await get().hydrate();
+      const trimmed = name.trim().replace(/\s+/g, " ").slice(0, 60);
+      if (!trimmed) return null;
+      const id = newId();
+      await get().updateQuran({ collections: [...get().learning.quran.collections, { id, name: trimmed, verses: verseKey ? [verseKey] : [] }] });
+      return id;
+    },
+    async toggleCollectionVerse(collectionId, verseKey) {
+      if (!get().hydrated) await get().hydrate();
+      await get().updateQuran({ collections: get().learning.quran.collections.map((collection) => collection.id !== collectionId ? collection : { ...collection, verses: collection.verses.includes(verseKey) ? collection.verses.filter((key) => key !== verseKey) : [...collection.verses, verseKey] }) });
+    },
+    async renameCollection(collectionId, name) {
+      if (!get().hydrated) await get().hydrate();
+      const trimmed = name.trim().replace(/\s+/g, " ").slice(0, 60);
+      if (trimmed) await get().updateQuran({ collections: get().learning.quran.collections.map((collection) => collection.id === collectionId ? { ...collection, name: trimmed } : collection) });
+    },
+    async deleteCollection(collectionId) {
+      if (!get().hydrated) await get().hydrate();
+      await get().updateQuran({ collections: get().learning.quran.collections.filter((collection) => collection.id !== collectionId) });
+    },
+    async addGoal(goal) {
+      if (!get().hydrated) await get().hydrate();
+      await get().updateQuran({ goals: [...get().learning.quran.goals, goal] });
+    },
+    async removeGoal(goalId) {
+      if (!get().hydrated) await get().hydrate();
+      await get().updateQuran({ goals: get().learning.quran.goals.filter((goal) => goal.id !== goalId) });
     },
     async addVerseReview(verse) {
       if (!get().hydrated) await get().hydrate();

@@ -37,12 +37,14 @@ export class Reciter {
   private echo: { enabled: boolean; pause: EchoPause } = { enabled: false, pause: "auto" };
   private turnTimer: unknown = null;
   private onVerse: (verse: number) => void = () => {};
+  private onRecited: (verse: number) => void = () => {};
   private label = "";
 
   constructor(private readonly surah: number, private readonly verseCount: number, private readonly onChange: (state: RecitationState) => void, createAudio: () => AudioLike = () => new Audio(), private readonly session: MediaSessionLike | undefined = defaultMediaSession(), private readonly timers: Timers = defaultTimers) {
     this.verseAudio = createAudio();
     this.wordAudio = createAudio();
     this.verseAudio.onended = () => {
+      if (this.state.verse !== null) this.onRecited(this.state.verse);
       if (!this.echo.enabled) { this.advance(); return; }
       // The learner's turn: silence while they recite, then the recitation goes on.
       const duration = this.echo.pause === "auto" ? Math.max(1500, Math.round(((this.verseAudio.duration || 0) * 1000 * 1.1) / this.mode.speed)) : this.echo.pause;
@@ -59,7 +61,8 @@ export class Reciter {
     this.session?.setActionHandler("nexttrack", () => this.playVerse(Math.min(this.verseCount, (this.state.verse ?? 0) + 1), this.mode.continuous));
   }
 
-  configure(options: { repeat: RepeatCount; speed: Speed; onVerse(verse: number): void; label?: string; reciter?: ReciterId; echo?: { enabled: boolean; pause: EchoPause } }) {
+  configure(options: { repeat: RepeatCount; speed: Speed; onVerse(verse: number): void; onRecited?(verse: number): void; label?: string; reciter?: ReciterId; echo?: { enabled: boolean; pause: EchoPause } }) {
+    this.onRecited = options.onRecited ?? this.onRecited;
     this.mode = { ...this.mode, repeat: options.repeat, speed: options.speed };
     this.echo = options.echo ?? this.echo;
     this.reciterId = options.reciter ?? this.reciterId;

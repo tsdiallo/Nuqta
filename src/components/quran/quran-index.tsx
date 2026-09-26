@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CornerDownRight, PenLine, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { parseVerseReference, type QuranIndex } from "@/features/quran/data";
 import { writingPath } from "@/features/quran/writing-path";
-import { Illustration } from "@/components/ui/illustration";
 import { InfoTip } from "@/components/ui/info-tip";
+import { MyVerses } from "./my-verses";
+import { QuranGoals } from "./quran-goals";
+import { TRANSLATIONS } from "@/features/quran/translations";
 
 function WritingPathView({ index }: { index: QuranIndex }) {
   const written = useLearningStore((state) => state.learning.quran.written);
@@ -43,14 +45,22 @@ function WritingPathView({ index }: { index: QuranIndex }) {
   );
 }
 
-const TAB_LABEL = { surahs: "Sourates", write: "Apprendre à écrire le Coran", bookmarks: "Favoris" } as const;
+const TAB_LABEL = { surahs: "Sourates", write: "Apprendre à écrire le Coran", mine: "Mes versets", goals: "Objectifs" } as const;
+type Tab = keyof typeof TAB_LABEL;
+const TAB_PARAM: Record<string, Tab> = { sourates: "surahs", ecrire: "write", "mes-versets": "mine", objectifs: "goals" };
 
 export function QuranIndexView({ index }: { index: QuranIndex }) {
-  const [tab, setTab] = useState<"surahs" | "write" | "bookmarks">("surahs");
+  const [tab, setTab] = useState<Tab>("surahs");
   const hydrated = useLearningStore((state) => state.hydrated);
   const lastRead = useLearningStore((state) => state.learning.quran.lastRead);
-  const bookmarks = useLearningStore((state) => state.learning.quran.bookmarks);
   const lastSurah = lastRead && index.surahs[lastRead.surah - 1];
+
+  // Opens the tab named in the address (?onglet=objectifs), e.g. from the home page.
+  useEffect(() => {
+    const requested = TAB_PARAM[new URLSearchParams(window.location.search).get("onglet") ?? ""];
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
+    if (requested) setTab(requested);
+  }, []);
 
   return (
     <div>
@@ -60,25 +70,17 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
           <ArrowRight aria-hidden />
         </Link>
       )}
-      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-[1fr_1.6fr_1fr] rounded-xl glass p-1">
-        {(["surahs", "write", "bookmarks"] as const).map((value) => (
+      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-2 gap-1 rounded-xl glass p-1">
+        {(Object.keys(TAB_LABEL) as Tab[]).map((value) => (
           <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-12 rounded-lg px-1 text-sm font-semibold leading-tight ${tab === value ? "bg-primary text-on-primary" : "text-muted"}`}>{TAB_LABEL[value]}</button>
         ))}
       </div>
       {tab === "surahs" && <SurahBrowser index={index} />}
       {tab === "write" && <WritingPathView index={index} />}
-      {tab === "bookmarks" && (bookmarks.length === 0
-        ? <div className="glass mt-4 flex flex-col items-center rounded-2xl p-6 text-center"><Illustration name="lantern" size={96} /><p className="mt-3 text-sm leading-6 text-muted">Touchez l’étoile d’un verset pour le retrouver ici.</p></div>
-        : (
-          <ol aria-label="Favoris" className="mt-2">
-            {bookmarks.map((key) => {
-              const [surah, verse] = key.split(":").map(Number);
-              return <li key={key}><Link href={`/coran/${surah}#v${verse}`} className="flex min-h-14 items-center justify-between border-b border-line py-2"><span><strong>{index.surahs[surah - 1]?.name}</strong> <span className="text-muted">· verset {verse}</span></span><ArrowRight size={18} aria-hidden /></Link></li>;
-            })}
-          </ol>
-        ))}
+      {tab === "mine" && <MyVerses surahs={index.surahs} />}
+      {tab === "goals" && <QuranGoals surahs={index.surahs} />}
       <p className="mt-8 text-xs leading-5 text-muted">
-        Texte : <a href="https://tanzil.net" className="underline">Tanzil Project</a> (Uthmani, reproduit à l’identique) · Traduction : Muhammad Hamidullah · Récitations : Alafasy, Al-Husary, Abdul Basit et Al-Minshawi (<a href="https://everyayah.com" className="underline">everyayah.com</a>) · Pages et juz : Quran.com · Mot à mot : <a href="https://quran.com" className="underline">Quran.com</a>. Usage non commercial.
+        Texte : <a href="https://tanzil.net" className="underline">Tanzil Project</a> (Uthmani, reproduit à l’identique) · Traductions, reproduites sans modification : Muhammad Hamidullah (Tanzil.net) ; {TRANSLATIONS.filter((translation) => translation.id !== "hamidullah").map((translation, position) => <span key={translation.id}>{position > 0 && " ; "}{translation.publisher.startsWith(translation.name) ? translation.publisher : `${translation.name}, ${translation.publisher}`}, version {translation.version} (<a href={translation.source} className="underline">source</a>)</span>)} · Récitations : Alafasy, Al-Husary, Abdul Basit et Al-Minshawi (<a href="https://everyayah.com" className="underline">everyayah.com</a>) · Pages, juz et minutage des mots : Quran.com · Mot à mot : <a href="https://quran.com" className="underline">Quran.com</a>. Usage non commercial.
       </p>
     </div>
   );

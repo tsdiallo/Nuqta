@@ -110,7 +110,7 @@ describe("learning repository", () => {
 
   it("keeps the Quran position and reader settings, and drops an invalid position", async () => {
     const read = async (quran: unknown) => (await createLearningRepository({ get: async () => ({ version: 3, quran }), set: async () => {}, del: async () => {} }).load()).state.quran;
-    const defaults = { reciter: "alafasy", repeat: 1, fontSize: "m", font: "naskh", follow: true, echo: false, echoPause: "auto", bookmarks: [], tajweed: false, written: [] };
+    const defaults = { reciter: "alafasy", repeat: 1, fontSize: "m", font: "naskh", follow: true, echo: false, echoPause: "auto", bookmarks: [], tajweed: false, written: [], translations: ["hamidullah"], notes: {}, collections: [], goals: [], reading: { verses: [], days: {}, today: { day: "", verses: [] } } };
     expect(await read({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 })).toEqual({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75, ...defaults });
     expect(await read({ lastRead: { surah: 115, verse: 1 }, speed: 3 })).toEqual({ lastRead: null, translation: true, speed: 1, ...defaults });
     expect(await read({ speed: 0.5, reciter: "husary", repeat: 0, fontSize: "xl", font: "amiri" })).toMatchObject({ speed: 0.5, reciter: "husary", repeat: 0, fontSize: "xl", font: "amiri" });
@@ -118,6 +118,25 @@ describe("learning repository", () => {
     expect(await read({ tajweed: true, written: ["114:1"] })).toMatchObject({ tajweed: true, written: ["114:1"] });
     expect((await read({ bookmarks: ["2:255", "1:1"] })).bookmarks).toEqual(["2:255", "1:1"]);
     expect((await read({ bookmarks: ["2:255", "x"] })).bookmarks).toEqual([]);
+  });
+
+  it("keeps translations, notes, collections, goals and reading, dropping invalid entries", async () => {
+    const read = async (quran: unknown) => (await createLearningRepository({ get: async () => ({ version: 3, quran }), set: async () => {}, del: async () => {} }).load()).state.quran;
+    const kept = await read({
+      translations: ["maach", "noor"],
+      notes: { "2:255": "Ayat al-Kursi", "2:255#3": "al-Hayy", "x": "bad", "1:1": "" },
+      collections: [{ id: "c1", name: "Protection", verses: ["2:255", "113:1"] }, { id: "c2", name: "", verses: [] }],
+      goals: [{ id: "g1", kind: "daily", verses: 5 }, { id: "g2", kind: "span", first: 18, last: 18, start: "2026-09-01", end: "2026-09-30" }, { id: "g3", kind: "span", first: 114, last: 78, start: "2026-09-01", end: "2026-09-30" }],
+      reading: { verses: ["18:1"], days: { "2026-09-25": 1 }, today: { day: "2026-09-25", verses: ["18:1"] } },
+    });
+    expect(kept.translations).toEqual(["maach", "noor"]);
+    expect(kept.notes).toEqual({ "2:255": "Ayat al-Kursi", "2:255#3": "al-Hayy" });
+    expect(kept.collections).toEqual([{ id: "c1", name: "Protection", verses: ["2:255", "113:1"] }]);
+    expect(kept.goals.map((goal) => goal.id)).toEqual(["g1", "g2"]);
+    expect(kept.reading.days).toEqual({ "2026-09-25": 1 });
+    expect((await read({ translations: [] })).translations).toEqual(["hamidullah"]);
+    expect((await read({ translations: ["maach", "maach"] })).translations).toEqual(["hamidullah"]);
+    expect((await read({ translations: ["inconnue"] })).translations).toEqual(["hamidullah"]);
   });
 
   it("backs up unreadable data before it can be overwritten", async () => {
