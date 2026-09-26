@@ -156,6 +156,7 @@
   --color-danger-soft: var(--danger-soft);
   --color-locked: var(--locked);
   --font-sans: "Aptos", "Segoe UI", system-ui, sans-serif;
+  --font-quran: var(--font-amiri-quran), "Amiri Quran", var(--font-noto-naskh-arabic), serif;
   --font-arabic: var(--font-noto-naskh-arabic), "Noto Naskh Arabic", "Traditional Arabic", "Segoe UI", Tahoma, serif;
 }
 

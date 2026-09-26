@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, PenLine, Search } from "lucide-react";
+import { ArrowRight, Check, CornerDownRight, PenLine, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useLearningStore } from "@/stores/use-learning-store";
-import type { QuranIndex } from "@/features/quran/data";
+import { parseVerseReference, type QuranIndex } from "@/features/quran/data";
 import { writingPath } from "@/features/quran/writing-path";
 import { Illustration } from "@/components/ui/illustration";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -46,12 +47,9 @@ const TAB_LABEL = { surahs: "Sourates", write: "Apprendre à écrire le Coran", 
 
 export function QuranIndexView({ index }: { index: QuranIndex }) {
   const [tab, setTab] = useState<"surahs" | "write" | "bookmarks">("surahs");
-  const [query, setQuery] = useState("");
   const hydrated = useLearningStore((state) => state.hydrated);
   const lastRead = useLearningStore((state) => state.learning.quran.lastRead);
   const bookmarks = useLearningStore((state) => state.learning.quran.bookmarks);
-  const normalized = query.trim().toLocaleLowerCase("fr");
-  const surahs = index.surahs.filter((surah) => !normalized || String(surah.n) === normalized || surah.name.toLocaleLowerCase("fr").includes(normalized) || surah.fr.toLocaleLowerCase("fr").includes(normalized) || surah.ar.includes(query.trim()));
   const lastSurah = lastRead && index.surahs[lastRead.surah - 1];
 
   return (
@@ -67,12 +65,61 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
           <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-12 rounded-lg px-1 text-sm font-semibold leading-tight ${tab === value ? "bg-primary text-on-primary" : "text-muted"}`}>{TAB_LABEL[value]}</button>
         ))}
       </div>
-      {tab === "surahs" ? (
+      {tab === "surahs" && <SurahBrowser index={index} />}
+      {tab === "write" && <WritingPathView index={index} />}
+      {tab === "bookmarks" && (bookmarks.length === 0
+        ? <div className="glass mt-4 flex flex-col items-center rounded-2xl p-6 text-center"><Illustration name="lantern" size={96} /><p className="mt-3 text-sm leading-6 text-muted">Touchez l’étoile d’un verset pour le retrouver ici.</p></div>
+        : (
+          <ol aria-label="Favoris" className="mt-2">
+            {bookmarks.map((key) => {
+              const [surah, verse] = key.split(":").map(Number);
+              return <li key={key}><Link href={`/coran/${surah}#v${verse}`} className="flex min-h-14 items-center justify-between border-b border-line py-2"><span><strong>{index.surahs[surah - 1]?.name}</strong> <span className="text-muted">· verset {verse}</span></span><ArrowRight size={18} aria-hidden /></Link></li>;
+            })}
+          </ol>
+        ))}
+      <p className="mt-8 text-xs leading-5 text-muted">
+        Texte : <a href="https://tanzil.net" className="underline">Tanzil Project</a> (Uthmani, reproduit à l’identique) · Traduction : Muhammad Hamidullah · Récitations : Alafasy, Al-Husary, Abdul Basit et Al-Minshawi (<a href="https://everyayah.com" className="underline">everyayah.com</a>) · Pages et juz : Quran.com · Mot à mot : <a href="https://quran.com" className="underline">Quran.com</a>. Usage non commercial.
+      </p>
+    </div>
+  );
+}
+
+type BrowseMode = "surah" | "juz" | "hizb" | "page";
+const BROWSE_LABEL: Record<BrowseMode, string> = { surah: "Sourate", juz: "Juz", hizb: "Hizb", page: "Page" };
+
+// Surahs with search, a « 2:255 » jump, and browsing by juz, hizb or page.
+function SurahBrowser({ index }: { index: QuranIndex }) {
+  const router = useRouter();
+  const [mode, setMode] = useState<BrowseMode>("surah");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState("");
+  const normalized = query.trim().toLocaleLowerCase("fr");
+  const reference = parseVerseReference(query, index.surahs);
+  const surahs = index.surahs.filter((surah) => !normalized || String(surah.n) === normalized || surah.name.toLocaleLowerCase("fr").includes(normalized) || surah.fr.toLocaleLowerCase("fr").includes(normalized) || surah.ar.includes(query.trim()));
+  const pageStart = index.pages[Number(page) - 1];
+  const verseLink = (start: { surah: number; verse: number }) => `/coran/${start.surah}#v${start.verse}`;
+  const startLabel = (start: { surah: number; verse: number }) => `${index.surahs[start.surah - 1].name}${start.verse > 1 ? ` · ${start.verse}` : ""}`;
+
+  return (
+    <>
+      <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl glass px-3">
+        <Search size={18} aria-hidden className="text-muted" />
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && reference) router.push(verseLink(reference)); }} placeholder="Nom, numéro ou verset (2:255)" aria-label="Chercher une sourate ou un verset" className="min-w-0 flex-1 bg-transparent outline-none" />
+      </label>
+      {reference && (
+        <Link href={verseLink(reference)} className="btn-3d btn-primary mt-3 flex min-h-14 items-center gap-3 rounded-2xl px-4">
+          <CornerDownRight size={18} aria-hidden />
+          <span className="flex-1"><strong className="block">Aller au verset {reference.surah}:{reference.verse}</strong><span className="text-xs text-on-primary/75">{index.surahs[reference.surah - 1].name}</span></span>
+          <ArrowRight size={18} aria-hidden />
+        </Link>
+      )}
+      {!normalized && (
+        <div role="tablist" aria-label="Parcourir par" className="mt-3 grid grid-cols-4 gap-1 rounded-xl glass p-1">
+          {(Object.keys(BROWSE_LABEL) as BrowseMode[]).map((value) => <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)} className={`min-h-10 rounded-lg text-sm font-semibold ${mode === value ? "bg-primary text-on-primary" : "text-muted"}`}>{BROWSE_LABEL[value]}</button>)}
+        </div>
+      )}
+      {normalized || mode === "surah" ? (
         <>
-          <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl glass px-3">
-            <Search size={18} aria-hidden className="text-muted" />
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nom ou numéro" aria-label="Chercher une sourate" className="min-w-0 flex-1 bg-transparent outline-none" />
-          </label>
           <ol aria-label="Sourates" className="mt-2">
             {surahs.map((surah) => (
               <li key={surah.n}>
@@ -84,25 +131,28 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
               </li>
             ))}
           </ol>
-          {surahs.length === 0 && <p className="mt-4 text-sm text-muted">Aucune sourate ne correspond.</p>}
+          {surahs.length === 0 && !reference && <p className="mt-4 text-sm text-muted">Aucune sourate ne correspond.</p>}
         </>
-      ) : tab === "bookmarks" ? (
-        bookmarks.length === 0
-          ? <div className="glass mt-4 flex flex-col items-center rounded-2xl p-6 text-center"><Illustration name="lantern" size={96} /><p className="mt-3 text-sm leading-6 text-muted">Touchez l’étoile d’un verset pour le retrouver ici.</p></div>
-          : (
-            <ol aria-label="Favoris" className="mt-2">
-              {bookmarks.map((key) => {
-                const [surah, verse] = key.split(":").map(Number);
-                return <li key={key}><Link href={`/coran/${surah}#v${verse}`} className="flex min-h-14 items-center justify-between border-b border-line py-2"><span><strong>{index.surahs[surah - 1]?.name}</strong> <span className="text-muted">· verset {verse}</span></span><ArrowRight size={18} aria-hidden /></Link></li>;
-              })}
-            </ol>
-          )
+      ) : mode === "page" ? (
+        <form className="glass mt-4 rounded-2xl p-4" onSubmit={(event) => { event.preventDefault(); if (pageStart) router.push(verseLink(pageStart)); }}>
+          <label htmlFor="quran-page" className="text-sm font-semibold">Aller à la page (1 à 604, mushaf de Médine)</label>
+          <div className="mt-2 flex gap-2">
+            <input id="quran-page" inputMode="numeric" value={page} onChange={(event) => setPage(event.target.value.replace(/\D/g, "").slice(0, 3))} placeholder="42" className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-lg outline-none focus:border-mastery" />
+            <button type="submit" disabled={!pageStart} className="btn-3d btn-primary min-h-12 rounded-xl px-4 font-semibold disabled:opacity-50">Ouvrir</button>
+          </div>
+          {pageStart && <p className="mt-2 text-sm text-muted">Commence à {startLabel(pageStart)}</p>}
+        </form>
       ) : (
-        <WritingPathView index={index} />
+        <ol aria-label={mode === "juz" ? "Juz" : "Hizb"} className="mt-4 grid grid-cols-3 gap-2">
+          {(mode === "juz" ? index.juz.map((part) => ({ n: part.juz, ...part })) : index.hizb.map((part) => ({ n: part.hizb, ...part }))).map((part) => (
+            <li key={part.n}>
+              <Link href={verseLink(part)} className="glass flex min-h-16 flex-col items-center justify-center rounded-xl px-1 text-center">
+                <strong>{BROWSE_LABEL[mode]} {part.n}</strong><span className="line-clamp-1 text-xs text-muted">{startLabel(part)}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
       )}
-      <p className="mt-8 text-xs leading-5 text-muted">
-        Texte : <a href="https://tanzil.net" className="underline">Tanzil Project</a> (Uthmani, reproduit à l’identique) · Traduction : Muhammad Hamidullah · Récitation : Mishary Rashid Alafasy (<a href="https://everyayah.com" className="underline">everyayah.com</a>) · Mot à mot : <a href="https://quran.com" className="underline">Quran.com</a>. Usage non commercial.
-      </p>
-    </div>
+    </>
   );
 }

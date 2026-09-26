@@ -1,5 +1,5 @@
-import { verseAudioUrl, wordAudioUrl } from "./data";
-import { verseAfter, type Speed } from "./recitation";
+import { reciterById, verseAudioUrl, wordAudioUrl, type ReciterId } from "./data";
+import { verseAfter, type RepeatCount, type Speed } from "./recitation";
 
 export type RecitationState = {
   verse: number | null;
@@ -23,7 +23,10 @@ export class Reciter {
   private state: RecitationState = IDLE;
   private readonly verseAudio: AudioLike;
   private readonly wordAudio: AudioLike;
-  private mode = { repeat: false, continuous: true, speed: 1 as Speed };
+  private mode: { repeat: RepeatCount; continuous: boolean; speed: Speed } = { repeat: 1, continuous: true, speed: 1 };
+  private reciterId: ReciterId = "alafasy";
+  // How many times the current verse has been recited in a row.
+  private plays = 0;
   private onVerse: (verse: number) => void = () => {};
   private label = "";
 
@@ -32,8 +35,9 @@ export class Reciter {
     this.wordAudio = createAudio();
     this.verseAudio.onended = () => {
       const current = this.state.verse;
-      const next = current === null ? null : verseAfter(current, this.verseCount, this.mode);
+      const next = current === null ? null : verseAfter(current, this.verseCount, this.mode, this.plays);
       if (next === null) this.update({ playing: false });
+      else if (next === current) this.start(current);
       else this.playVerse(next, this.mode.continuous);
     };
     this.verseAudio.onerror = () => this.update({ playing: false, error: "Récitation indisponible : vérifiez votre connexion." });
@@ -46,8 +50,9 @@ export class Reciter {
     this.session?.setActionHandler("nexttrack", () => this.playVerse(Math.min(this.verseCount, (this.state.verse ?? 0) + 1), this.mode.continuous));
   }
 
-  configure(options: { repeat: boolean; speed: Speed; onVerse(verse: number): void; label?: string }) {
+  configure(options: { repeat: RepeatCount; speed: Speed; onVerse(verse: number): void; label?: string; reciter?: ReciterId }) {
     this.mode = { ...this.mode, repeat: options.repeat, speed: options.speed };
+    this.reciterId = options.reciter ?? this.reciterId;
     this.onVerse = options.onVerse;
     this.label = options.label ?? this.label;
     this.verseAudio.playbackRate = options.speed;
@@ -55,13 +60,20 @@ export class Reciter {
   }
 
   playVerse(verse: number, continuous = true) {
-    this.wordAudio.pause();
     this.mode.continuous = continuous;
-    this.verseAudio.src = verseAudioUrl(this.surah, verse);
+    this.plays = 0;
+    this.start(verse);
+    this.onVerse(verse);
+  }
+
+  // Plays a verse once more, counting it toward its repetitions.
+  private start(verse: number) {
+    this.wordAudio.pause();
+    this.plays += 1;
+    this.verseAudio.src = verseAudioUrl(this.surah, verse, this.reciterId);
     this.verseAudio.playbackRate = this.mode.speed;
     this.update({ verse, word: null, playing: true, error: null });
     this.describe(verse);
-    this.onVerse(verse);
     this.verseAudio.play().catch(() => this.update({ playing: false }));
   }
 
@@ -94,7 +106,7 @@ export class Reciter {
 
   private describe(verse: number) {
     if (!this.session) return;
-    const init = { title: `${this.label ? `${this.label} ` : ""}${this.surah}:${verse}`, artist: "Mishary Rashid Alafasy", album: "Le Coran · Nuqta", artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }] };
+    const init = { title: `${this.label ? `${this.label} ` : ""}${this.surah}:${verse}`, artist: reciterById(this.reciterId).name, album: "Le Coran · Nuqta", artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }] };
     this.session.metadata = typeof MediaMetadata === "function" ? new MediaMetadata(init) : (init as unknown as MediaMetadata);
   }
 

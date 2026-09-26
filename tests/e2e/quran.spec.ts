@@ -195,3 +195,55 @@ test("a downloaded surah is recited offline, verse after verse, from the device"
   await page.getByRole("button", { name: "Supprimer la récitation téléchargée" }).click();
   await expect(page.getByRole("button", { name: /Télécharger la récitation/ })).toBeVisible();
 });
+
+test("navigation by reference, juz and page, and reader settings: reciter, repetitions, speed, text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  const requested = await serveRecitation(page);
+  await page.goto("/coran");
+
+  // « 2:255 » jumps straight to the verse.
+  const search = page.getByRole("searchbox", { name: /Chercher une sourate ou un verset/ });
+  await search.fill("2:255");
+  await expect(page.getByRole("link", { name: /Aller au verset 2:255/ })).toBeVisible();
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/coran\/2#v255$/);
+  await expect(page.locator("#v255")).toBeVisible({ timeout: 15_000 });
+
+  await page.goto("/coran");
+  await page.getByRole("tab", { name: "Juz" }).click();
+  await page.getByRole("link", { name: /^Juz 30 / }).click();
+  await expect(page).toHaveURL(/\/coran\/78#v1$/);
+
+  await page.goto("/coran");
+  await page.getByRole("tab", { name: "Page" }).click();
+  await page.getByLabel(/Aller à la page/).fill("604");
+  await page.getByRole("button", { name: "Ouvrir" }).click();
+  await expect(page).toHaveURL(/\/coran\/112#v1$/);
+
+  // Reader settings: Al-Husary, three times each verse, half speed, larger Amiri Quran text.
+  await page.goto("/coran/1");
+  await expect(page.locator("li#v7")).toBeVisible();
+  await expect(page.getByText("Page 1 · Juz 1")).toBeVisible();
+  await page.getByRole("button", { name: "Réglages" }).click();
+  const sheet = page.getByRole("dialog", { name: "Réglages de lecture" });
+  await sheet.getByRole("radio", { name: /Mahmoud Khalil Al-Husary/ }).check();
+  await sheet.getByRole("button", { name: "3 fois" }).click();
+  await sheet.getByRole("button", { name: "0,5×" }).click();
+  await sheet.getByRole("button", { name: "Très grand" }).click();
+  await sheet.getByRole("button", { name: /Amiri Quran/ }).click();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator("li#v1 p[lang=ar]")).toHaveClass(/font-quran/);
+  await expect(page.getByRole("button", { name: "Répétitions : 3" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Lire depuis 1" }).click();
+  await expect.poll(() => requested).toContain("/data/Husary_128kbps/001002.mp3");
+  const verses = requested.filter((path) => path.startsWith("/data/Husary_128kbps/"));
+  expect(verses.slice(0, 4)).toEqual(["001001", "001001", "001001", "001002"].map((name) => `/data/Husary_128kbps/${name}.mp3`));
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Répétitions : 3" })).toBeVisible();
+});

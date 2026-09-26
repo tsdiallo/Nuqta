@@ -1,26 +1,26 @@
-import { verseAudioUrl } from "./data";
+import { verseAudioUrl, type ReciterId } from "./data";
 
 // Shared with public/sw-v2.js, which serves these files offline.
 export const AUDIO_CACHE = "nuqta-quran-audio";
 
 export type CacheLike = Pick<Cache, "match" | "put" | "delete">;
 
-export function surahAudioUrls(surah: number, verseCount: number): string[] {
-  return Array.from({ length: verseCount }, (_, index) => verseAudioUrl(surah, index + 1));
+export function surahAudioUrls(surah: number, verseCount: number, reciter: ReciterId = "alafasy"): string[] {
+  return Array.from({ length: verseCount }, (_, index) => verseAudioUrl(surah, index + 1, reciter));
 }
 
 export function canStoreAudio(): boolean {
   return typeof window !== "undefined" && "caches" in window && "serviceWorker" in navigator;
 }
 
-export async function countStoredVerses(surah: number, verseCount: number, cache: CacheLike): Promise<number> {
-  const stored = await Promise.all(surahAudioUrls(surah, verseCount).map(async (url) => Boolean(await cache.match(url))));
+export async function countStoredVerses(surah: number, verseCount: number, cache: CacheLike, reciter: ReciterId = "alafasy"): Promise<number> {
+  const stored = await Promise.all(surahAudioUrls(surah, verseCount, reciter).map(async (url) => Boolean(await cache.match(url))));
   return stored.filter(Boolean).length;
 }
 
 // Downloads the verses not stored yet, a few at a time; stops cleanly when aborted.
-export async function downloadSurahAudio(surah: number, verseCount: number, { cache, fetcher = fetch, signal, onProgress, concurrency = 4 }: { cache: CacheLike; fetcher?: typeof fetch; signal?: AbortSignal; onProgress?(stored: number): void; concurrency?: number }): Promise<number> {
-  const urls = surahAudioUrls(surah, verseCount);
+export async function downloadSurahAudio(surah: number, verseCount: number, { cache, fetcher = fetch, signal, onProgress, concurrency = 4, reciter = "alafasy" }: { cache: CacheLike; fetcher?: typeof fetch; signal?: AbortSignal; onProgress?(stored: number): void; concurrency?: number; reciter?: ReciterId }): Promise<number> {
+  const urls = surahAudioUrls(surah, verseCount, reciter);
   let stored = 0;
   const missing: string[] = [];
   for (const url of urls) {
@@ -44,8 +44,8 @@ export async function downloadSurahAudio(surah: number, verseCount: number, { ca
   return stored;
 }
 
-export async function deleteSurahAudio(surah: number, verseCount: number, cache: CacheLike): Promise<void> {
-  await Promise.all(surahAudioUrls(surah, verseCount).map((url) => cache.delete(url)));
+export async function deleteSurahAudio(surah: number, verseCount: number, cache: CacheLike, reciter: ReciterId = "alafasy"): Promise<void> {
+  await Promise.all(surahAudioUrls(surah, verseCount, reciter).map((url) => cache.delete(url)));
 }
 
 // The service worker keeps the list of downloaded files in memory: tell it to read it again.
