@@ -4,6 +4,7 @@ import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/navigation/service-worker-registration";
 import { LearningProvider } from "@/components/navigation/learning-provider";
 import { THEME_BOOT_SCRIPT } from "@/features/theme/theme";
+import { APP_START_SCRIPT, IS_MOBILE_APP } from "@/features/platform";
 
 const notoNaskhArabic = localFont({
   src: "./fonts/NotoNaskhArabic-Variable.woff2",
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-theme is set before hydration by the boot script, hence suppressHydrationWarning.
     <html lang="fr" className={`${notoNaskhArabic.variable} ${amiriQuran.variable} h-full antialiased`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />{IS_MOBILE_APP && <script dangerouslySetInnerHTML={{ __html: APP_START_SCRIPT }} />}</head>
       <body className="min-h-full flex flex-col"><ServiceWorkerRegistration /><LearningProvider>{children}</LearningProvider></body>
     </html>
   );

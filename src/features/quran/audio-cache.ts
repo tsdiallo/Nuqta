@@ -1,3 +1,4 @@
+import { IS_MOBILE_APP } from "@/features/platform";
 import { verseAudioUrl, type ReciterId } from "./data";
 
 // Shared with public/sw-v2.js, which serves these files offline.
@@ -9,8 +10,9 @@ export function surahAudioUrls(surah: number, verseCount: number, reciter: Recit
   return Array.from({ length: verseCount }, (_, index) => verseAudioUrl(surah, index + 1, reciter));
 }
 
+// Downloads are served offline by the service worker, which the mobile app does not have.
 export function canStoreAudio(): boolean {
-  return typeof window !== "undefined" && "caches" in window && "serviceWorker" in navigator;
+  return !IS_MOBILE_APP && typeof window !== "undefined" && "caches" in window && "serviceWorker" in navigator;
 }
 
 export async function countStoredVerses(surah: number, verseCount: number, cache: CacheLike, reciter: ReciterId = "alafasy"): Promise<number> {

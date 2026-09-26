@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const mobile = process.env.MOBILE === "1";
 
 const nextConfig: NextConfig = mobile
-  ? { output: "export", trailingSlash: true, images: { unoptimized: true } }
+  ? { output: "export", trailingSlash: true, images: { unoptimized: true }, env: { NEXT_PUBLIC_NUQTA_APP: "1" } }
   : {
     async headers() {
       return [
