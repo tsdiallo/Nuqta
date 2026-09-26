@@ -6820,31 +6820,33 @@
                 },
                 {
                   "id": "n12u4l1e3",
+                  "coran": "1:6",
                   "type": "lecture",
                   "consigne": "Lis la phrase (p.102 du PDF).",
-                  "question": "Comment se lit اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ?",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "ihdinâ S-SirâTa l-moustaqîma",
                     "ihdinâSirâTa",
                     "ihdinâ S-SirâT l-moustaqîma"
                   ],
                   "reponse": "ihdinâ S-SirâTa l-moustaqîma",
-                  "explication": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ = « guide-nous dans le droit chemin » (al-FâtiHah).",
-                  "arabe": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ"
+                  "explication": "Verset 1:6 : ihdinâ S-SirâTa l-moustaqîma. Sens (traduction Hamidullah) : Guide-nous dans le droit chemin,",
+                  "arabe": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ"
                 },
                 {
                   "id": "n12u4l1e4",
+                  "coran": "112:1",
                   "type": "lecture",
                   "consigne": "Lis la phrase.",
-                  "question": "Comment se lit قُلْ هُوَ اللهُ أَحَدٌ ?",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "qoul houwa llâhou aHadoun",
                     "qoul houwa allâhou aHadoun",
                     "qoul houwa llâhou aHad"
                   ],
                   "reponse": "qoul houwa llâhou aHadoun",
-                  "explication": "قُلْ هُوَ اللهُ أَحَدٌ = « Dis : Il est Allah, Unique » (al-IkhlâS).",
-                  "arabe": "قُلْ هُوَ اللهُ أَحَدٌ"
+                  "explication": "Verset 112:1 : qoul houwa llâhou aHadoun. Sens (traduction Hamidullah) : Dis: «Il est Allah, Unique.",
+                  "arabe": "قُلْ هُوَ ٱللَّهُ أَحَدٌ"
                 }
               ]
             }
@@ -6887,80 +6889,86 @@
               "exercices": [
                 {
                   "id": "n13u1l1e1",
+                  "coran": "1:1",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "bismi llâhi r-raHmâni r-raHîm"
                   ],
                   "reponse": "bismi llâhi r-raHmâni r-raHîm",
-                  "explication": "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ = bismi llâhi r-raHmâni r-raHîm (« Au nom d'Allah le Tout Miséricordieux »).",
-                  "arabe": "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
+                  "explication": "Verset 1:1 : bismi llâhi r-raHmâni r-raHîm. Sens (traduction Hamidullah) : Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.",
+                  "arabe": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
                   "francais": "bismi llâhi r-raHmâni r-raHîm"
                 },
                 {
                   "id": "n13u1l1e2",
+                  "coran": "1:2",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "al-Hamdou lillâhi rabbi l-`âlamîn"
                   ],
                   "reponse": "al-Hamdou lillâhi rabbi l-`âlamîn",
-                  "explication": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ = al-Hamdou lillâhi rabbi l-`âlamîn (« Louange à Allah, Seigneur des mondes »).",
-                  "arabe": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+                  "explication": "Verset 1:2 : al-Hamdou lillâhi rabbi l-`âlamîn. Sens (traduction Hamidullah) : Louange à Allah, Seigneur de l'univers.",
+                  "arabe": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
                   "francais": "al-Hamdou lillâhi rabbi l-`âlamîn"
                 },
                 {
                   "id": "n13u1l1e3",
+                  "coran": "1:3",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "ar-raHmâni r-raHîm"
                   ],
                   "reponse": "ar-raHmâni r-raHîm",
-                  "explication": "الرَّحْمَنِ الرَّحِيمِ = ar-raHmâni r-raHîm (« Le Tout Miséricordieux, le Très Miséricordieux »).",
-                  "arabe": "الرَّحْمَنِ الرَّحِيمِ",
+                  "explication": "Verset 1:3 : ar-raHmâni r-raHîm. Sens (traduction Hamidullah) : Le Tout Miséricordieux, le Très Miséricordieux,",
+                  "arabe": "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
                   "francais": "ar-raHmâni r-raHîm"
                 },
                 {
                   "id": "n13u1l1e4",
+                  "coran": "1:4",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "mâliki yawmi d-dîn"
                   ],
                   "reponse": "mâliki yawmi d-dîn",
-                  "explication": "مَالِكِ يَوْمِ الدِّينِ = mâliki yawmi d-dîn (« Maître du Jour de la rétribution »).",
-                  "arabe": "مَالِكِ يَوْمِ الدِّينِ",
+                  "explication": "Verset 1:4 : mâliki yawmi d-dîn. Sens (traduction Hamidullah) : Maître du Jour de la rétribution.",
+                  "arabe": "مَٰلِكِ يَوْمِ ٱلدِّينِ",
                   "francais": "mâliki yawmi d-dîn"
                 },
                 {
                   "id": "n13u1l1e5",
+                  "coran": "1:5",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "iyyâka na`boudou wa iyyâka nasta`în"
                   ],
                   "reponse": "iyyâka na`boudou wa iyyâka nasta`în",
-                  "explication": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ = iyyâka na`boudou wa iyyâka nasta`în (« C'est Toi que nous adorons, Toi dont nous implorons secours »).",
-                  "arabe": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+                  "explication": "Verset 1:5 : iyyâka na`boudou wa iyyâka nasta`în. Sens (traduction Hamidullah) : C'est Toi [Seul] que nous adorons, et c'est Toi [Seul] dont nous implorons secours.",
+                  "arabe": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
                   "francais": "iyyâka na`boudou wa iyyâka nasta`în"
                 },
                 {
                   "id": "n13u1l1e6",
+                  "coran": "1:6",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "ihdinâ S-SirâTa l-moustaqîma"
                   ],
                   "reponse": "ihdinâ S-SirâTa l-moustaqîma",
-                  "explication": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ = ihdinâ S-SirâTa l-moustaqîma (« Guide-nous dans le droit chemin »).",
-                  "arabe": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+                  "explication": "Verset 1:6 : ihdinâ S-SirâTa l-moustaqîma. Sens (traduction Hamidullah) : Guide-nous dans le droit chemin,",
+                  "arabe": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
                   "francais": "ihdinâ S-SirâTa l-moustaqîma"
                 }
               ]
@@ -6978,54 +6986,58 @@
               "exercices": [
                 {
                   "id": "n13u2l1e1",
+                  "coran": "112:1",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "qoul houwa llâhou aHad"
                   ],
                   "reponse": "qoul houwa llâhou aHad",
-                  "explication": "قُلْ هُوَ اللهُ أَحَدٌ = qoul houwa llâhou aHad (« Dis : Il est Allah, Unique »).",
-                  "arabe": "قُلْ هُوَ اللهُ أَحَدٌ",
+                  "explication": "Verset 112:1 : qoul houwa llâhou aHad. Sens (traduction Hamidullah) : Dis: «Il est Allah, Unique.",
+                  "arabe": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
                   "francais": "qoul houwa llâhou aHad"
                 },
                 {
                   "id": "n13u2l1e2",
+                  "coran": "112:2",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "allâhou S-Samad"
                   ],
                   "reponse": "allâhou S-Samad",
-                  "explication": "اللهُ الصَّمَدُ = allâhou S-Samad (« Allah, le Seul à être imploré »).",
-                  "arabe": "اللهُ الصَّمَدُ",
+                  "explication": "Verset 112:2 : allâhou S-Samad. Sens (traduction Hamidullah) : Allah, Le Seul à être imploré pour ce que nous désirons.",
+                  "arabe": "ٱللَّهُ ٱلصَّمَدُ",
                   "francais": "allâhou S-Samad"
                 },
                 {
                   "id": "n13u2l1e3",
+                  "coran": "112:3",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "lam yalid wa lam yoûlad"
                   ],
                   "reponse": "lam yalid wa lam yoûlad",
-                  "explication": "لَمْ يَلِدْ وَلَمْ يُولَدْ = lam yalid wa lam yoûlad (« Il n'a pas engendré et n'a pas été engendré »).",
+                  "explication": "Verset 112:3 : lam yalid wa lam yoûlad. Sens (traduction Hamidullah) : Il n'a jamais engendré, n'a pas été engendré non plus.",
                   "arabe": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
                   "francais": "lam yalid wa lam yoûlad"
                 },
                 {
                   "id": "n13u2l1e4",
+                  "coran": "112:4",
                   "type": "lecture",
-                  "consigne": "Lis le mot vocalisé et choisis sa translittération.",
-                  "question": "Comment se lit ce mot ?",
+                  "consigne": "Lis le verset et choisis sa translittération.",
+                  "question": "Comment se lit ce verset ?",
                   "propositions": [
                     "wa lam yakoun lahou koufouwan aHad"
                   ],
                   "reponse": "wa lam yakoun lahou koufouwan aHad",
-                  "explication": "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ = wa lam yakoun lahou koufouwan aHad (« Et nul n'est égal à Lui »).",
-                  "arabe": "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+                  "explication": "Verset 112:4 : wa lam yakoun lahou koufouwan aHad. Sens (traduction Hamidullah) : Et nul n'est égal à Lui».",
+                  "arabe": "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",
                   "francais": "wa lam yakoun lahou koufouwan aHad"
                 }
               ]
