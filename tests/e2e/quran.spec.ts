@@ -233,6 +233,47 @@ test("translations are compared, verses annotated and collected, and goals follo
   await expect(page.getByRole("region", { name: "Objectifs Coran" })).toContainText("5 versets par jour");
 });
 
+test("the search finds verses by a French or Arabic word, with or without vowels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  await page.goto("/coran");
+  const search = page.getByRole("searchbox", { name: "Chercher une sourate ou un verset" });
+  const results = page.getByRole("list", { name: "Résultats de la recherche" });
+
+  await search.fill("somnolence sommeil");
+  await expect(results.getByRole("listitem")).toHaveCount(1);
+  await expect(results).toContainText("Al-Baqarah · 2:255");
+  expect(await seriousViolations(page)).toEqual([]);
+
+  await search.fill("الصلاة");
+  await expect(results.getByRole("link", { name: /Al-Baqarah · 2:3/ })).toBeVisible();
+  const count = await page.getByRole("region", { name: "Versets trouvés" }).getByText(/^\d+ versets/).textContent();
+  await search.fill("الصَّلَاةَ");
+  await expect(page.getByRole("region", { name: "Versets trouvés" }).getByText(/^\d+ versets/)).toHaveText(count!);
+  await expect(page.getByRole("button", { name: /Afficher plus/ })).toBeVisible();
+
+  await results.getByRole("link", { name: /Al-Baqarah · 2:3/ }).click();
+  await expect(page).toHaveURL(/\/coran\/2#v3$/);
+  await expect(page.locator("li#v3")).toBeInViewport();
+});
+
+test("the home shows where to resume, this week's study and the verses heard", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  await seedProgress(page, {
+    profile: { firstName: null, onboardingSeen: true },
+    study: { seconds: { [today]: 720 } },
+    quran: { lastRead: { surah: 18, verse: 10 }, reading: { verses: ["18:1", "18:2", "18:3"], days: { [today]: 3 }, today: { day: today, verses: ["18:1", "18:2", "18:3"] } } },
+  });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Reprendre la lecture Al-Kahf · verset 10/ })).toHaveAttribute("href", "/coran/18#v10");
+  const week = page.getByRole("region", { name: "Cette semaine" });
+  await expect(week).toContainText("12 min");
+  await expect(week).toContainText("3versets du Coran écoutés ou écrits cette semaine");
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
 test("a downloaded surah is recited offline, verse after verse, from the device", async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });

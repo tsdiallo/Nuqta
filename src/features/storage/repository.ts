@@ -101,6 +101,9 @@ function migrateLearningState(value: unknown): LearningState | null {
       frozenDays: parseOr(z.array(dayKey), activity.frozenDays, fallback.activity.frozenDays),
       freezes: parseOr(z.number().int().min(0).max(MAX_FREEZES), activity.freezes, fallback.activity.freezes),
     },
+    study: {
+      seconds: Object.fromEntries(Object.entries(parseRecord(z.number().nonnegative().max(86_400), (candidate.study as Record<string, unknown> | undefined)?.seconds)).filter(([key]) => DAY_KEY_PATTERN.test(key))),
+    },
     quran: {
       lastRead: parseOr(z.object({ surah: z.number().int().min(1).max(114), verse: z.number().int().positive() }).nullable(), quran.lastRead, fallback.quran.lastRead),
       translation: parseOr(z.boolean(), quran.translation, fallback.quran.translation),

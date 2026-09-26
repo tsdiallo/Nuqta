@@ -5,6 +5,7 @@ import { applySessionRewards, emptyLearningState, recordLessonCompletion, record
 import { recordActivity, REVIEW_XP } from "@/features/progress/activity";
 import { createLearningRepository, type LearningRepository } from "@/features/storage/repository";
 import { newId, recordReading } from "@/features/quran/goals";
+import { recordStudy } from "@/features/progress/study-time";
 import type { LearningState, LetterSkill, QuranGoal, SkillSummary, StorageMode } from "@/features/storage/types";
 
 type SessionInput = { score: number; contentIds: string[]; xp: number; bestCombo: number; skills: Partial<Record<LetterSkill, SkillSummary>> };
@@ -26,6 +27,7 @@ type LearningStore = {
   toggleBookmark(verseKey: string): Promise<void>;
   markVerseWritten(verseKey: string): Promise<void>;
   recordVerseRead(verseKey: string, now?: Date): Promise<void>;
+  addStudyTime(seconds: number, now?: Date): Promise<void>;
   setNote(noteKey: string, text: string): Promise<void>;
   createCollection(name: string, verseKey?: string): Promise<string | null>;
   toggleCollectionVerse(collectionId: string, verseKey: string): Promise<void>;
@@ -89,6 +91,14 @@ export function createLearningStore(repository: LearningRepository) {
       const quran = get().learning.quran;
       const reading = recordReading(quran.reading, verseKey, new Date());
       if (!quran.written.includes(verseKey) || reading !== quran.reading) await get().updateQuran({ written: quran.written.includes(verseKey) ? quran.written : [...quran.written, verseKey], reading });
+    },
+    async addStudyTime(seconds, now = new Date()) {
+      if (!get().hydrated) await get().hydrate();
+      if (seconds <= 0) return;
+      const learning = get().learning;
+      const next = { ...learning, study: { seconds: recordStudy(learning.study.seconds, seconds, now) } };
+      set({ learning: next });
+      set({ storageMode: await repository.save(next) });
     },
     async recordVerseRead(verseKey, now = new Date()) {
       if (!get().hydrated) await get().hydrate();

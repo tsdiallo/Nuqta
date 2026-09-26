@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock3, CloudOff, Dumbbell, Flame, Play, Snowflake } from "lucide-react";
+import { ArrowRight, BookOpen, Clock3, CloudOff, Dumbbell, Flame, Hourglass, Play, Snowflake } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import type { Level } from "@/features/curriculum/schema";
 import { MixedText } from "@/components/arabic/mixed-text";
@@ -13,6 +13,8 @@ import { TiltCard } from "@/components/ui/tilt-card";
 import { formatUntil, summarizeReviews } from "@/features/srs/review-summary";
 import { getStreak, getTodayXp } from "./activity";
 import { QuranGoalsSummary, type GoalSurah } from "@/components/quran/quran-goals";
+import { formatStudyTime, weekStudy } from "./study-time";
+import { addDays, dayKey } from "./activity";
 import { getNextLessonId, getOverallMastery } from "./model";
 
 function findLessonTitle(levels: Level[], lessonId: string | undefined): string | undefined {
@@ -63,6 +65,14 @@ export function HomeDashboard({ levels, surahs = [] }: { levels: Level[]; surahs
         </Link>
       </TiltCard>
 
+      {lastRead && (
+        <Link href={`/coran/${lastRead.surah}#v${lastRead.verse}`} className="glass mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] px-5 transition hover:-translate-y-0.5 animate-rise" style={{ ["--delay" as string]: "180ms" }}>
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mastery/15 text-mastery"><BookOpen size={21} aria-hidden /></span>
+          <span className="min-w-0 flex-1"><strong className="block font-serif text-lg">Reprendre la lecture</strong><span className="mt-1 block text-sm text-muted">{surahs[lastRead.surah - 1]?.name ?? `Sourate ${lastRead.surah}`} · verset {lastRead.verse}</span></span>
+          <ArrowRight aria-hidden />
+        </Link>
+      )}
+
       {hydrated && Object.keys(learning.mastery).length > 0 && (
         <Link href="/entrainement" className="glass mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] px-5 transition hover:-translate-y-0.5 animate-rise" style={{ ["--delay" as string]: "200ms" }}>
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mastery/15 text-mastery"><Dumbbell size={21} /></span>
@@ -71,6 +81,7 @@ export function HomeDashboard({ levels, surahs = [] }: { levels: Level[]; surahs
         </Link>
       )}
 
+      {hydrated && <WeekSummary />}
       <QuranGoalsSummary surahs={surahs} />
 
       <section aria-labelledby="explore-title" className="mt-9">
@@ -138,14 +149,40 @@ function NextReview() {
   const cards = useLearningStore((state) => state.learning.srsCards);
   const [now] = useState(() => new Date());
   const { due, nextDue } = summarizeReviews(Object.values(cards), now);
+  const dueVerses = summarizeReviews(Object.values(cards).filter((card) => card.contentType === "verse"), now).due;
   const title = due > 0 ? `${due} carte${due > 1 ? "s" : ""} à réviser` : nextDue ? `Prochaine carte ${formatUntil(nextDue, now)}` : "Aucune carte pour l’instant";
-  const detail = due > 0 ? "Quelques minutes suffiront." : nextDue ? "Vous êtes à jour." : "Vos erreurs reviendront ici au bon moment.";
+  const detail = due > 0 ? (dueVerses > 0 ? `Dont ${dueVerses} verset${dueVerses > 1 ? "s" : ""} du Coran. Quelques minutes suffiront.` : "Quelques minutes suffiront.") : nextDue ? "Vous êtes à jour." : "Vos erreurs reviendront ici au bon moment.";
   const content = <><span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface"><Clock3 size={22} /></span><div className="min-w-0 flex-1"><strong>{title}</strong><p className="mt-1 text-sm text-muted">{detail}</p></div>{due > 0 && <ArrowRight aria-hidden />}</>;
 
   return (
     <section className="mt-9">
       <h2 className="font-serif text-xl font-bold">Prochaine révision</h2>
       {due > 0 ? <Link href="/revisions" className="glass mt-4 flex items-center gap-4 rounded-[1.35rem] p-4">{content}</Link> : <div className="glass mt-4 flex items-center gap-4 rounded-[1.35rem] p-4">{content}</div>}
+    </section>
+  );
+}
+
+// This week (from Monday): time spent studying and Quran verses heard to the end or written.
+function WeekSummary() {
+  const seconds = useLearningStore((state) => state.learning.study.seconds);
+  const reading = useLearningStore((state) => state.learning.quran.reading);
+  const [now] = useState(() => new Date());
+  const week = weekStudy(seconds, now);
+  const monday = addDays(dayKey(now), -((now.getDay() + 6) % 7));
+  const verses = Object.entries(reading.days).reduce((sum, [day, count]) => (day >= monday ? sum + count : sum), 0);
+  return (
+    <section aria-label="Cette semaine" className="mt-4 grid grid-cols-2 gap-3 animate-rise" style={{ ["--delay" as string]: "220ms" }}>
+      <div className="glass relative rounded-[1.35rem] p-4">
+        <InfoTip label="Temps d’étude" className="absolute right-1.5 top-1.5">Le temps passé dans les leçons, les révisions, l’écriture et le lecteur du Coran depuis lundi, quand l’appli est ouverte et que vous l’utilisez.</InfoTip>
+        <Hourglass size={20} className="text-mastery" aria-hidden />
+        <strong className="mt-1 block font-serif text-2xl">{formatStudyTime(week.seconds)}</strong>
+        <p className="mt-1 text-xs leading-4 text-muted">d’étude cette semaine{week.days > 0 ? ` · ${week.days} jour${week.days > 1 ? "s" : ""}` : ""}</p>
+      </div>
+      <Link href="/coran" className="glass relative block rounded-[1.35rem] p-4">
+        <BookOpen size={20} className="text-mastery" aria-hidden />
+        <strong className="mt-1 block font-serif text-2xl">{verses}</strong>
+        <p className="mt-1 text-xs leading-4 text-muted">verset{verses > 1 ? "s" : ""} du Coran écouté{verses > 1 ? "s" : ""} ou écrit{verses > 1 ? "s" : ""} cette semaine</p>
+      </Link>
     </section>
   );
 }

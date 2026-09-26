@@ -94,6 +94,8 @@ export type LearningStateV3 = {
   gamification: GamificationState;
   activity: ActivityState;
   quran: QuranState;
+  // Seconds of active study per local day (YYYY-MM-DD), for « temps d’étude cette semaine ».
+  study: { seconds: Record<string, number> };
 };
 
 export type LearningState = LearningStateV3;

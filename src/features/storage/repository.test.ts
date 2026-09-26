@@ -139,6 +139,11 @@ describe("learning repository", () => {
     expect((await read({ translations: ["inconnue"] })).translations).toEqual(["hamidullah"]);
   });
 
+  it("keeps the study time per day and drops malformed days", async () => {
+    const repo = createLearningRepository({ get: async () => ({ version: 3, study: { seconds: { "2026-09-25": 600, lundi: 5, "2026-09-26": -3 } } }), set: async () => {}, del: async () => {} });
+    expect((await repo.load()).state.study).toEqual({ seconds: { "2026-09-25": 600 } });
+  });
+
   it("backs up unreadable data before it can be overwritten", async () => {
     const data = new Map<string, unknown>([["nuqta:learning-state:v1", { version: 4, lessonProgress: { future: true } }]]);
     const repo = createLearningRepository({ get: async (key) => data.get(key), set: async (key, value) => { data.set(key, value); }, del: async (key) => { data.delete(key); } });
