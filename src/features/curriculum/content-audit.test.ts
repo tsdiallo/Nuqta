@@ -33,7 +33,8 @@ describe("audited curriculum content", () => {
     expect(JSON.stringify(wasl)).not.toContain("اَلْحَمْدُ");
     expect(JSON.stringify(wasl)).not.toContain("اَللَّهُمَّ");
 
-    const mustaqim = [...index.exercises.values()].filter((exercise) => JSON.stringify(exercise).includes("الْمُسْتَقِيمَ"));
+    // Verse 1:6 is the imported text (ٱلْمُسْتَقِيمَ); its transliteration keeps the final a.
+    const mustaqim = [...index.exercises.values()].filter((exercise) => exercise.coran === "1:6");
     expect(mustaqim).not.toHaveLength(0);
     expect(JSON.stringify(mustaqim)).not.toMatch(/l-moustaqîm(?!a)/);
   });

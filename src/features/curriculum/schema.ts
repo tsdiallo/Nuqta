@@ -21,6 +21,8 @@ export const exerciseSchema = z.object({
   reponses: z.unknown().optional(),
   explication: z.string().optional(),
   arabe: z.string().optional(),
+  // A Quranic verse (« 1:2 »): its Arabic is then the imported text (scripts/sync-curriculum-quran.mjs).
+  coran: z.string().regex(/^\d{1,3}:\d{1,3}$/).optional(),
   francais: z.string().optional(),
   audio: z.string().optional(),
 }).passthrough();

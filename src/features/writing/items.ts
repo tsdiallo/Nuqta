@@ -18,7 +18,8 @@ export function collectWritingItems(levels: readonly Level[]): WritingItem[] {
   for (const level of levels) for (const unit of level.unites) for (const lesson of unit.lecons) {
     for (const letter of lesson.lettres) letter.exemples.forEach((example, index) => add({ id: `${letter.id}:exemple:${index}`, ar: example.ar, hint: example.fr, lessonId: lesson.id }));
     for (const exercise of lesson.exercices) {
-      if (exercise.type === "lecture" && exercise.arabe) add({ id: exercise.id, ar: exercise.arabe, hint: typeof exercise.reponse === "string" ? exercise.reponse : "", lessonId: lesson.id });
+      // Verses are written on « Apprendre à écrire le Coran », with the mushaf spelling.
+      if (exercise.type === "lecture" && exercise.arabe && !exercise.coran) add({ id: exercise.id, ar: exercise.arabe, hint: typeof exercise.reponse === "string" ? exercise.reponse : "", lessonId: lesson.id });
     }
   }
   return items;
