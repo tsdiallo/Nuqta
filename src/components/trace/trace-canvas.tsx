@@ -143,7 +143,7 @@ export function TraceCanvas({ reference = NO_REFERENCE, targetGlyph, hideGuide =
 
   return (
     <div>
-      <div className="relative aspect-square overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-inner">
+      <div className="relative aspect-square overflow-hidden rounded-[1.5rem] glass shadow-inner">
         <canvas
           ref={canvasRef}
           aria-label="Zone de tracé"

@@ -165,7 +165,12 @@ html { background: var(--paper); }
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* Two soft glows (saffron, teal) behind every page, fixed while scrolling. */
+  background:
+    radial-gradient(900px 520px at 110% -8%, color-mix(in srgb, var(--saffron) 16%, transparent), transparent 62%),
+    radial-gradient(760px 480px at -20% 18%, color-mix(in srgb, var(--mastery) 13%, transparent), transparent 60%),
+    var(--paper);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -175,11 +180,110 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .text-saffron { color: var(--saffron-ink); }
 
+/* ——— Design system: surfaces, 3D buttons and motion ——— */
+
+/* A frosted card that lets the page glows through. */
+.glass {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, white 40%, transparent) inset, 0 18px 40px -24px rgb(8 46 74 / 0.35);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* Pressable 3D buttons: a lit face over a thicker edge that sinks on press. */
+.btn-3d {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+}
+.btn-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  z-index: -1;
+  pointer-events: none;
+}
+.btn-3d:hover::after { animation: shine 0.9s ease; }
+.btn-3d:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 78%, white), var(--primary));
+  color: var(--on-primary);
+  box-shadow: 0 4px 0 var(--ink-shadow), 0 14px 24px -14px rgb(8 46 74 / 0.6);
+}
+.btn-accent {
+  background: linear-gradient(180deg, #f7c667, var(--saffron));
+  color: #1d1300;
+  box-shadow: 0 4px 0 var(--saffron-shadow), 0 14px 24px -14px rgb(168 117 26 / 0.7);
+}
+.btn-success {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mastery) 75%, white), var(--mastery));
+  color: #fff;
+  box-shadow: 0 4px 0 var(--mastery-shadow), 0 14px 24px -14px rgb(23 102 93 / 0.7);
+}
+.btn-soft {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+}
+
+/* A card that leans toward the pointer (see TiltCard). */
+.tilt {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+}
+.tilt > .tilt-pop { transform: translateZ(28px); }
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(-1.5deg); }
+}
+@keyframes spin-y {
+  0%, 100% { transform: rotateY(-18deg) rotateX(8deg); }
+  50% { transform: rotateY(18deg) rotateX(-4deg); }
+}
+@keyframes shine {
+  to { transform: translateX(360%) skewX(-20deg); }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.animate-rise { animation: rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--delay, 0ms); }
+.animate-float { animation: float 6s ease-in-out infinite; animation-delay: var(--delay, 0ms); }
+.animate-spin-y { animation: spin-y 7s ease-in-out infinite; transform-style: preserve-3d; }
+.animate-pop { animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* The learner's « Animations réduites » choice in the profile. */
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  /* No entrance delay either: content shows at once. */
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+:root[data-motion="reduced"] .tilt { transform: none !important; }
+
+/* Illustrations are rendered on cream: a little dimmer on the dark theme. */
+:root[data-theme="dark"] .dark-dim { filter: brightness(0.86) saturate(0.95); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dark-dim { filter: brightness(0.86) saturate(0.95); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .tilt { transform: none !important; }
 }

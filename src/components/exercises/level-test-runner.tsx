@@ -21,7 +21,7 @@ export function LevelTestRunner({ level }: { level: Level }) {
       <h2 className="mt-7 font-serif text-3xl font-bold">{result.passed ? "Niveau maîtrisé" : "Presque !"}</h2>
       <p className="mx-auto mt-3 max-w-xs leading-6 text-muted">{result.passed ? "Le niveau suivant est maintenant disponible." : "Révisez les notions signalées, puis retentez le test à votre rythme."}</p>
       {result.weakTags.length > 0 && <p className="mt-4 text-sm text-muted">{result.weakTags.length} notion(s) à renforcer</p>}
-      <Link href={result.passed ? "/parcours" : "/revisions"} className="mt-8 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-primary px-5 font-semibold text-on-primary">{result.passed ? "Continuer le parcours" : "Réviser mes erreurs"}</Link>
+      <Link href={result.passed ? "/parcours" : "/revisions"} className="btn-3d btn-primary mt-8 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-primary px-5 font-semibold text-on-primary">{result.passed ? "Continuer le parcours" : "Réviser mes erreurs"}</Link>
     </section>
   );
 

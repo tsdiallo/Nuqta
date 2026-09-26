@@ -37,20 +37,20 @@ export function FeedbackComposer({ page = "/profil", version, copyText = (text) 
         setCopyStatus(null);
       }}>
         <label className="grid gap-2 text-sm font-semibold">Catégorie
-          <select value={category} onChange={(event) => { setCategory(event.target.value as FeedbackCategory); setPrepared(null); }} className="min-h-12 rounded-xl border border-line bg-surface px-3 text-base font-normal">
+          <select value={category} onChange={(event) => { setCategory(event.target.value as FeedbackCategory); setPrepared(null); }} className="min-h-12 rounded-xl glass px-3 text-base font-normal">
             {feedbackCategories.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
         <label className="grid gap-2 text-sm font-semibold">Message
-          <textarea required aria-describedby={messageError ? "feedback-message-error" : undefined} maxLength={2000} rows={6} value={message} onChange={(event) => { setMessage(event.target.value); setPrepared(null); setMessageError(null); }} className="rounded-xl border border-line bg-surface p-3 text-base font-normal leading-6" />
+          <textarea required aria-describedby={messageError ? "feedback-message-error" : undefined} maxLength={2000} rows={6} value={message} onChange={(event) => { setMessage(event.target.value); setPrepared(null); setMessageError(null); }} className="rounded-xl glass p-3 text-base font-normal leading-6" />
         </label>
         {messageError && <p id="feedback-message-error" role="alert" className="text-sm font-semibold text-danger">{messageError}</p>}
         <label className="grid gap-2 text-sm font-semibold">Adresse de réponse <span className="font-normal text-muted">(facultative)</span>
-          <input type="email" value={replyTo} onChange={(event) => { setReplyTo(event.target.value); setPrepared(null); }} className="min-h-12 rounded-xl border border-line bg-surface px-3 text-base font-normal" />
+          <input type="email" value={replyTo} onChange={(event) => { setReplyTo(event.target.value); setPrepared(null); }} className="min-h-12 rounded-xl glass px-3 text-base font-normal" />
         </label>
-        <button type="submit" className="min-h-14 rounded-2xl bg-primary font-semibold text-on-primary">Préparer l’e-mail</button>
+        <button type="submit" className="btn-3d btn-primary min-h-14 rounded-2xl bg-primary font-semibold text-on-primary">Préparer l’e-mail</button>
       </form>
-      {prepared && <div className="mt-5 rounded-2xl border border-line bg-surface p-4">
+      {prepared && <div className="mt-5 rounded-2xl glass p-4">
         <p className="text-sm leading-6 text-muted">Vérifiez le message dans votre application de messagerie, puis envoyez-le.</p>
         <p className="mt-3 rounded-xl bg-paper p-3 text-sm">{message.trim()}</p>
         <div className="mt-4 grid gap-3">

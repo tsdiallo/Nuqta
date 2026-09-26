@@ -16,7 +16,7 @@ export function ChoiceExercise({ exercise, onAnswer, disabled, choices = exercis
       <MixedText as="h2" className="mt-5 font-serif text-2xl font-bold leading-tight">{exercise.question}</MixedText>
       {choices.length ? (
         <div className="mt-7 grid gap-3">
-          {choices.map((choice) => <button key={choice} type="button" disabled={disabled} onClick={() => onAnswer(choice)} className="min-h-14 rounded-2xl border border-line bg-surface px-4 text-left font-semibold text-ink shadow-sm transition active:scale-[0.99] disabled:opacity-60"><MixedText className="text-xl">{choice}</MixedText></button>)}
+          {choices.map((choice) => <button key={choice} type="button" disabled={disabled} onClick={() => onAnswer(choice)} className="min-h-14 rounded-2xl glass px-4 text-left font-semibold text-ink shadow-sm transition active:scale-[0.99] disabled:opacity-60"><MixedText className="text-xl">{choice}</MixedText></button>)}
         </div>
       ) : <UnavailableExercise onSkip={() => onAnswer({ skipped: true })} />}
     </div>
@@ -24,5 +24,5 @@ export function ChoiceExercise({ exercise, onAnswer, disabled, choices = exercis
 }
 
 function UnavailableExercise({ onSkip }: { onSkip(): void }) {
-  return <div className="mt-7 rounded-2xl border border-line bg-surface p-5"><p className="text-sm text-muted">Cet exercice ne contient pas encore de choix exploitables et ne sera pas noté.</p><button type="button" onClick={onSkip} className="mt-4 min-h-12 font-semibold text-ink underline">Continuer sans notation</button></div>;
+  return <div className="mt-7 rounded-2xl glass p-5"><p className="text-sm text-muted">Cet exercice ne contient pas encore de choix exploitables et ne sera pas noté.</p><button type="button" onClick={onSkip} className="mt-4 min-h-12 font-semibold text-ink underline">Continuer sans notation</button></div>;
 }

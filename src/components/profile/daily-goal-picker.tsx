@@ -7,7 +7,7 @@ const LABELS: Record<DailyGoal, string> = { 10: "Détendu", 20: "Régulier", 30:
 
 export function DailyGoalPicker({ goal, onChange }: { goal: DailyGoal; onChange(goal: DailyGoal): void }) {
   return (
-    <fieldset className="mt-5 rounded-2xl border border-line bg-surface p-4">
+    <fieldset className="mt-5 rounded-2xl glass p-4">
       <legend className="px-1 text-sm font-semibold">Objectif du jour</legend>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {DAILY_GOALS.map((value) => (

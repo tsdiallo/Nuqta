@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, Crown, LockKeyhole, Play } from "lucide-react";
 import type { Level } from "@/features/curriculum/schema";
 import { MixedText } from "@/components/arabic/mixed-text";
+import { InfoTip } from "@/components/ui/info-tip";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { buildLessonPath, pathOffset, type LessonNode, type LevelPathModel } from "./lesson-path";
 
@@ -18,11 +19,11 @@ export function LessonPath({ levelId, path }: { levelId: string; path: LevelPath
   const ratio = path.total ? path.completed / path.total : 0;
   return (
     <div className="mt-7">
-      <div className="flex items-center justify-between text-xs font-semibold text-muted"><span>{path.completed}/{path.total} leçons terminées</span><span>{Math.round(ratio * 100)} %</span></div>
+      <div className="flex items-center justify-between text-xs font-semibold text-muted"><span>{path.completed}/{path.total} leçons terminées</span><span className="flex items-center gap-1">{Math.round(ratio * 100)} %<InfoTip label="Le chemin des leçons"><span className="block">La pastille <strong>jaune</strong> est la leçon à faire maintenant ; les <strong>vertes</strong> sont terminées et restent ouvertes pour réviser.</span><span className="mt-1 block">Les leçons grises s’ouvrent une à une. Tout en bas, le test de passage (80 %) donne une couronne et ouvre le niveau suivant.</span></InfoTip></span></div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-line/70"><div className="h-full rounded-full bg-mastery" style={{ width: `${ratio * 100}%` }} /></div>
       {path.units.map((unit, index) => (
         <section key={unit.id} aria-labelledby={`unit-title-${unit.id}`} className="mt-8">
-          <div className="rounded-[1.35rem] bg-primary px-5 py-4 text-on-primary">
+          <div className="btn-primary rounded-[1.35rem] px-5 py-4">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-on-primary/70">Unité {index + 1}</p>
             <h2 id={`unit-title-${unit.id}`} className="mt-1 font-serif text-lg font-bold"><MixedText>{unit.title}</MixedText></h2>
           </div>
@@ -45,7 +46,7 @@ function LessonNodeLink({ lesson }: { lesson: LessonNode }) {
   const label = `Leçon ${lesson.position} : ${lesson.title}, ${STATUS_LABEL[lesson.status]}`;
   const content = (
     <>
-      {lesson.status === "current" && <span aria-hidden className="mb-2 rounded-xl border border-line bg-surface px-3 py-1 text-xs font-bold text-ink shadow-sm">Commencer</span>}
+      {lesson.status === "current" && <span aria-hidden className="mb-2 rounded-xl glass px-3 py-1 text-xs font-bold text-ink shadow-sm">Commencer</span>}
       <span aria-hidden className={`relative grid size-[4.25rem] place-items-center rounded-full transition group-active:translate-y-1 group-active:shadow-none ${circle}`}>
         {lesson.status === "current" && <span className="absolute -inset-1.5 rounded-full border-4 border-saffron/40 motion-safe:animate-pulse" />}
         {lesson.status === "done" ? <Check size={28} strokeWidth={3} /> : lesson.status === "current" ? <Play size={26} fill="currentColor" /> : <LockKeyhole size={22} />}

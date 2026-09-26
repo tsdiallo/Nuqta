@@ -15,6 +15,7 @@ La progression est **locale** : elle est enregistrée dans IndexedDB sur l’app
 - Coran : les 114 sourates dans l’ordre, verset par verset, avec la récitation de Mishary Alafasy (lecture continue, répétition, vitesse), l’audio mot par mot en touchant un mot, la traduction de Hamidullah, les couleurs du tajwid avec leur légende, la navigation par sourate et la reprise de la lecture. Le parcours « Apprendre à écrire le Coran » fait écouter, recopier puis écrire de mémoire chaque verset, d’Al-Fatiha aux sourates courtes de la fin puis jusqu’à Al-Baqarah. La récitation d’une sourate peut être téléchargée pour l’écouter sans connexion, et elle continue en arrière-plan (écran verrouillé, autre application) avec ses commandes dans la notification. Chaque verset peut être réécrit (copié ou de mémoire, corrigé mot par mot), mémorisé par masquage progressif, mis en favori ou ajouté aux révisions espacées.
 - Entraînement ciblé sur les lettres les plus fragiles et révisions espacées (FSRS) des erreurs.
 - Rappel quotidien : ajout au calendrier (.ics) partout, notification en arrière-plan là où le navigateur le permet.
+- Interface repensée : logo, illustrations 3D générées, cartes en verre, boutons en relief, animations (désactivables dans le profil), et une aide « ? » ou une introduction « Comment ça marche ? » sur chaque écran.
 - Mode sombre : il suit le réglage de l’appareil, ou se choisit dans le profil (Système, Clair, Sombre).
 - Fonctionnement hors ligne grâce au service worker et au curriculum pré-caché.
 

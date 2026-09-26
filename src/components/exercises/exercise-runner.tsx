@@ -76,7 +76,7 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, on
   const shared = { exercise, onAnswer: answer, disabled: feedback !== null };
   return (
     <div>
-      {onReviewCourse && <button type="button" onClick={onReviewCourse} className="mb-5 min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-semibold">Revoir le cours</button>}
+      {onReviewCourse && <button type="button" onClick={onReviewCourse} className="mb-5 min-h-11 rounded-xl glass px-4 text-sm font-semibold">Revoir le cours</button>}
       <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-mastery transition-[width]" style={{ width: `${progress * 100}%` }} /></div>
       <p className="mt-3 text-right text-xs font-semibold text-muted">{position + 1}/{queue.length}</p>
       <div key={`${exercise.id}:${position}`} className="mt-5">
@@ -85,7 +85,7 @@ export function ExerciseRunner({ exercises, onComplete, retryMistakes = true, on
       {feedback && (
         <div role="status" className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-[430px] border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${feedback.result.correct ? "border-mastery/30 bg-success-soft" : "border-saffron/30 bg-warning-soft"}`}>
           <div className="flex gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-full text-white ${feedback.result.correct ? "bg-mastery" : "bg-saffron"}`}>{feedback.result.correct ? <Check size={20} /> : <X size={20} />}</span><div><strong>{feedback.result.skipped ? "Exercice non noté" : feedback.result.correct ? "Bonne réponse !" : "On reprend ensemble"}</strong>{feedback.explanation && !feedback.result.skipped && <p className="mt-1 text-sm leading-5 text-ink/75">{feedback.explanation}</p>}</div></div>
-          <button type="button" onClick={continueLesson} className="mt-4 min-h-12 w-full rounded-2xl bg-primary font-semibold text-on-primary">Continuer</button>
+          <button type="button" onClick={continueLesson} className="btn-3d btn-primary mt-4 min-h-12 w-full rounded-2xl bg-primary font-semibold text-on-primary">Continuer</button>
         </div>
       )}
     </div>

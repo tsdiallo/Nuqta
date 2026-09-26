@@ -8,6 +8,7 @@ import { nextSpeed } from "@/features/quran/recitation";
 import { MASK_LEVELS, nextMaskLevel, type MaskLevel } from "@/features/quran/memorize";
 import { TajweedLegend } from "./tajweed-legend";
 import { VerseWords } from "./verse-words";
+import { HoverTip, InfoTip } from "@/components/ui/info-tip";
 import type { RecitationState } from "@/features/quran/reciter";
 import { useRecitation } from "./use-recitation";
 import { VerseWriter } from "./verse-writer";
@@ -56,26 +57,27 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   const resumeVerse = state.verse ?? target ?? (settings.lastRead?.surah === surah.n ? settings.lastRead.verse : 1);
 
   return (
-    <div className="pb-24">
+    <div className="pb-32">
+      <ReaderGuide />
       {settings.tajweed && <TajweedLegend />}
       {surah.bismillah && <p dir="rtl" lang="ar" className="mt-6 text-center font-arabic text-[1.7rem] leading-[2.2]">{surah.bismillah}</p>}
       <ol className="mt-4">
         {surah.verses.map((verse) => <VerseItem key={verse.n} surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation} tajweed={settings.tajweed} recitation={state} actions={reciter} />)}
       </ol>
-      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] rounded-xl bg-warning-soft p-3 text-sm shadow">{state.error}</p>}
-      <div role="toolbar" aria-label="Récitation" className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[430px] items-center justify-between gap-1 border-t border-line bg-surface/95 px-3 py-2 backdrop-blur">
-        <button type="button" onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-sm font-semibold text-on-primary">
+      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] rounded-xl bg-warning-soft p-3 text-sm shadow">{state.error}</p>}
+      <div role="toolbar" aria-label="Récitation" className="glass fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[406px] items-center justify-between gap-1 rounded-[1.4rem] px-2 py-1.5">
+        <button type="button" onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="btn-3d btn-primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold">
           {state.playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}{state.playing ? "Pause" : `Lire depuis ${resumeVerse}`}
         </button>
         <div className="flex items-center">
-          <button type="button" aria-pressed={repeat} aria-label="Répéter le verset" onClick={() => setRepeat((value) => !value)} className={`grid size-10 place-items-center rounded-xl ${repeat ? "bg-mastery text-white" : "text-ink"}`}><Repeat1 size={20} aria-hidden /></button>
-          <button type="button" aria-label={`Vitesse ${settings.speed}×`} onClick={() => void updateQuran({ speed: nextSpeed(settings.speed) })} className="inline-flex min-h-10 items-center gap-0.5 whitespace-nowrap rounded-xl px-1 text-sm font-semibold"><Gauge size={18} aria-hidden />{settings.speed}×</button>
-          <button type="button" aria-pressed={settings.tajweed} aria-label="Couleurs du tajwid" onClick={() => void updateQuran({ tajweed: !settings.tajweed })} className={`grid size-10 place-items-center rounded-xl ${settings.tajweed ? "bg-mastery text-white" : "text-ink"}`}><Palette size={20} aria-hidden /></button>
-          <button type="button" aria-label={`Mémoriser : ${MASK_LEVELS[mask]}`} onClick={() => setMask(nextMaskLevel)} className={`grid size-10 place-items-center rounded-xl ${mask > 0 ? "bg-mastery text-white" : "text-ink"}`}><EyeOff size={20} aria-hidden /></button>
-          <button type="button" aria-pressed={settings.translation} aria-label="Traduction" onClick={() => void updateQuran({ translation: !settings.translation })} className={`grid size-10 place-items-center rounded-xl ${settings.translation ? "bg-mastery text-white" : "text-ink"}`}><Languages size={20} aria-hidden /></button>
+          <HoverTip label="Répéter le verset"><button type="button" aria-pressed={repeat} aria-label="Répéter le verset" onClick={() => setRepeat((value) => !value)} className={`grid size-10 place-items-center rounded-xl transition ${repeat ? "bg-mastery text-white" : "text-ink hover:bg-line/50"}`}><Repeat1 size={20} aria-hidden /></button></HoverTip>
+          <HoverTip label="Vitesse de récitation"><button type="button" aria-label={`Vitesse ${settings.speed}×`} onClick={() => void updateQuran({ speed: nextSpeed(settings.speed) })} className="inline-flex min-h-10 items-center gap-0.5 whitespace-nowrap rounded-xl px-1 text-sm font-semibold hover:bg-line/50"><Gauge size={18} aria-hidden />{settings.speed}×</button></HoverTip>
+          <HoverTip label="Couleurs du tajwid"><button type="button" aria-pressed={settings.tajweed} aria-label="Couleurs du tajwid" onClick={() => void updateQuran({ tajweed: !settings.tajweed })} className={`grid size-10 place-items-center rounded-xl transition ${settings.tajweed ? "bg-mastery text-white" : "text-ink hover:bg-line/50"}`}><Palette size={20} aria-hidden /></button></HoverTip>
+          <HoverTip label="Masquer pour mémoriser"><button type="button" aria-label={`Mémoriser : ${MASK_LEVELS[mask]}`} onClick={() => setMask(nextMaskLevel)} className={`grid size-10 place-items-center rounded-xl transition ${mask > 0 ? "bg-mastery text-white" : "text-ink hover:bg-line/50"}`}><EyeOff size={20} aria-hidden /></button></HoverTip>
+          <HoverTip label="Traduction française"><button type="button" aria-pressed={settings.translation} aria-label="Traduction" onClick={() => void updateQuran({ translation: !settings.translation })} className={`grid size-10 place-items-center rounded-xl transition ${settings.translation ? "bg-mastery text-white" : "text-ink hover:bg-line/50"}`}><Languages size={20} aria-hidden /></button></HoverTip>
         </div>
       </div>
-      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-30 mx-auto w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
+      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(9.6rem+env(safe-area-inset-bottom))] z-30 mx-auto w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary shadow-lg">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
     </div>
   );
 }
@@ -110,5 +112,20 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, recitation,
       {translation && !(writing && fromMemory) && <p lang="fr" className="mt-2 text-[0.95rem] leading-6 text-ink/85">{verse.fr}</p>}
       {writing && <VerseWriter words={verse.words} fromMemory={fromMemory} onFromMemoryChange={setFromMemory} onClose={() => setWriting(false)} onCorrect={() => { if (fromMemory) void markVerseWritten(key); }} />}
     </li>
+  );
+}
+
+// What each control of the reader does, for learners who open it for the first time.
+function ReaderGuide() {
+  return (
+    <div className="mt-4 flex items-center gap-2 text-sm text-muted">
+      <InfoTip label="Utiliser la lecture" align="start">
+        <span className="block">▶ lit la sourate verset après verset ; le bouton d’un verset ne lit que lui.</span>
+        <span className="mt-1 block">Touchez un <strong>mot</strong> pour l’entendre seul.</span>
+        <span className="mt-1 block">⭐ met en favori, 📅 ajoute aux révisions, ✏️ fait réécrire le verset.</span>
+        <span className="mt-1 block">En bas : répéter, vitesse, tajwid, masquage pour mémoriser, traduction.</span>
+      </InfoTip>
+      <span>Touchez un mot pour l’entendre, ou ▶ pour la récitation.</span>
+    </div>
   );
 }

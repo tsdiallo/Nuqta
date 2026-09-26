@@ -30,7 +30,7 @@ export function VerseWriter({ words, fromMemory, onFromMemoryChange, onClose, on
   }
 
   return (
-    <section aria-label="Écrire ce verset" className="mt-3 rounded-2xl border border-line bg-surface p-4">
+    <section aria-label="Écrire ce verset" className="mt-3 rounded-2xl glass p-4">
       {(onFromMemoryChange || onClose) && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           {onFromMemoryChange && <label className="flex min-h-10 items-center gap-2"><input type="checkbox" role="switch" checked={fromMemory} onChange={(event) => onFromMemoryChange(event.target.checked)} className="size-5 accent-[var(--mastery)]" />De mémoire</label>}

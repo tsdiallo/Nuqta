@@ -37,7 +37,7 @@ export function SessionResult({ summary, onContinue, onRetry, continueLabel = "C
       </div>
 
       <div className="grid gap-3">
-        <button type="button" onClick={onContinue} className="min-h-12 rounded-2xl bg-primary px-5 font-bold text-on-primary">{continueLabel}</button>
+        <button type="button" onClick={onContinue} className="btn-3d btn-primary min-h-12 rounded-2xl bg-primary px-5 font-bold text-on-primary">{continueLabel}</button>
         <button type="button" onClick={onRetry} className="min-h-12 rounded-2xl border-2 border-ink bg-transparent px-5 font-bold text-ink">Refaire le défi</button>
       </div>
     </section>
