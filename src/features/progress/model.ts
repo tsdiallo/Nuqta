@@ -21,7 +21,7 @@ export function emptyLearningState(): LearningState {
     profile: { firstName: null, onboardingSeen: false },
     gamification: { xp: 0, bestCombo: 0, skills: {} },
     activity: emptyActivity(),
-    quran: { lastRead: null, translation: true, speed: 1, reciter: "alafasy", repeat: 1, fontSize: "m", font: "naskh", follow: true, echo: false, echoPause: "auto", bookmarks: [], tajweed: false, written: [], translations: ["hamidullah"], notes: {}, collections: [], goals: [], reading: { verses: [], days: {}, today: { day: "", verses: [] } } },
+    quran: { lastRead: null, translation: true, speed: 1, reciter: "alafasy", repeat: 1, fontSize: "m", font: "naskh", follow: true, echo: false, echoPause: "auto", bookmarks: [], tajweed: false, written: [], translations: ["hamidullah"], notes: {}, collections: [], goals: [], reading: { verses: [], days: {}, today: { day: "", verses: [] } }, practice: {} },
     study: { seconds: {} },
   };
 }

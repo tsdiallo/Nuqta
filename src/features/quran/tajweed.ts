@@ -24,6 +24,11 @@ export const TAJWEED_RULES = {
 
 export type TajweedCode = keyof typeof TAJWEED_RULES;
 
+// One entry per color: rules sharing a color are listed together.
+export const TAJWEED_GROUPS: readonly (readonly TajweedCode[])[] = [["h", "l", "s"], ["n"], ["p"], ["o"], ["m"], ["q"], ["g"], ["f"], ["c"], ["i"], ["a"], ["u"], ["w"], ["d", "b"]];
+
+export const tajweedGroupOf = (code: TajweedCode) => TAJWEED_GROUPS.findIndex((group) => group.includes(code));
+
 export function isTajweedCode(code: string): code is TajweedCode {
   return Object.hasOwn(TAJWEED_RULES, code);
 }

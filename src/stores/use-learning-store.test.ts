@@ -124,6 +124,16 @@ describe("learning store daily activity", () => {
     expect(reading.verses).toEqual(["18:1", "18:2"]);
   });
 
+  it("records a Quran exercise session: best score, XP and missed verses in the reviews", async () => {
+    const store = createLearningStore(memoryRepository());
+    await store.getState().completeQuranSession({ surah: 112, score: 0.75, xp: 60, missed: [{ key: "112:2", reference: "Al-Ikhlas 112:2", text: "ٱللَّهُ ٱلصَّمَدُ" }] });
+    await store.getState().completeQuranSession({ surah: 112, score: 0.5, xp: 40, missed: [{ key: "112:2", reference: "Al-Ikhlas 112:2", text: "autre" }] });
+    const learning = store.getState().learning;
+    expect(learning.quran.practice).toEqual({ 112: { best: 0.75, sessions: 2 } });
+    expect(learning.gamification.xp).toBe(100);
+    expect(learning.srsCards["verse:112:2"]).toMatchObject({ contentType: "verse", back: "ٱللَّهُ ٱلصَّمَدُ" });
+  });
+
   it("adds study time to the day", async () => {
     const store = createLearningStore(memoryRepository());
     const now = new Date(2026, 8, 26, 10);

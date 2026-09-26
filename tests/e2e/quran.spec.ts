@@ -274,6 +274,51 @@ test("the home shows where to resume, this week's study and the verses heard", a
   expect(await seriousViolations(page)).toEqual([]);
 });
 
+test("Mémoriser: an exercise session on a surah, recorded on the Apprendre levels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Navigation principale" });
+  await expect(nav.getByRole("link")).toHaveText(["Accueil", "Coran", "Apprendre", "Mémoriser", "Profil"]);
+  await nav.getByRole("link", { name: "Mémoriser" }).click();
+  await expect(page.getByRole("heading", { name: "Mémoriser", level: 1 })).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.getByLabel("Choisir une sourate").selectOption("1");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(page).toHaveURL(/\/coran\/1\/exercices$/);
+  await expect(nav.getByRole("link", { name: "Mémoriser" })).toHaveAttribute("aria-current", "page");
+
+  // Answers taken from the imported surah: the next verse, and the words in their order.
+  const verses = await page.evaluate(async () => ((await (await fetch("/data/quran/sourates/001.json")).json()) as { verses: { words: string[] }[] }).verses.map((verse) => verse.words));
+  let checkedA11y = false;
+  for (let step = 0; step < 8; step += 1) {
+    const title = await page.getByRole("heading", { level: 2 }).first().textContent();
+    if (title === "Quel verset vient ensuite ?") {
+      const verse = Number((await page.getByText(/^Après le verset \d+/).textContent())!.match(/\d+/)![0]);
+      await page.getByRole("button", { name: verses[verse].join(" "), exact: true }).click();
+      await expect(page.getByRole("status")).toHaveText("Juste !");
+    } else if (title === "Remettez les mots dans l’ordre") {
+      const verse = Number((await page.getByText(/^Verset \d+ · sens/).textContent())!.match(/\d+/)![0]);
+      for (const word of verses[verse - 1]) await page.getByLabel("Mots à placer").getByRole("button", { name: word, exact: true }).first().click();
+      await page.getByRole("button", { name: "Vérifier" }).click();
+      await expect(page.getByRole("status")).toHaveText("Juste !");
+    } else {
+      await expect(page.locator("mark[data-target]")).toBeVisible();
+      await page.getByRole("button", { pressed: false }).filter({ hasText: /[a-z]/ }).first().click();
+      await expect(page.getByRole("status")).toBeVisible();
+    }
+    if (!checkedA11y) { expect(await seriousViolations(page)).toEqual([]); checkedA11y = true; }
+    await page.getByRole("button", { name: step === 7 ? "Voir le résultat" : "Continuer" }).click();
+  }
+  const result = page.getByRole("region", { name: "Résultat" });
+  await expect(result).toContainText("bonnes réponses");
+
+  await nav.getByRole("link", { name: "Apprendre" }).click();
+  const level = page.getByRole("list", { name: "Sourates : Lire des versets" });
+  await expect(level.getByRole("listitem").first()).toContainText("Al-Fatihah");
+  await expect(level.getByRole("listitem").first()).toContainText(/Meilleur score \d+ %|validée/);
+});
+
 test("a downloaded surah is recited offline, verse after verse, from the device", async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });

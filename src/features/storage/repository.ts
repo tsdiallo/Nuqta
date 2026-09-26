@@ -122,6 +122,7 @@ function migrateLearningState(value: unknown): LearningState | null {
       notes: Object.fromEntries(Object.entries(parseRecord(z.string().trim().min(1).max(2000), quran.notes)).filter(([key]) => NOTE_KEY.test(key))),
       collections: parseList(collectionSchema, quran.collections),
       goals: parseList(goalSchema, quran.goals),
+      practice: Object.fromEntries(Object.entries(parseRecord(z.object({ best: z.number().min(0).max(1), sessions: z.number().int().positive() }), quran.practice)).filter(([key]) => /^\d{1,3}$/.test(key) && Number(key) >= 1 && Number(key) <= 114)),
       reading: parseOr(z.object({ verses: z.array(z.string().regex(VERSE_KEY)), days: z.record(z.string().regex(DAY_KEY_PATTERN), z.number().int().nonnegative()), today: z.object({ day: z.string(), verses: z.array(z.string().regex(VERSE_KEY)) }) }), quran.reading, fallback.quran.reading),
     },
   };

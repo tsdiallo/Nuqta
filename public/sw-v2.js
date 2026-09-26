@@ -1,9 +1,9 @@
-const CACHE = "nuqta-v8";
+const CACHE = "nuqta-v9";
 // Recitations downloaded from the surah pages (see src/features/quran/audio-cache.ts).
 const AUDIO_CACHE = "nuqta-quran-audio";
 const AUDIO_HOSTS = ["everyayah.com", "audio.qurancdn.com"];
 const AUDIO = ["alif", "ba", "ta", "tha", "jim", "ha-emphatic", "kha", "dal", "dhal", "ra", "zay", "sin", "shin", "sad", "dad", "tah", "zah", "ayn", "ghayn", "fa", "qaf", "kaf", "lam", "mim", "nun", "ha", "waw", "ya"].map((name) => `/audio/lettres/${name}.mp3`);
-const SHELL = ["/", "/parcours", "/revisions", "/profil", "/offline", "/data/curriculum_arabe.json", "/manifest.webmanifest", "/icons/nuqta.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/audio/voyelles/ba-bou-bi.mp3", ...AUDIO];
+const SHELL = ["/", "/parcours", "/memoriser", "/revisions", "/profil", "/offline", "/data/curriculum_arabe.json", "/manifest.webmanifest", "/icons/nuqta.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/audio/voyelles/ba-bou-bi.mp3", ...AUDIO];
 
 async function cacheRoute(cache, path) {
   try {
