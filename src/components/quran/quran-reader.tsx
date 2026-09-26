@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { CalendarCheck, CalendarPlus, EyeOff, Gauge, Languages, Mic, Palette, Pause, PenLine, Play, Repeat, SlidersHorizontal, Star } from "lucide-react";
+import { CalendarCheck, CalendarPlus, EyeOff, Gauge, Languages, Mic, NotebookPen, Palette, Pause, PenLine, Play, Repeat, SlidersHorizontal, Star } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { loadSurah, verseText, type Surah, type SurahSummary, type Verse } from "@/features/quran/data";
 import { nextRepeat, nextSpeed, repeatLabel } from "@/features/quran/recitation";
@@ -17,6 +17,8 @@ import type { ReciterId } from "@/features/quran/data";
 import { VerseRecorder } from "./verse-recorder";
 import { useRecitation } from "./use-recitation";
 import { VerseWriter } from "./verse-writer";
+import { VerseStudy, VerseNotes } from "./verse-study";
+import { loadTranslation, translationById, type SurahTranslation, type TranslationId } from "@/features/quran/translations";
 
 export function QuranReader({ summary }: { summary: SurahSummary }) {
   const [surah, setSurah] = useState<Surah | null>(null);
@@ -61,6 +63,22 @@ function useSpokenWord(reciter: Reciter, state: RecitationState, reciterId: Reci
   return following ? word : null;
 }
 
+// The chosen translations of the open surah: undefined while loading, null if unavailable.
+function useTranslations(surah: Surah, ids: readonly TranslationId[]) {
+  const [loaded, setLoaded] = useState<Partial<Record<TranslationId, SurahTranslation | null>>>({});
+  const wanted = ids.join(",");
+  useEffect(() => {
+    let active = true;
+    for (const id of wanted.split(",") as TranslationId[]) {
+      void loadTranslation(id, surah.n, surah.verses).then((translation) => { if (active) setLoaded((current) => ({ ...current, [id]: translation })); });
+    }
+    return () => { active = false; };
+  }, [surah, wanted]);
+  return loaded;
+}
+
+type Translations = { ids: readonly TranslationId[]; loaded: Partial<Record<TranslationId, SurahTranslation | null>> };
+
 function SurahText({ surah, name }: { surah: Surah; name: string }) {
   const settings = useLearningStore((state) => state.learning.quran);
   const updateQuran = useLearningStore((state) => state.updateQuran);
@@ -72,7 +90,11 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
     void updateQuran({ lastRead: { surah: surah.n, verse } });
     document.getElementById(`v${verse}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [surah.n, updateQuran]);
-  const { state, reciter } = useRecitation({ surah: surah.n, verseCount: surah.verses.length, speed: settings.speed, repeat: settings.repeat, onVerse, label: name, reciter: settings.reciter, echo: { enabled: settings.echo, pause: settings.echoPause } });
+  const recordVerseRead = useLearningStore((state) => state.recordVerseRead);
+  const onRecited = useCallback((verse: number) => { void recordVerseRead(`${surah.n}:${verse}`); }, [surah.n, recordVerseRead]);
+  const loadedTranslations = useTranslations(surah, settings.translations);
+  const translations: Translations = { ids: settings.translations, loaded: loadedTranslations };
+  const { state, reciter } = useRecitation({ surah: surah.n, verseCount: surah.verses.length, speed: settings.speed, repeat: settings.repeat, onVerse, onRecited, label: name, reciter: settings.reciter, echo: { enabled: settings.echo, pause: settings.echoPause } });
   const spokenWord = useSpokenWord(reciter, state, settings.follow ? settings.reciter : null, surah.n);
 
   // Opens at the verse named in the address (#v255), e.g. from a juz, a bookmark or « Reprendre ».
@@ -102,7 +124,7 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
         {surah.verses.map((verse, index) => (
           <Fragment key={verse.n}>
             {(index === 0 || surah.verses[index - 1].page !== verse.page) && <li aria-hidden className="flex items-center gap-3 pt-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted"><span className="h-px flex-1 bg-line" />Page {verse.page} · Juz {verse.juz}<span className="h-px flex-1 bg-line" /></li>}
-            <VerseItem surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation} tajweed={settings.tajweed} textClass={verseTextClass(settings)} recitation={state} actions={reciter} spokenWord={state.verse === verse.n ? spokenWord : null} />
+            <VerseItem surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation ? translations : null} tajweed={settings.tajweed} textClass={verseTextClass(settings)} recitation={state} actions={reciter} spokenWord={state.verse === verse.n ? spokenWord : null} />
           </Fragment>
         ))}
       </ol>
@@ -125,7 +147,7 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   );
 }
 
-function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, recitation, actions, spokenWord }: { surah: number; name: string; verse: Verse; mask: MaskLevel; translation: boolean; tajweed: boolean; textClass: string; spokenWord: number | null; recitation: RecitationState; actions: Actions }) {
+function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, recitation, actions, spokenWord }: { surah: number; name: string; verse: Verse; mask: MaskLevel; translation: Translations | null; tajweed: boolean; textClass: string; spokenWord: number | null; recitation: RecitationState; actions: Actions }) {
   const key = `${surah}:${verse.n}`;
   const bookmarked = useLearningStore((state) => state.learning.quran.bookmarks.includes(key));
   const inReviews = useLearningStore((state) => Boolean(state.learning.srsCards[`verse:${key}`]));
@@ -134,6 +156,7 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, 
   const markVerseWritten = useLearningStore((state) => state.markVerseWritten);
   const [writing, setWriting] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [studying, setStudying] = useState(false);
   const [fromMemory, setFromMemory] = useState(false);
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
   const current = recitation.verse === verse.n;
@@ -148,16 +171,42 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, 
         <div className="flex items-center gap-1">
           <button type="button" aria-pressed={bookmarked} aria-label={`Favori, verset ${verse.n}`} onClick={() => void toggleBookmark(key)} className={`${icon} ${bookmarked ? "text-saffron" : "text-muted"}`}><Star size={18} fill={bookmarked ? "currentColor" : "none"} aria-hidden /></button>
           <button type="button" disabled={inReviews} aria-label={inReviews ? `Verset ${verse.n} dans les révisions` : `Réviser le verset ${verse.n}`} onClick={() => void addVerseReview({ key, reference: `${name} ${key}`, text: verseText(verse) })} className={`${icon} ${inReviews ? "text-mastery" : "text-muted"}`}>{inReviews ? <CalendarCheck size={18} aria-hidden /> : <CalendarPlus size={18} aria-hidden />}</button>
+          <button type="button" aria-expanded={studying} aria-label={`Notes et collections, verset ${verse.n}`} onClick={() => setStudying((value) => !value)} className={`${icon} ${studying ? "bg-primary text-on-primary" : "text-ink"}`}><NotebookPen size={18} aria-hidden /></button>
           <button type="button" aria-expanded={recording} aria-label={`M’enregistrer, verset ${verse.n}`} onClick={() => setRecording((value) => !value)} className={`${icon} ${recording ? "bg-primary text-on-primary" : "text-ink"}`}><Mic size={18} aria-hidden /></button>
           <button type="button" aria-expanded={writing} aria-label={`Écrire le verset ${verse.n}`} onClick={() => setWriting((value) => !value)} className={`${icon} ${writing ? "bg-primary text-on-primary" : "text-ink"}`}><PenLine size={18} aria-hidden /></button>
           <button type="button" onClick={() => (playing ? actions.pause() : actions.playVerse(verse.n, false))} aria-label={playing ? `Pause, verset ${verse.n}` : `Écouter le verset ${verse.n}`} className={`${icon} bg-surface text-ink shadow-sm`}>{playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}</button>
         </div>
       </div>
       <VerseWords verse={verse} tajweed={tajweed} textClass={textClass} level={level} revealed={revealed} activeWord={recitation.word?.verse === verse.n ? recitation.word.word - 1 : spokenWord !== null ? spokenWord - 1 : undefined} onWord={(index, wasMasked) => { if (wasMasked) setRevealed((set) => new Set(set).add(index)); actions.playWord(verse.n, index + 1); }} />
-      {translation && !(writing && fromMemory) && <p lang="fr" className="mt-2 text-[0.95rem] leading-6 text-ink/85">{verse.fr}</p>}
+      {translation && !(writing && fromMemory) && <VerseTranslations verse={verse.n} translations={translation} />}
+      <VerseNotes verseKey={key} words={verse.words} />
+      {studying && <VerseStudy verseKey={key} verse={verse.n} words={verse.words} onClose={() => setStudying(false)} />}
       {recording && <VerseRecorder recordingKey={key} onPlayReference={() => actions.playVerse(verse.n, false)} onClose={() => setRecording(false)} />}
       {writing && <VerseWriter words={verse.words} fromMemory={fromMemory} onFromMemoryChange={setFromMemory} onClose={() => setWriting(false)} onCorrect={() => { if (fromMemory) void markVerseWritten(key); }} />}
     </li>
+  );
+}
+
+// Each chosen translation, unchanged, with its translator when several are compared,
+// and the translator's footnotes (QuranEnc) behind a disclosure.
+function VerseTranslations({ verse, translations }: { verse: number; translations: Translations }) {
+  const compare = translations.ids.length > 1 || translations.ids[0] !== "hamidullah";
+  return (
+    <div className={compare ? "mt-3 grid gap-2" : "mt-2"}>
+      {translations.ids.map((id) => {
+        const surah = translations.loaded[id];
+        const entry = surah?.[verse - 1];
+        const body = surah === undefined ? <p className="text-sm text-muted">Chargement de la traduction…</p>
+          : !entry ? <p className="text-sm text-muted">Traduction indisponible : ouvrez la sourate une fois en ligne.</p>
+          : <>
+              <p lang="fr" className="text-[0.95rem] leading-6 text-ink/85">{entry.text}</p>
+              {entry.notes && <details className="mt-1 text-sm"><summary className="cursor-pointer font-semibold text-muted">Notes du traducteur</summary><p lang="fr" className="mt-1 whitespace-pre-line leading-6 text-ink/80">{entry.notes}</p></details>}
+            </>;
+        return compare
+          ? <section key={id} aria-label={`Traduction ${translationById(id).name}`} className="rounded-xl border border-line bg-surface/60 px-3 py-2"><h3 className="text-xs font-bold uppercase tracking-[0.08em] text-muted">{translationById(id).name}</h3><div className="mt-1">{body}</div></section>
+          : <div key={id}>{body}</div>;
+      })}
+    </div>
   );
 }
 
@@ -169,9 +218,9 @@ function ReaderGuide() {
         <span className="block">▶ lit la sourate verset après verset ; le bouton d’un verset ne lit que lui.</span>
         <span className="mt-1 block">Touchez un <strong>mot</strong> pour l’entendre seul.</span>
         <span className="mt-1 block">Pendant la récitation, le mot prononcé s’allume.</span>
-        <span className="mt-1 block">⭐ met en favori, 📅 ajoute aux révisions, 🎙 vous enregistre, ✏️ fait réécrire le verset.</span>
+        <span className="mt-1 block">⭐ met en favori, 📅 ajoute aux révisions, 📓 ajoute une note ou range le verset dans une collection, 🎙 vous enregistre, ✏️ fait réécrire le verset.</span>
         <span className="mt-1 block">En bas : répétitions (×1, ×3, ×5, ×10, ∞), vitesse, tajwid, masquage pour mémoriser, traduction.</span>
-        <span className="mt-1 block">« Réglages » : récitateur, mode « Écouter → répéter », taille et police du texte.</span>
+        <span className="mt-1 block">« Réglages » : récitateur, mode « Écouter → répéter », traductions à comparer, taille et police du texte.</span>
       </InfoTip>
       <span>Touchez un mot pour l’entendre, ou ▶ pour la récitation.</span>
     </div>

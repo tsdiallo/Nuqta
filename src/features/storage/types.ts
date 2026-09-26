@@ -1,4 +1,5 @@
 import type { SrsCard } from "@/features/srs/model";
+import type { TranslationId } from "@/features/quran/translations";
 
 export type LessonProgress = {
   completed: boolean;
@@ -35,6 +36,17 @@ export type ActivityState = {
   freezes: number;
 };
 
+// A named list of verse keys, besides the favourites.
+export type VerseCollection = { id: string; name: string; verses: string[] };
+
+// « 5 versets par jour », or a stretch of surahs (first..last) to cover between two days.
+export type QuranGoal =
+  | { id: string; kind: "daily"; verses: number }
+  | { id: string; kind: "span"; first: number; last: number; start: string; end: string };
+
+// Verses heard to the end or written from memory: all of them, and how many new ones each day.
+export type QuranReading = { verses: string[]; days: Record<string, number>; today: { day: string; verses: string[] } };
+
 // Where the learner stopped in the Quran, and how the reader is set up.
 export type QuranState = {
   lastRead: { surah: number; verse: number } | null;
@@ -55,6 +67,13 @@ export type QuranState = {
   tajweed: boolean;
   // Verse keys written correctly from memory on the « Apprendre à écrire le Coran » path.
   written: string[];
+  // French translations shown under each verse, compared side by side when there are several.
+  translations: TranslationId[];
+  // Personal notes keyed by verse (« 2:255 ») or word (« 2:255#3 »).
+  notes: Record<string, string>;
+  collections: VerseCollection[];
+  goals: QuranGoal[];
+  reading: QuranReading;
 };
 
 export type LearningStateV3 = {

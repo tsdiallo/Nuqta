@@ -6,6 +6,7 @@ import { useLearningStore } from "@/stores/use-learning-store";
 import { RECITERS } from "@/features/quran/data";
 import { FONT_SIZES, FONTS, verseTextClass } from "@/features/quran/display";
 import { REPEATS, repeatLabel, SPEEDS } from "@/features/quran/recitation";
+import { TRANSLATIONS, type TranslationId } from "@/features/quran/translations";
 
 // The reader's settings in one sheet: who recites, how, and how the text looks.
 // `preview` is a verse of the open surah, from the imported text.
@@ -20,6 +21,12 @@ export function ReaderSettings({ preview, onClose }: { preview: string; onClose(
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
   }, [onClose]);
+
+  // At least one translation stays chosen; the order follows the list, for a stable comparison.
+  const toggleTranslation = (id: TranslationId) => {
+    const chosen = settings.translations.includes(id) ? settings.translations.filter((other) => other !== id) : [...settings.translations, id];
+    if (chosen.length > 0) void updateQuran({ translations: TRANSLATIONS.map((translation) => translation.id).filter((other) => chosen.includes(other)) });
+  };
 
   const chip = (active: boolean) => `min-h-11 rounded-xl border px-3 text-sm font-semibold transition ${active ? "border-transparent bg-primary text-on-primary" : "border-line bg-surface hover:bg-line/40"}`;
 
@@ -72,6 +79,22 @@ export function ReaderSettings({ preview, onClose }: { preview: string; onClose(
           <p dir="rtl" lang="ar" aria-label="Aperçu du texte" className={`mt-3 rounded-xl bg-paper px-3 text-center ${verseTextClass(settings)}`}>{preview}</p>
         </fieldset>
 
+        <fieldset className="mt-5">
+          <legend className="text-sm font-semibold">Traductions françaises</legend>
+          <p className="mt-1 text-xs leading-5 text-muted">Cochez-en plusieurs pour les comparer sous chaque verset. Textes reproduits sans modification.</p>
+          <div className="mt-2 grid gap-2">
+            {TRANSLATIONS.map((translation) => {
+              const chosen = settings.translations.includes(translation.id);
+              return (
+                <label key={translation.id} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 ${chosen ? "border-mastery bg-mastery/10" : "border-line"}`}>
+                  <input type="checkbox" checked={chosen} disabled={chosen && settings.translations.length === 1} onChange={() => toggleTranslation(translation.id)} className="size-5 accent-[var(--mastery)]" />
+                  <span><strong className="block text-sm">{translation.name}</strong><span className={`text-xs ${chosen ? "text-ink/80" : "text-muted"}`}>{translation.publisher} · version {translation.version}</span></span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
         <fieldset className="mt-5 rounded-2xl border border-line p-3">
           <legend className="px-1 text-sm font-semibold">Écouter → répéter</legend>
           <label className="flex min-h-11 items-center justify-between gap-3 text-sm">
@@ -91,7 +114,7 @@ export function ReaderSettings({ preview, onClose }: { preview: string; onClose(
 
         <div className="mt-5 grid gap-2 border-t border-line pt-4 text-sm">
           <label className="flex min-h-11 items-center justify-between gap-3"><span>Surligner le mot récité</span><input type="checkbox" role="switch" checked={settings.follow} onChange={(event) => void updateQuran({ follow: event.target.checked })} className="size-6 accent-[var(--mastery)]" /></label>
-          <label className="flex min-h-11 items-center justify-between gap-3"><span>Traduction française (Hamidullah)</span><input type="checkbox" role="switch" checked={settings.translation} onChange={(event) => void updateQuran({ translation: event.target.checked })} className="size-6 accent-[var(--mastery)]" /></label>
+          <label className="flex min-h-11 items-center justify-between gap-3"><span>Afficher la traduction</span><input type="checkbox" role="switch" checked={settings.translation} onChange={(event) => void updateQuran({ translation: event.target.checked })} className="size-6 accent-[var(--mastery)]" /></label>
           <label className="flex min-h-11 items-center justify-between gap-3"><span>Couleurs du tajwid</span><input type="checkbox" role="switch" checked={settings.tajweed} onChange={(event) => void updateQuran({ tajweed: event.target.checked })} className="size-6 accent-[var(--mastery)]" /></label>
         </div>
       </div>

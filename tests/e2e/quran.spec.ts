@@ -160,7 +160,7 @@ test("a verse can be rewritten, memorized with masking, bookmarked and added to 
   await expect(verse.getByRole("button", { name: "Verset 2 dans les révisions" })).toBeDisabled();
 
   await page.goto("/coran");
-  await page.getByRole("tab", { name: "Favoris" }).click();
+  await page.getByRole("tab", { name: "Mes versets" }).click();
   await expect(page.getByRole("list", { name: "Favoris" })).toContainText("Al-Fatihah · verset 2");
 
   await page.goto("/revisions");
@@ -168,6 +168,69 @@ test("a verse can be rewritten, memorized with masking, bookmarked and added to 
   await page.getByRole("button", { name: /voir la réponse/i }).click();
   const imported = await page.evaluate(async () => ((await (await fetch("/data/quran/sourates/001.json")).json()) as { verses: { words: string[] }[] }).verses[1].words.join(" "));
   await expect(page.getByText(imported, { exact: true })).toBeVisible();
+});
+
+test("translations are compared, verses annotated and collected, and goals follow the verses heard", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  await serveRecitation(page);
+
+  // A goal first, from the suggestions.
+  await page.goto("/coran?onglet=objectifs");
+  await expect(page.getByRole("tab", { name: "Objectifs" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "+ 5 versets par jour" }).click();
+  await expect(page.getByRole("progressbar", { name: "5 versets par jour" })).toHaveAttribute("aria-valuenow", "0");
+  await page.getByRole("button", { name: "Ajouter l’objectif" }).click();
+  await expect(page.getByRole("list", { name: "Mes objectifs" }).getByRole("listitem")).toHaveCount(2);
+  expect(await seriousViolations(page)).toEqual([]);
+
+  // Two translations side by side, each with its translator, unchanged, and the translator's notes.
+  await page.goto("/coran/1");
+  await page.getByRole("button", { name: "Réglages" }).click();
+  const dialog = page.getByRole("dialog", { name: "Réglages de lecture" });
+  await expect(dialog.getByRole("checkbox", { name: /Muhammad Hamidullah/ })).toBeDisabled();
+  await dialog.getByRole("checkbox", { name: /Rachid Maach/ }).check();
+  await expect(dialog.getByText("Centre Rowad de traduction (QuranEnc.com) · version 1.0.3")).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await dialog.getByRole("button", { name: "Fermer les réglages" }).click();
+  const verse = page.locator("li#v2");
+  const imported = await page.evaluate(async () => ((await (await fetch("/data/quran/traductions/maach/001.json")).json()) as [string, string][])[1]);
+  await expect(verse.getByRole("region", { name: "Traduction Muhammad Hamidullah" })).toContainText("Louange à Allah");
+  const maach = verse.getByRole("region", { name: "Traduction Rachid Maach" });
+  await expect(maach.getByText(imported[0], { exact: true })).toBeVisible();
+  await maach.getByText("Notes du traducteur").click();
+  await expect(maach.getByText(imported[1], { exact: true })).toBeVisible();
+
+  // A note on the verse, one on a word, and a new collection.
+  await verse.getByRole("button", { name: "Notes et collections, verset 2" }).click();
+  const study = verse.getByRole("region", { name: "Notes et collections, verset 2" });
+  await study.getByRole("textbox", { name: "Note sur le verset 2" }).fill("La louange revient à Allah seul.");
+  await study.getByRole("button", { name: "Enregistrer la note" }).click();
+  await expect(study.getByText("Note enregistrée.")).toBeVisible();
+  await study.getByLabel("Porte sur").selectOption({ index: 2 });
+  await study.getByRole("textbox", { name: "Note sur le mot 2" }).fill("Allah");
+  await study.getByRole("button", { name: "Enregistrer la note" }).click();
+  await study.getByRole("textbox", { name: "Nom de la nouvelle collection" }).fill("Louanges");
+  await study.getByRole("button", { name: "Créer" }).click();
+  await expect(study.getByRole("checkbox", { name: "Louanges" })).toBeChecked();
+  expect(await seriousViolations(page)).toEqual([]);
+  await study.getByRole("button", { name: "Fermer" }).click();
+  await expect(verse.getByText("La louange revient à Allah seul.")).toBeVisible();
+  await expect(verse.getByText("Ma note sur le mot 2 :")).toBeAttached();
+
+  // A verse heard to the end counts toward the goals.
+  await page.locator("li#v1").getByRole("button", { name: "Écouter le verset 1" }).click();
+  await expect(page.locator("li#v1").getByRole("button", { name: "Écouter le verset 1" })).toBeVisible();
+  await page.goto("/coran?onglet=objectifs");
+  await expect(page.getByRole("progressbar", { name: "5 versets par jour" })).toHaveAttribute("aria-valuenow", "1");
+
+  await page.getByRole("tab", { name: "Mes versets" }).click();
+  await expect(page.getByRole("list", { name: "Louanges" })).toContainText("Al-Fatihah · verset 2");
+  await expect(page.getByRole("region", { name: "Mes notes" })).toContainText("La louange revient à Allah seul.");
+  expect(await seriousViolations(page)).toEqual([]);
+
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Objectifs Coran" })).toContainText("5 versets par jour");
 });
 
 test("a downloaded surah is recited offline, verse after verse, from the device", async ({ page, context }) => {

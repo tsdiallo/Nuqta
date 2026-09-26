@@ -98,6 +98,32 @@ describe("learning store daily activity", () => {
     expect(store.getState().learning.srsCards["verse:1:2"]).toEqual(card);
   });
 
+  it("keeps notes, collections, goals and the verses read each day", async () => {
+    const store = createLearningStore(memoryRepository());
+    await store.getState().setNote("2:255", "  Ayat al-Kursi  ");
+    await store.getState().setNote("2:255#3", "al-Hayy");
+    await store.getState().setNote("2:255#3", "   ");
+    expect(store.getState().learning.quran.notes).toEqual({ "2:255": "Ayat al-Kursi" });
+    const id = await store.getState().createCollection("  Protection  ", "2:255");
+    expect(await store.getState().createCollection("   ")).toBeNull();
+    await store.getState().toggleCollectionVerse(id!, "113:1");
+    await store.getState().toggleCollectionVerse(id!, "2:255");
+    await store.getState().renameCollection(id!, "Du matin");
+    expect(store.getState().learning.quran.collections).toEqual([{ id, name: "Du matin", verses: ["113:1"] }]);
+    await store.getState().deleteCollection(id!);
+    expect(store.getState().learning.quran.collections).toEqual([]);
+    await store.getState().addGoal({ id: "g", kind: "daily", verses: 5 });
+    expect(store.getState().learning.quran.goals).toHaveLength(1);
+    await store.getState().removeGoal("g");
+    expect(store.getState().learning.quran.goals).toEqual([]);
+    const now = new Date(2026, 8, 26, 10);
+    await store.getState().recordVerseRead("18:1", now);
+    await store.getState().recordVerseRead("18:1", now);
+    await store.getState().markVerseWritten("18:2");
+    const reading = store.getState().learning.quran.reading;
+    expect(reading.verses).toEqual(["18:1", "18:2"]);
+  });
+
   it("keeps a verse marked written while the writing XP is being saved", async () => {
     const store = createLearningStore(memoryRepository());
     await store.getState().hydrate();

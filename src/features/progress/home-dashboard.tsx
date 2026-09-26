@@ -12,6 +12,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { formatUntil, summarizeReviews } from "@/features/srs/review-summary";
 import { getStreak, getTodayXp } from "./activity";
+import { QuranGoalsSummary, type GoalSurah } from "@/components/quran/quran-goals";
 import { getNextLessonId, getOverallMastery } from "./model";
 
 function findLessonTitle(levels: Level[], lessonId: string | undefined): string | undefined {
@@ -26,7 +27,7 @@ const FEATURES: { href: string; title: string; text: string; illustration: Illus
   { href: "/revisions", title: "Révisions", text: "Vos erreurs reviennent au bon moment.", illustration: "reviews", tone: "from-primary/15" },
 ];
 
-export function HomeDashboard({ levels }: { levels: Level[] }) {
+export function HomeDashboard({ levels, surahs = [] }: { levels: Level[]; surahs?: readonly GoalSurah[] }) {
   const learning = useLearningStore((state) => state.learning);
   const storageMode = useLearningStore((state) => state.storageMode);
   const hydrated = useLearningStore((state) => state.hydrated);
@@ -69,6 +70,8 @@ export function HomeDashboard({ levels }: { levels: Level[] }) {
           <ArrowRight aria-hidden />
         </Link>
       )}
+
+      <QuranGoalsSummary surahs={surahs} />
 
       <section aria-labelledby="explore-title" className="mt-9">
         <div className="flex items-center justify-between">

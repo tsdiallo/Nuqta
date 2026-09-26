@@ -2,6 +2,7 @@ import { del, get, set } from "idb-keyval";
 import { z } from "zod";
 import { emptyLearningState } from "@/features/progress/model";
 import { DAY_KEY_PATTERN, MAX_FREEZES } from "@/features/progress/activity";
+import { TRANSLATION_IDS } from "@/features/quran/translations";
 import { createMemoryState } from "./memory-repository";
 import type { LearningState, LoadedLearningState, StorageMode } from "./types";
 
@@ -26,6 +27,13 @@ const browserDriver: KeyValueDriver = { get, set, del };
 const lessonProgressSchema = z.object({ completed: z.boolean(), score: z.number().min(0).max(1), attempts: z.number().int().nonnegative() });
 const levelTestsSchema = z.object({ bestScore: z.number().min(0).max(1), passed: z.boolean() });
 const VERSE_KEY = /^\d{1,3}:\d{1,3}$/;
+const NOTE_KEY = /^\d{1,3}:\d{1,3}(#\d{1,3})?$/;
+const collectionSchema = z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(60), verses: z.array(z.string().regex(VERSE_KEY)) });
+const surahNumber = z.number().int().min(1).max(114);
+const goalSchema = z.union([
+  z.object({ id: z.string().min(1), kind: z.literal("daily"), verses: z.number().int().min(1).max(300) }),
+  z.object({ id: z.string().min(1), kind: z.literal("span"), first: surahNumber, last: surahNumber, start: z.string().regex(DAY_KEY_PATTERN), end: z.string().regex(DAY_KEY_PATTERN) }).refine((goal) => goal.first <= goal.last && goal.start <= goal.end),
+]);
 const srsCardSchema = z.object({ id: z.string(), contentId: z.string(), contentType: z.enum(["letter", "exercise", "verse"]), front: z.string(), back: z.string(), due: z.string(), stability: z.number(), difficulty: z.number(), elapsedDays: z.number(), scheduledDays: z.number(), learningSteps: z.number(), reps: z.number(), lapses: z.number(), state: z.number(), lastReview: z.string().optional() });
 const skillSummarySchema = z.object({ correct: z.number().int().nonnegative(), total: z.number().int().nonnegative() });
 const skillsSchema = z.object({
@@ -39,6 +47,12 @@ const skillsSchema = z.object({
 function parseOr<T>(schema: z.ZodType<T>, value: unknown, fallback: T): T {
   const parsed = schema.safeParse(value);
   return parsed.success ? parsed.data : fallback;
+}
+
+// Keeps every valid item of a list, like parseRecord.
+function parseList<T>(schema: z.ZodType<T>, value: unknown): T[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => { const parsed = schema.safeParse(item); return parsed.success ? [parsed.data] : []; });
 }
 
 // Keeps every valid entry of a record so one corrupted entry never discards the others.
@@ -101,6 +115,11 @@ function migrateLearningState(value: unknown): LearningState | null {
       bookmarks: parseOr(z.array(z.string().regex(VERSE_KEY)), quran.bookmarks, fallback.quran.bookmarks),
       tajweed: parseOr(z.boolean(), quran.tajweed, fallback.quran.tajweed),
       written: parseOr(z.array(z.string().regex(VERSE_KEY)), quran.written, fallback.quran.written),
+      translations: parseOr(z.array(z.enum(TRANSLATION_IDS)).min(1).refine((ids) => new Set(ids).size === ids.length), quran.translations, fallback.quran.translations),
+      notes: Object.fromEntries(Object.entries(parseRecord(z.string().trim().min(1).max(2000), quran.notes)).filter(([key]) => NOTE_KEY.test(key))),
+      collections: parseList(collectionSchema, quran.collections),
+      goals: parseList(goalSchema, quran.goals),
+      reading: parseOr(z.object({ verses: z.array(z.string().regex(VERSE_KEY)), days: z.record(z.string().regex(DAY_KEY_PATTERN), z.number().int().nonnegative()), today: z.object({ day: z.string(), verses: z.array(z.string().regex(VERSE_KEY)) }) }), quran.reading, fallback.quran.reading),
     },
   };
 }

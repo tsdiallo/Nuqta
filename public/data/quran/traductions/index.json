@@ -1,0 +1,20 @@
+[
+ {
+  "id": "maach",
+  "name": "Rachid Maach",
+  "publisher": "Centre Rowad de traduction (QuranEnc.com)",
+  "language": "fr",
+  "version": "1.0.3",
+  "source": "https://quranenc.com/fr/browse/french_rashid",
+  "terms": "Republié sans modification, avec l’éditeur, la source (QuranEnc.com) et la version, conformément aux conditions de QuranEnc."
+ },
+ {
+  "id": "noor",
+  "name": "Noor International Center",
+  "publisher": "Noor International Center (QuranEnc.com)",
+  "language": "fr",
+  "version": "1.0.0",
+  "source": "https://quranenc.com/fr/browse/french_montada",
+  "terms": "Republié sans modification, avec l’éditeur, la source (QuranEnc.com) et la version, conformément aux conditions de QuranEnc."
+ }
+]
