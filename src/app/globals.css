@@ -256,6 +256,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @keyframes shine {
   to { transform: translateX(360%) skewX(-20deg); }
 }
+@keyframes shrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
 @keyframes pop {
   0% { transform: scale(0.6); opacity: 0; }
   70% { transform: scale(1.08); opacity: 1; }

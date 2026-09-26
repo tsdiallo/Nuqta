@@ -72,7 +72,25 @@ export function ReaderSettings({ preview, onClose }: { preview: string; onClose(
           <p dir="rtl" lang="ar" aria-label="Aperçu du texte" className={`mt-3 rounded-xl bg-paper px-3 text-center ${verseTextClass(settings)}`}>{preview}</p>
         </fieldset>
 
+        <fieldset className="mt-5 rounded-2xl border border-line p-3">
+          <legend className="px-1 text-sm font-semibold">Écouter → répéter</legend>
+          <label className="flex min-h-11 items-center justify-between gap-3 text-sm">
+            <span>Me laisser répéter après chaque récitation</span>
+            <input type="checkbox" role="switch" checked={settings.echo} onChange={(event) => void updateQuran({ echo: event.target.checked })} className="size-6 accent-[var(--mastery)]" />
+          </label>
+          {settings.echo && (
+            <div className="mt-2">
+              <p className="text-xs text-muted">Durée de la pause</p>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {(["auto", 3000, 5000, 10000] as const).map((pause) => <button key={pause} type="button" aria-pressed={settings.echoPause === pause} onClick={() => void updateQuran({ echoPause: pause })} className={chip(settings.echoPause === pause)}>{pause === "auto" ? "Durée du verset" : `${pause / 1000} s`}</button>)}
+              </div>
+              <p className="mt-2 text-xs leading-5 text-muted">Le récitateur lit, vous répétez pendant la pause, puis il reprend. Combinez avec « Répéter chaque verset » pour réciter plusieurs fois.</p>
+            </div>
+          )}
+        </fieldset>
+
         <div className="mt-5 grid gap-2 border-t border-line pt-4 text-sm">
+          <label className="flex min-h-11 items-center justify-between gap-3"><span>Surligner le mot récité</span><input type="checkbox" role="switch" checked={settings.follow} onChange={(event) => void updateQuran({ follow: event.target.checked })} className="size-6 accent-[var(--mastery)]" /></label>
           <label className="flex min-h-11 items-center justify-between gap-3"><span>Traduction française (Hamidullah)</span><input type="checkbox" role="switch" checked={settings.translation} onChange={(event) => void updateQuran({ translation: event.target.checked })} className="size-6 accent-[var(--mastery)]" /></label>
           <label className="flex min-h-11 items-center justify-between gap-3"><span>Couleurs du tajwid</span><input type="checkbox" role="switch" checked={settings.tajweed} onChange={(event) => void updateQuran({ tajweed: event.target.checked })} className="size-6 accent-[var(--mastery)]" /></label>
         </div>
