@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Download, Trash2, X } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { reciterById } from "@/features/quran/data";
+import { timingsPath } from "@/features/quran/timings";
 import { AUDIO_CACHE, canStoreAudio, countStoredVerses, deleteSurahAudio, downloadSurahAudio, notifyAudioChanged } from "@/features/quran/audio-cache";
 
 type Status = { kind: "unknown" } | { kind: "idle"; stored: number } | { kind: "downloading"; stored: number } | { kind: "done" } | { kind: "error"; stored: number };
@@ -34,6 +35,8 @@ export function SurahAudioDownload({ surah, verseCount }: { surah: number; verse
       const stored = await downloadSurahAudio(surah, verseCount, { cache, reciter, signal: controller.current.signal, onProgress: (count) => setStatus({ kind: "downloading", stored: count }) });
       setStatus(stored === verseCount ? { kind: "done" } : { kind: "idle", stored });
       void notifyAudioChanged();
+      // The word timings too, kept by the service worker, so the recited word lights up offline.
+      void fetch(timingsPath(reciter, surah)).catch(() => {});
     } catch {
       void notifyAudioChanged();
       const cache = await caches.open(AUDIO_CACHE);

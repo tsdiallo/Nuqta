@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Reciter, type AudioLike, type RecitationState } from "./reciter";
 
 function fakeAudio() {
-  const audio = { src: "", playbackRate: 1, onended: null, onerror: null, play: vi.fn(() => Promise.resolve()), pause: vi.fn() } as unknown as AudioLike & { play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> };
+  const audio = { src: "", playbackRate: 1, currentTime: 0, duration: 2, onended: null, onerror: null, play: vi.fn(() => Promise.resolve()), pause: vi.fn() } as unknown as AudioLike & { play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> };
   return audio;
 }
 
@@ -99,5 +99,57 @@ describe("Reciter and the Media Session", () => {
     reciter.dispose();
     expect(handlers.get("play")).toBeNull();
     expect(session.metadata).toBeNull();
+  });
+});
+
+describe("Reciter in « Écouter → répéter »", () => {
+  function echoSetup(pause: 3000 | "auto") {
+    const pending: { callback: () => void; ms: number }[] = [];
+    let now = 1000;
+    const timers = { set: (callback: () => void, ms: number) => { pending.push({ callback, ms }); return pending.length; }, clear: () => { pending.length = 0; }, now: () => now };
+    const audios: ReturnType<typeof fakeAudio>[] = [];
+    const states: RecitationState[] = [];
+    const reciter = new Reciter(1, 7, (state) => states.push(state), () => { const audio = fakeAudio(); audios.push(audio); return audio; }, undefined, timers);
+    reciter.configure({ repeat: 3, speed: 1, onVerse: () => {}, echo: { enabled: true, pause } });
+    const verseAudio = audios[0];
+    return { reciter, verseAudio, pending, states, end: () => (verseAudio.onended as () => void)(), tick: () => { now += pending[0].ms; pending.shift()?.callback(); } };
+  }
+
+  it("leaves the learner a turn after each recitation, then recites again and moves on", () => {
+    const { reciter, verseAudio, pending, states, end, tick } = echoSetup(3000);
+    reciter.playVerse(1);
+    end();
+    expect(states.at(-1)?.turn).toEqual({ until: 4000, duration: 3000 });
+    expect(reciter.position()).toBeNull();
+    expect(verseAudio.src).toContain("001001.mp3");
+    tick();
+    expect(states.at(-1)?.turn).toBeNull();
+    expect(verseAudio.src).toContain("001001.mp3");
+    // Three recitations of the verse (each followed by the learner's turn), then the next one.
+    end();
+    tick();
+    expect(verseAudio.src).toContain("001001.mp3");
+    end();
+    tick();
+    expect(verseAudio.src).toContain("001002.mp3");
+    expect(pending).toHaveLength(0);
+  });
+
+  it("makes the automatic pause as long as the verse, and stops the turn on pause", () => {
+    const { reciter, pending, states, end } = echoSetup("auto");
+    reciter.playVerse(1);
+    end();
+    expect(pending[0].ms).toBe(2200);
+    reciter.pause();
+    expect(pending).toHaveLength(0);
+    expect(states.at(-1)).toMatchObject({ playing: false, turn: null });
+  });
+
+  it("tells where the recitation is, for highlighting", () => {
+    const { reciter, verseAudio } = echoSetup(3000);
+    expect(reciter.position()).toBeNull();
+    reciter.playVerse(1);
+    (verseAudio as { currentTime: number }).currentTime = 1.25;
+    expect(reciter.position()).toBe(1250);
   });
 });

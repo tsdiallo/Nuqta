@@ -45,6 +45,11 @@ export type QuranState = {
   repeat: 1 | 3 | 5 | 10 | 0;
   fontSize: "s" | "m" | "l" | "xl";
   font: "naskh" | "amiri";
+  // Highlight the word being recited.
+  follow: boolean;
+  // « Écouter → répéter »: a pause after each recitation for the learner to repeat.
+  echo: boolean;
+  echoPause: "auto" | 3000 | 5000 | 10000;
   // Verse keys such as "2:255", in the order they were added.
   bookmarks: string[];
   tajweed: boolean;

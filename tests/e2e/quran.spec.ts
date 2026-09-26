@@ -2,9 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { seedProgress } from "./seed";
 
-// 50 ms of silence: recitation requests are answered locally, so the test needs no network.
-function silentWav() {
-  const samples = 400;
+// Silence (50 ms by default): recitation requests are answered locally, so the test needs no network.
+function silentWav(ms = 50) {
+  const samples = Math.round(8 * ms);
   const buffer = Buffer.alloc(44 + samples * 2);
   buffer.write("RIFF", 0); buffer.writeUInt32LE(36 + samples * 2, 4); buffer.write("WAVE", 8);
   buffer.write("fmt ", 12); buffer.writeUInt32LE(16, 16); buffer.writeUInt16LE(1, 20); buffer.writeUInt16LE(1, 22);
@@ -13,9 +13,9 @@ function silentWav() {
   return buffer;
 }
 
-async function serveRecitation(page: Page) {
+async function serveRecitation(page: Page, durationMs = 50) {
   const requested: string[] = [];
-  const body = silentWav();
+  const body = silentWav(durationMs);
   // Routed on the context so requests from the service worker are answered too (Chromium).
   await page.context().route(/everyayah\.com|audio\.qurancdn\.com/, async (route) => {
     requested.push(new URL(route.request().url()).pathname);
@@ -246,4 +246,30 @@ test("navigation by reference, juz and page, and reader settings: reciter, repet
 
   await page.reload();
   await expect(page.getByRole("button", { name: "Répétitions : 3" })).toBeVisible();
+});
+
+test("the recited word lights up, and « Écouter → répéter » leaves the learner a turn", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  // Three seconds per verse: long enough for the word timings of 1:1 (Alafasy) to play out.
+  const requested = await serveRecitation(page, 3000);
+  await page.goto("/coran/1");
+  await expect(page.locator("li#v1")).toBeVisible();
+
+  await page.locator("li#v1").getByRole("button", { name: "Écouter le verset 1" }).click();
+  const lit = page.locator("li#v1 p[lang=ar] button.bg-saffron\\/40");
+  await expect(lit).toHaveCount(1);
+  await expect(lit).toHaveCount(0, { timeout: 8000 });
+
+  await page.getByRole("button", { name: "Réglages" }).click();
+  const sheet = page.getByRole("dialog", { name: "Réglages de lecture" });
+  await sheet.getByRole("switch", { name: /Me laisser répéter/ }).check();
+  await sheet.getByRole("button", { name: "3 s" }).click();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Lire depuis 1" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "À vous : récitez le verset" })).toBeVisible({ timeout: 8000 });
+  expect(requested.filter((path) => path.endsWith("001002.mp3"))).toHaveLength(0);
+  await expect.poll(() => requested.some((path) => path.endsWith("001002.mp3")), { timeout: 8000 }).toBe(true);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
 });
