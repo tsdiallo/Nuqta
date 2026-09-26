@@ -1,4 +1,10 @@
 import Link from "next/link";
+import raw from "../../../../../public/data/curriculum_arabe.json";
+import { parseCurriculum } from "@/features/curriculum/schema";
+
+export function generateStaticParams() {
+  return parseCurriculum(raw).niveaux.map((level) => ({ levelId: level.id }));
+}
 
 export default async function SavedResultPage(props: PageProps<"/test/[levelId]/resultat">) {
   const { levelId } = await props.params;

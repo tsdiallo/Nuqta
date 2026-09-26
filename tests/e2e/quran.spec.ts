@@ -254,6 +254,8 @@ test("the search finds verses by a French or Arabic word, with or without vowels
 
   await results.getByRole("link", { name: /Al-Baqarah · 2:3/ }).click();
   await expect(page).toHaveURL(/\/coran\/2#v3$/);
+  // Al-Baqarah is the longest surah (286 verses): give its file time to load on a slow machine.
+  await expect(page.locator("li#v3")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator("li#v3")).toBeInViewport();
 });
 
