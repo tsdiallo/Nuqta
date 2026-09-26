@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CornerDownRight, PenLine, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { MyVerses } from "./my-verses";
 import { QuranGoals } from "./quran-goals";
 import { TRANSLATIONS } from "@/features/quran/translations";
+import { isArabicQuery, loadSearchIndex, normalizeArabicSearch, normalizeFrenchSearch, searchVerses, type SearchIndex } from "@/features/quran/search";
 
 function WritingPathView({ index }: { index: QuranIndex }) {
   const written = useLearningStore((state) => state.learning.quran.written);
@@ -80,7 +81,7 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
       {tab === "mine" && <MyVerses surahs={index.surahs} />}
       {tab === "goals" && <QuranGoals surahs={index.surahs} />}
       <p className="mt-8 text-xs leading-5 text-muted">
-        Texte : <a href="https://tanzil.net" className="underline">Tanzil Project</a> (Uthmani, reproduit à l’identique) · Traductions, reproduites sans modification : Muhammad Hamidullah (Tanzil.net) ; {TRANSLATIONS.filter((translation) => translation.id !== "hamidullah").map((translation, position) => <span key={translation.id}>{position > 0 && " ; "}{translation.publisher.startsWith(translation.name) ? translation.publisher : `${translation.name}, ${translation.publisher}`}, version {translation.version} (<a href={translation.source} className="underline">source</a>)</span>)} · Récitations : Alafasy, Al-Husary, Abdul Basit et Al-Minshawi (<a href="https://everyayah.com" className="underline">everyayah.com</a>) · Pages, juz et minutage des mots : Quran.com · Mot à mot : <a href="https://quran.com" className="underline">Quran.com</a>. Usage non commercial.
+        Texte : <a href="https://tanzil.net" className="underline">Tanzil Project</a> (Uthmani, reproduit à l’identique) · Traductions, reproduites sans modification : Muhammad Hamidullah (Tanzil.net) ; {TRANSLATIONS.filter((translation) => translation.id !== "hamidullah").map((translation, position) => <span key={translation.id}>{position > 0 && " ; "}{translation.publisher.startsWith(translation.name) ? translation.publisher : `${translation.name}, ${translation.publisher}`}, version {translation.version} (<a href={translation.source} className="underline">source</a>)</span>)} · Recherche : texte <a href="https://tanzil.net" className="underline">Tanzil</a> « Simple Clean » (reproduit à l’identique) · Récitations : Alafasy, Al-Husary, Abdul Basit et Al-Minshawi (<a href="https://everyayah.com" className="underline">everyayah.com</a>) · Pages, juz et minutage des mots : Quran.com · Mot à mot : <a href="https://quran.com" className="underline">Quran.com</a>. Usage non commercial.
       </p>
     </div>
   );
@@ -97,7 +98,11 @@ function SurahBrowser({ index }: { index: QuranIndex }) {
   const [page, setPage] = useState("");
   const normalized = query.trim().toLocaleLowerCase("fr");
   const reference = parseVerseReference(query, index.surahs);
-  const surahs = index.surahs.filter((surah) => !normalized || String(surah.n) === normalized || surah.name.toLocaleLowerCase("fr").includes(normalized) || surah.fr.toLocaleLowerCase("fr").includes(normalized) || surah.ar.includes(query.trim()));
+  const latin = normalizeFrenchSearch(query);
+  const arabic = normalizeArabicSearch(query);
+  const surahs = index.surahs.filter((surah) => !normalized || String(surah.n) === normalized || (latin.length > 0 && (normalizeFrenchSearch(surah.name).includes(latin) || normalizeFrenchSearch(surah.fr).includes(latin))) || (isArabicQuery(query) && normalizeArabicSearch(surah.ar).includes(arabic)));
+  // Words (not a number or a reference) also search the verses themselves.
+  const searchesVerses = !reference && !/^\d+$/.test(normalized) && (isArabicQuery(query) ? arabic.length >= 2 : latin.length >= 3);
   const pageStart = index.pages[Number(page) - 1];
   const verseLink = (start: { surah: number; verse: number }) => `/coran/${start.surah}#v${start.verse}`;
   const startLabel = (start: { surah: number; verse: number }) => `${index.surahs[start.surah - 1].name}${start.verse > 1 ? ` · ${start.verse}` : ""}`;
@@ -106,7 +111,7 @@ function SurahBrowser({ index }: { index: QuranIndex }) {
     <>
       <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl glass px-3">
         <Search size={18} aria-hidden className="text-muted" />
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && reference) router.push(verseLink(reference)); }} placeholder="Nom, numéro ou verset (2:255)" aria-label="Chercher une sourate ou un verset" className="min-w-0 flex-1 bg-transparent outline-none" />
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && reference) router.push(verseLink(reference)); }} placeholder="Sourate, 2:255, mot arabe ou français" aria-label="Chercher une sourate ou un verset" className="min-w-0 flex-1 bg-transparent outline-none" />
       </label>
       {reference && (
         <Link href={verseLink(reference)} className="btn-3d btn-primary mt-3 flex min-h-14 items-center gap-3 rounded-2xl px-4">
@@ -122,7 +127,7 @@ function SurahBrowser({ index }: { index: QuranIndex }) {
       )}
       {normalized || mode === "surah" ? (
         <>
-          <ol aria-label="Sourates" className="mt-2">
+          {surahs.length > 0 && <ol aria-label="Sourates" className="mt-2">
             {surahs.map((surah) => (
               <li key={surah.n}>
                 <Link href={`/coran/${surah.n}`} className="flex min-h-16 items-center gap-3 border-b border-line py-2">
@@ -132,8 +137,9 @@ function SurahBrowser({ index }: { index: QuranIndex }) {
                 </Link>
               </li>
             ))}
-          </ol>
-          {surahs.length === 0 && !reference && <p className="mt-4 text-sm text-muted">Aucune sourate ne correspond.</p>}
+          </ol>}
+          {surahs.length === 0 && !reference && !searchesVerses && <p className="mt-4 text-sm text-muted">Aucune sourate ne correspond.</p>}
+          {searchesVerses && <VerseSearchResults query={query} surahs={index.surahs} />}
         </>
       ) : mode === "page" ? (
         <form className="glass mt-4 rounded-2xl p-4" onSubmit={(event) => { event.preventDefault(); if (pageStart) router.push(verseLink(pageStart)); }}>
@@ -156,5 +162,48 @@ function SurahBrowser({ index }: { index: QuranIndex }) {
         </ol>
       )}
     </>
+  );
+}
+
+const PAGE = 20;
+
+// Verses whose Arabic (with or without vowels) or French translation contains every word typed.
+function VerseSearchResults({ query, surahs }: { query: string; surahs: QuranIndex["surahs"] }) {
+  const deferred = useDeferredValue(query);
+  const [index, setIndex] = useState<SearchIndex | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [limit, setLimit] = useState({ query: deferred, count: PAGE });
+  useEffect(() => {
+    let active = true;
+    loadSearchIndex().then((loaded) => { if (active) setIndex(loaded); }, () => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, []);
+  const results = useMemo(() => (index ? searchVerses(index, deferred) : []), [index, deferred]);
+  const count = limit.query === deferred ? limit.count : PAGE;
+  const french = !isArabicQuery(deferred);
+
+  return (
+    <section aria-label="Versets trouvés" className="mt-6">
+      <h2 className="font-serif text-lg font-bold">Dans les versets</h2>
+      {failed ? <p className="mt-2 text-sm text-muted">La recherche dans les versets demande une connexion la première fois.</p>
+        : !index ? <p className="mt-2 text-sm text-muted">Chargement de la recherche…</p>
+        : (
+          <>
+            <p aria-live="polite" className="mt-1 text-sm text-muted">{results.length === 0 ? `Aucun verset ne contient « ${deferred.trim()} ».` : `${results.length} verset${results.length > 1 ? "s" : ""} ${french ? "(traduction Hamidullah)" : ""}`}</p>
+            <ol aria-label="Résultats de la recherche" className="mt-1">
+              {results.slice(0, count).map((result) => (
+                <li key={`${result.surah}:${result.verse}`}>
+                  <Link href={`/coran/${result.surah}#v${result.verse}`} className="block border-b border-line py-3">
+                    <strong className="text-sm">{surahs[result.surah - 1]?.name} · {result.surah}:{result.verse}</strong>
+                    <span dir="rtl" lang="ar" className={`mt-1 block font-arabic leading-9 ${french ? "text-lg text-ink/80" : "text-xl"}`}>{result.ar}</span>
+                    <span lang="fr" className={`mt-1 block text-sm leading-6 ${french ? "text-ink/85" : "text-muted"}`}>{result.fr}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            {results.length > count && <button type="button" onClick={() => setLimit({ query: deferred, count: count + PAGE })} className="btn-3d btn-soft mt-3 min-h-12 w-full rounded-xl font-semibold">Afficher plus ({results.length - count} restants)</button>}
+          </>
+        )}
+    </section>
   );
 }

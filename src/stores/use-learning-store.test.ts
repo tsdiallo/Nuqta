@@ -124,6 +124,15 @@ describe("learning store daily activity", () => {
     expect(reading.verses).toEqual(["18:1", "18:2"]);
   });
 
+  it("adds study time to the day", async () => {
+    const store = createLearningStore(memoryRepository());
+    const now = new Date(2026, 8, 26, 10);
+    await store.getState().addStudyTime(60, now);
+    await store.getState().addStudyTime(30.4, now);
+    await store.getState().addStudyTime(0, now);
+    expect(store.getState().learning.study.seconds).toEqual({ "2026-09-26": 90 });
+  });
+
   it("keeps a verse marked written while the writing XP is being saved", async () => {
     const store = createLearningStore(memoryRepository());
     await store.getState().hydrate();
