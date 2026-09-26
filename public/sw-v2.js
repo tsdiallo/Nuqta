@@ -1,4 +1,4 @@
-const CACHE = "nuqta-v7";
+const CACHE = "nuqta-v8";
 // Recitations downloaded from the surah pages (see src/features/quran/audio-cache.ts).
 const AUDIO_CACHE = "nuqta-quran-audio";
 const AUDIO_HOSTS = ["everyayah.com", "audio.qurancdn.com"];

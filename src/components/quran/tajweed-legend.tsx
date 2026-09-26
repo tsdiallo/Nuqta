@@ -5,7 +5,7 @@ const GROUPS: TajweedCode[][] = [["h", "l", "s"], ["n"], ["p"], ["o"], ["m"], ["
 
 export function TajweedLegend() {
   return (
-    <details className="mt-5 rounded-2xl border border-line bg-surface p-4 text-sm">
+    <details className="mt-5 rounded-2xl glass p-4 text-sm">
       <summary className="cursor-pointer font-semibold">Légende du tajwid</summary>
       <ul className="mt-3 grid gap-1.5">
         {GROUPS.map((group) => (

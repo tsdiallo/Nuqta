@@ -15,5 +15,10 @@ export function LearningProvider({ children }: { children: ReactNode }) {
   useEffect(() => { void hydrate(); }, [hydrate]);
   // Before hydration the stored default would override the theme booted from localStorage.
   useEffect(() => { if (hydrated) applyTheme(theme); }, [hydrated, theme]);
+  const motion = useLearningStore((state) => state.learning.preferences.motion);
+  useEffect(() => {
+    if (motion === "reduced") document.documentElement.dataset.motion = "reduced";
+    else delete document.documentElement.dataset.motion;
+  }, [motion]);
   return <>{children}<BadgeUnlockNotifier />{hydrated && !onboardingSeen && <WelcomeNameDialog onSave={setLearnerName} />}</>;
 }

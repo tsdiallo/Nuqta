@@ -49,11 +49,11 @@ function Steps({ surah, next }: { surah: Surah; next?: SurahSummary }) {
   }
 
   if (finished) return (
-    <div className="mt-6 rounded-[1.5rem] border border-line bg-surface p-6 text-center">
+    <div className="mt-6 rounded-[1.5rem] glass p-6 text-center">
       <span className="mx-auto grid size-14 place-items-center rounded-full bg-mastery/15 text-mastery"><Check size={28} aria-hidden /></span>
       <h2 className="mt-4 font-serif text-2xl font-bold">Sourate écrite de mémoire</h2>
       <p className="mt-2 text-muted">Les {surah.verses.length} versets sont écrits. Qu’Allah vous en fasse profiter.</p>
-      {next && <Link href={`/coran/${next.n}/ecrire`} className="mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-primary font-semibold text-on-primary">Sourate suivante : {next.name}</Link>}
+      {next && <Link href={`/coran/${next.n}/ecrire`} className="btn-3d btn-primary mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-primary font-semibold text-on-primary">Sourate suivante : {next.name}</Link>}
       <button type="button" onClick={() => { setFinished(false); setVerseNumber(1); setStep("copy"); setRound((value) => value + 1); }} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl border border-line font-semibold">Réécrire depuis le début</button>
     </div>
   );

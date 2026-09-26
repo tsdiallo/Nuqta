@@ -33,7 +33,8 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/parcours");
   await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
-  if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
+  // A learner without a first name always gets the welcome dialog: wait for it and close it.
+  await page.getByRole("button", { name: "Plus tard" }).click();
   await page.screenshot({ path: "artifacts/qa/parcours-390.png", fullPage: true });
 
   await page.goto("/lecon/n0u1l1");
@@ -51,7 +52,8 @@ test("captures parcours, QCM, and a pointer-driven trace at 390px", async ({ pag
     await new Promise<void>((resolve, reject) => { transaction.oncomplete = () => resolve(); transaction.onerror = () => reject(transaction.error); });
   });
   await page.reload();
-  if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
+  // A learner without a first name always gets the welcome dialog: wait for it and close it.
+  await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
   await page.getByRole("button", { name: "J’ai compris" }).click();
   if (await page.getByRole("heading", { name: "Écouter" }).count()) {
@@ -108,7 +110,8 @@ test("offers a pointer-driven trace for a letter without an editorial guide", as
     });
   });
   await page.reload();
-  if (await page.getByRole("button", { name: "Plus tard" }).count()) await page.getByRole("button", { name: "Plus tard" }).click();
+  // A learner without a first name always gets the welcome dialog: wait for it and close it.
+  await page.getByRole("button", { name: "Plus tard" }).click();
   await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
   await page.getByRole("button", { name: "J’ai compris" }).click();
   if (await page.getByRole("heading", { name: "Écouter" }).count()) {

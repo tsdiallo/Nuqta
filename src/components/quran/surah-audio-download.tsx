@@ -45,7 +45,7 @@ export function SurahAudioDownload({ surah, verseCount }: { surah: number; verse
   }
 
   if (status.kind === "unknown") return null;
-  const box = "mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 text-sm";
+  const box = "mt-4 flex min-h-14 items-center gap-3 rounded-2xl glass px-4 text-sm";
   if (status.kind === "done") return (
     <div className={box}>
       <CheckCircle2 size={20} className="text-mastery" aria-hidden />

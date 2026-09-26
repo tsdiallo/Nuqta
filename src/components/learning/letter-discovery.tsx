@@ -9,7 +9,7 @@ export function LetterDiscovery({ letter, onContinue }: { letter: Letter; onCont
   const example = letter.exemples[0];
   return (
     <div>
-      <div className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-[0_8px_30px_rgba(8,46,74,0.06)]">
+      <div className="rounded-[1.5rem] glass p-5 shadow-[0_8px_30px_rgba(8,46,74,0.06)]">
         <ArabicText as="div" className="text-center text-7xl leading-[1.4]">{letter.lettre}</ArabicText>
         <MixedText as="h3" className="mt-2 text-center font-serif text-2xl font-bold">{letter.nom}</MixedText>
         <p className="mt-4 leading-7 text-muted">Translittération : {letter.translitteration}. Prononciation : {letter.prononciation}. {letter.attachable ? "Cette lettre s’attache aux lettres voisines." : "Cette lettre ne s’attache pas à la lettre suivante."}</p>

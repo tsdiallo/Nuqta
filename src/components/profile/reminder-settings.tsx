@@ -29,7 +29,7 @@ export function ReminderSettings({ reminder, onChange, enableBackground = enable
   }
 
   return (
-    <fieldset className="mt-5 rounded-2xl border border-line bg-surface p-4">
+    <fieldset className="mt-5 rounded-2xl glass p-4">
       <legend className="px-1 text-sm font-semibold">Rappel quotidien</legend>
       <label className="mt-1 flex min-h-12 items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-sm"><BellRing size={18} aria-hidden />Me rappeler de pratiquer</span>

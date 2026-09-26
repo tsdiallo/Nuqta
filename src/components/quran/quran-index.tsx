@@ -6,6 +6,8 @@ import { ArrowRight, Check, PenLine, Search } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import type { QuranIndex } from "@/features/quran/data";
 import { writingPath } from "@/features/quran/writing-path";
+import { Illustration } from "@/components/ui/illustration";
+import { InfoTip } from "@/components/ui/info-tip";
 
 function WritingPathView({ index }: { index: QuranIndex }) {
   const written = useLearningStore((state) => state.learning.quran.written);
@@ -13,7 +15,7 @@ function WritingPathView({ index }: { index: QuranIndex }) {
   const next = path.find((step) => !step.done);
   return (
     <div className="mt-4">
-      <p className="text-sm leading-6 text-muted">Verset après verset : on écoute, on recopie, puis on écrit de mémoire. Comme à l’école coranique, Al-Fatiha d’abord, puis les sourates courtes de la fin.</p>
+      <p className="text-sm leading-6 text-muted">Verset après verset : on écoute, on recopie, puis on écrit de mémoire. Comme à l’école coranique, Al-Fatiha d’abord, puis les sourates courtes de la fin. <InfoTip label="Écrire comme dans le mushaf"><span className="block">On écrit l’orthographe du mushaf (par exemple ٱلصَّلَوٰةَ). Les signes de lecture (pauses, petites lettres) ne comptent pas, les voyelles seulement si vous le demandez.</span><span className="mt-1 block">Un verset est compté quand il est écrit juste de mémoire.</span></InfoTip></p>
       {next && (
         <Link href={`/coran/${next.surah.n}/ecrire`} className="mt-4 flex min-h-20 items-center gap-4 rounded-[1.35rem] bg-primary px-5 text-on-primary">
           <PenLine size={22} aria-hidden />
@@ -60,14 +62,14 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
           <ArrowRight aria-hidden />
         </Link>
       )}
-      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-[1fr_1.6fr_1fr] rounded-xl border border-line bg-surface p-1">
+      <div role="tablist" aria-label="Parcourir le Coran" className="mt-6 grid grid-cols-[1fr_1.6fr_1fr] rounded-xl glass p-1">
         {(["surahs", "write", "bookmarks"] as const).map((value) => (
           <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`min-h-12 rounded-lg px-1 text-sm font-semibold leading-tight ${tab === value ? "bg-primary text-on-primary" : "text-muted"}`}>{TAB_LABEL[value]}</button>
         ))}
       </div>
       {tab === "surahs" ? (
         <>
-          <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl border border-line bg-surface px-3">
+          <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl glass px-3">
             <Search size={18} aria-hidden className="text-muted" />
             <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nom ou numéro" aria-label="Chercher une sourate" className="min-w-0 flex-1 bg-transparent outline-none" />
           </label>
@@ -86,7 +88,7 @@ export function QuranIndexView({ index }: { index: QuranIndex }) {
         </>
       ) : tab === "bookmarks" ? (
         bookmarks.length === 0
-          ? <p className="mt-4 text-sm leading-6 text-muted">Touchez l’étoile d’un verset pour le retrouver ici.</p>
+          ? <div className="glass mt-4 flex flex-col items-center rounded-2xl p-6 text-center"><Illustration name="lantern" size={96} /><p className="mt-3 text-sm leading-6 text-muted">Touchez l’étoile d’un verset pour le retrouver ici.</p></div>
           : (
             <ol aria-label="Favoris" className="mt-2">
               {bookmarks.map((key) => {

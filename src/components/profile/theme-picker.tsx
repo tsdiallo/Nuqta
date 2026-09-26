@@ -7,9 +7,9 @@ const OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
   { value: "dark", label: "Sombre", icon: Moon },
 ];
 
-export function ThemePicker({ theme, onChange }: { theme: ThemePreference; onChange(theme: ThemePreference): void }) {
+export function ThemePicker({ theme, onChange, motion = "system", onMotionChange }: { theme: ThemePreference; onChange(theme: ThemePreference): void; motion?: "system" | "reduced"; onMotionChange?(motion: "system" | "reduced"): void }) {
   return (
-    <fieldset className="mt-5 rounded-2xl border border-line bg-surface p-4">
+    <fieldset className="glass mt-5 rounded-2xl p-4">
       <legend className="px-1 text-sm font-semibold">Apparence</legend>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {OPTIONS.map(({ value, label, icon: Icon }) => (
@@ -21,6 +21,12 @@ export function ThemePicker({ theme, onChange }: { theme: ThemePreference; onCha
         ))}
       </div>
       <p className="mt-2 text-xs leading-5 text-muted">« Système » suit le réglage clair ou sombre de votre appareil.</p>
+      {onMotionChange && (
+        <label className="mt-3 flex min-h-12 items-center justify-between gap-3 border-t border-line pt-3 text-sm">
+          <span><strong className="block">Animations réduites</strong><span className="text-xs text-muted">Coupe les mouvements et effets 3D.</span></span>
+          <input type="checkbox" role="switch" checked={motion === "reduced"} onChange={(event) => onMotionChange(event.target.checked ? "reduced" : "system")} className="size-6 accent-[var(--mastery)]" />
+        </label>
+      )}
     </fieldset>
   );
 }

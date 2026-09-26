@@ -5,7 +5,7 @@ import { AudioButton } from "@/components/arabic/audio-button";
 export function DigitDiscovery({ digit, onContinue }: { digit: Digit; onContinue(): void }) {
   return (
     <div>
-      <div className="rounded-[1.5rem] border border-line bg-surface p-5 text-center shadow-[0_8px_30px_rgba(8,46,74,0.06)]">
+      <div className="rounded-[1.5rem] glass p-5 text-center shadow-[0_8px_30px_rgba(8,46,74,0.06)]">
         <ArabicText as="div" className="text-8xl leading-[1.3]">{digit.chiffre}</ArabicText>
         <p className="mt-2 font-serif text-2xl font-bold">{digit.valeur} · {digit.nom}</p>
         <ArabicText as="p" className="mt-4 text-3xl">{digit.nom_arabe}</ArabicText>

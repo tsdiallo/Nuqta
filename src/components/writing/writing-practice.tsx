@@ -12,6 +12,7 @@ import { availableWritingItems, type WritingItem } from "@/features/writing/item
 import { buildWritingSession, WRITING_XP, type WritingStep } from "@/features/writing/session";
 import type { WritingPreferences } from "@/features/storage/types";
 import { ArabicInput } from "./arabic-input";
+import { InfoTip } from "@/components/ui/info-tip";
 
 type Result = { correct: boolean; diff: DiffPart[] };
 
@@ -87,17 +88,20 @@ function WritingSession({ steps, onRestart }: { steps: WritingStep[]; onRestart(
 function Settings({ preferences, onChange }: { preferences: WritingPreferences; onChange(patch: Partial<WritingPreferences>): void }) {
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-      <div role="radiogroup" aria-label="Clavier" className="flex rounded-xl border border-line bg-surface p-1">
+      <div role="radiogroup" aria-label="Clavier" className="flex rounded-xl glass p-1">
         {(["nuqta", "native"] as const).map((keyboard) => (
           <button key={keyboard} type="button" role="radio" aria-checked={preferences.keyboard === keyboard} onClick={() => onChange({ keyboard })} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 font-semibold ${preferences.keyboard === keyboard ? "bg-primary text-on-primary" : "text-muted"}`}>
             {keyboard === "nuqta" && <Keyboard size={16} aria-hidden />}{keyboard === "nuqta" ? "Clavier Nuqta" : "Mon clavier"}
           </button>
         ))}
       </div>
+      <span className="flex items-center">
+      <InfoTip label="Clavier et voyelles" align="start"><span className="block"><strong>Clavier Nuqta</strong> : lettres, hamza et voyelles à l’écran. <strong>Mon clavier</strong> : celui du téléphone, en ajoutant la langue arabe dans ses réglages.</span><span className="mt-1 block"><strong>Voyelles exigées</strong> : les signes (fatha, damma, kasra, soukoun, chadda) comptent dans la correction.</span></InfoTip>
       <label className="flex min-h-10 items-center gap-2">
         <input type="checkbox" role="switch" checked={preferences.harakat === "required"} onChange={(event) => onChange({ harakat: event.target.checked ? "required" : "ignored" })} className="size-5 accent-[var(--mastery)]" />
         Voyelles exigées
       </label>
+      </span>
     </div>
   );
 }
@@ -122,7 +126,7 @@ function Diff({ parts }: { parts: DiffPart[] }) {
 
 function Summary({ correct, total, onRestart }: { correct: number; total: number; onRestart(): void }) {
   return (
-    <div className="rounded-[1.5rem] border border-line bg-surface p-6 text-center">
+    <div className="rounded-[1.5rem] glass p-6 text-center">
       <span className="mx-auto grid size-14 place-items-center rounded-full bg-mastery/15 text-mastery"><Check size={28} aria-hidden /></span>
       <h2 className="mt-4 font-serif text-2xl font-bold">Session terminée</h2>
       <p className="mt-2 text-muted">{correct} / {total} mots bien écrits · +{correct * WRITING_XP} XP</p>
