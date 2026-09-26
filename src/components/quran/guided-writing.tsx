@@ -8,18 +8,21 @@ import { loadSurah, type Surah, type SurahSummary } from "@/features/quran/data"
 import { nextVerseToWrite } from "@/features/quran/writing-path";
 import { useRecitation } from "./use-recitation";
 import { VerseWords } from "./verse-words";
+import { verseTextClass } from "@/features/quran/display";
 import { VerseWriter } from "./verse-writer";
 
 export function GuidedWriting({ summary, next }: { summary: SurahSummary; next?: SurahSummary }) {
   const [surah, setSurah] = useState<Surah | null>(null);
   const [failed, setFailed] = useState(false);
+  const hydrated = useLearningStore((state) => state.hydrated);
   useEffect(() => {
     let active = true;
     loadSurah(summary.n).then((loaded) => { if (active) setSurah(loaded); }, () => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [summary.n]);
   if (failed) return <p role="alert" className="mt-8 rounded-2xl bg-warning-soft p-4 text-sm">Cette sourate n’a pas pu être chargée. Ouvrez-la une fois en ligne pour l’écrire ensuite hors connexion.</p>;
-  if (!surah) return <p className="mt-8 text-muted">Chargement de la sourate…</p>;
+  // The verse to resume at is chosen once, from the saved progress: wait for it to be loaded.
+  if (!surah || !hydrated) return <p className="mt-8 text-muted">Chargement de la sourate…</p>;
   return <Steps surah={surah} next={next} />;
 }
 
@@ -34,7 +37,8 @@ function Steps({ surah, next }: { surah: Surah; next?: SurahSummary }) {
   const [step, setStep] = useState<Step>("copy");
   const [round, setRound] = useState(0);
   const [finished, setFinished] = useState(() => nextVerseToWrite(surah.n, surah.verses.length, written) === null);
-  const { state, reciter } = useRecitation({ surah: surah.n, verseCount: surah.verses.length, speed, repeat: false, onVerse: noop });
+  const display = useLearningStore((state) => state.learning.quran);
+  const { state, reciter } = useRecitation({ surah: surah.n, verseCount: surah.verses.length, speed, repeat: 1, onVerse: noop, reciter: display.reciter });
   const verse = surah.verses[verseNumber - 1];
   const done = written.filter((key) => key.startsWith(`${surah.n}:`)).length;
 
@@ -71,7 +75,7 @@ function Steps({ surah, next }: { surah: Surah; next?: SurahSummary }) {
           </div>
           <button type="button" onClick={() => (playing ? reciter.pause() : reciter.playVerse(verse.n, false))} aria-label={playing ? "Pause" : `Écouter le verset ${verse.n}`} className="grid size-12 shrink-0 place-items-center rounded-full bg-surface shadow-sm">{playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}</button>
         </div>
-        <VerseWords verse={verse} tajweed={tajweed} level={step === "memory" ? 3 : 0} onWord={(index) => reciter.playWord(verse.n, index + 1)} />
+        <VerseWords verse={verse} tajweed={tajweed} level={step === "memory" ? 3 : 0} onWord={(index) => reciter.playWord(verse.n, index + 1)} textClass={verseTextClass(display)} />
         {step === "copy" && <p lang="fr" className="mt-1 text-[0.95rem] leading-6 text-ink/85">{verse.fr}</p>}
         {state.error && <p aria-live="polite" className="mt-2 text-sm text-muted">{state.error}</p>}
       </section>

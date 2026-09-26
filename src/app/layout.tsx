@@ -12,6 +12,13 @@ const notoNaskhArabic = localFont({
   weight: "400 700",
 });
 
+// Amiri Quran (SIL Open Font License, see fonts/AmiriQuran-OFL.txt), offered in the Quran reader.
+const amiriQuran = localFont({
+  src: "./fonts/AmiriQuran-Arabic.woff2",
+  variable: "--font-amiri-quran",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Nuqta — Apprendre à lire l’arabe",
   description: "Apprentissage local et progressif de la lecture et de l’écriture arabe.",
@@ -37,7 +44,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-theme is set before hydration by the boot script, hence suppressHydrationWarning.
-    <html lang="fr" className={`${notoNaskhArabic.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="fr" className={`${notoNaskhArabic.variable} ${amiriQuran.variable} h-full antialiased`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} /></head>
       <body className="min-h-full flex flex-col"><ServiceWorkerRegistration /><LearningProvider>{children}</LearningProvider></body>
     </html>

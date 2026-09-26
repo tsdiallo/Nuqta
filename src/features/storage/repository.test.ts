@@ -110,8 +110,11 @@ describe("learning repository", () => {
 
   it("keeps the Quran position and reader settings, and drops an invalid position", async () => {
     const read = async (quran: unknown) => (await createLearningRepository({ get: async () => ({ version: 3, quran }), set: async () => {}, del: async () => {} }).load()).state.quran;
-    expect(await read({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 })).toEqual({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75, bookmarks: [], tajweed: false, written: [] });
-    expect(await read({ lastRead: { surah: 115, verse: 1 }, speed: 3 })).toEqual({ lastRead: null, translation: true, speed: 1, bookmarks: [], tajweed: false, written: [] });
+    const defaults = { reciter: "alafasy", repeat: 1, fontSize: "m", font: "naskh", bookmarks: [], tajweed: false, written: [] };
+    expect(await read({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75 })).toEqual({ lastRead: { surah: 2, verse: 255 }, translation: false, speed: 0.75, ...defaults });
+    expect(await read({ lastRead: { surah: 115, verse: 1 }, speed: 3 })).toEqual({ lastRead: null, translation: true, speed: 1, ...defaults });
+    expect(await read({ speed: 0.5, reciter: "husary", repeat: 0, fontSize: "xl", font: "amiri" })).toMatchObject({ speed: 0.5, reciter: "husary", repeat: 0, fontSize: "xl", font: "amiri" });
+    expect(await read({ reciter: "inconnu", repeat: 2 })).toMatchObject({ reciter: "alafasy", repeat: 1 });
     expect(await read({ tajweed: true, written: ["114:1"] })).toMatchObject({ tajweed: true, written: ["114:1"] });
     expect((await read({ bookmarks: ["2:255", "1:1"] })).bookmarks).toEqual(["2:255", "1:1"]);
     expect((await read({ bookmarks: ["2:255", "x"] })).bookmarks).toEqual([]);

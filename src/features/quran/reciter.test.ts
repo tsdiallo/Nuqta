@@ -11,7 +11,7 @@ function setup() {
   const states: RecitationState[] = [];
   const reciter = new Reciter(1, 7, (state) => states.push(state), () => { const audio = fakeAudio(); audios.push(audio); return audio; }, undefined);
   const onVerse = vi.fn();
-  reciter.configure({ repeat: false, speed: 1, onVerse });
+  reciter.configure({ repeat: 1, speed: 1, onVerse });
   const [verseAudio, wordAudio] = audios;
   const end = () => (verseAudio.onended as () => void)();
   return { reciter, verseAudio, wordAudio, states, onVerse, end, last: () => states.at(-1) };
@@ -34,11 +34,15 @@ describe("Reciter", () => {
     reciter.playVerse(2, false);
     end();
     expect(last()).toMatchObject({ verse: 2, playing: false });
-    reciter.configure({ repeat: true, speed: 0.75, onVerse: () => {} });
+    reciter.configure({ repeat: 3, speed: 0.5, onVerse: () => {}, reciter: "husary" });
     reciter.playVerse(2);
+    expect(verseAudio.src).toBe("https://everyayah.com/data/Husary_128kbps/001002.mp3");
+    end();
     end();
     expect(verseAudio.src).toContain("001002.mp3");
-    expect(verseAudio.playbackRate).toBe(0.75);
+    expect(verseAudio.playbackRate).toBe(0.5);
+    end();
+    expect(verseAudio.src).toContain("001003.mp3");
     expect(last()?.playing).toBe(true);
   });
 
@@ -67,7 +71,7 @@ describe("Reciter and the Media Session", () => {
     const session = { metadata: null as unknown, playbackState: "none" as MediaSessionPlaybackState, setActionHandler: (action: string, handler: (() => void) | null) => void handlers.set(action, handler) };
     const audios: ReturnType<typeof fakeAudio>[] = [];
     const reciter = new Reciter(114, 6, () => {}, () => { const audio = fakeAudio(); audios.push(audio); return audio; }, session as never);
-    reciter.configure({ repeat: false, speed: 1, onVerse: () => {}, label: "An-Nas" });
+    reciter.configure({ repeat: 1, speed: 1, onVerse: () => {}, label: "An-Nas" });
     return { reciter, session, handlers, verseAudio: audios[0] };
   }
 

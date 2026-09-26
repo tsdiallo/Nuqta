@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import rawIndex from "../../../public/data/quran/index.json";
-import { quranIndexSchema, SURAH_COUNT, surahDataPath, surahSchema, toArabicDigits, VERSE_COUNT, verseAudioUrl, verseText, wordAudioUrl } from "./data";
+import { parseVerseReference, quranIndexSchema, SURAH_COUNT, surahDataPath, surahSchema, toArabicDigits, VERSE_COUNT, verseAudioUrl, verseText, wordAudioUrl } from "./data";
 
 const index = quranIndexSchema.parse(rawIndex);
 const surahs = index.surahs.map((summary) => surahSchema.parse(JSON.parse(readFileSync(join(process.cwd(), "public", surahDataPath(summary.n)), "utf8"))));
@@ -49,5 +49,29 @@ describe("audio and display helpers", () => {
 
   it("writes verse numbers in Arabic-Indic digits", () => {
     expect(toArabicDigits(255)).toBe("٢٥٥");
+  });
+});
+
+describe("navigation data", () => {
+  it("starts the 60 hizb and 604 pages in order, from 1:1", () => {
+    expect(index.hizb[0]).toEqual({ hizb: 1, surah: 1, verse: 1 });
+    expect(index.pages[0]).toEqual({ page: 1, surah: 1, verse: 1 });
+    expect(index.pages.at(-1)?.page).toBe(604);
+    const ayatAlKursi = surahs[1].verses[254];
+    expect({ page: ayatAlKursi.page, juz: ayatAlKursi.juz }).toEqual({ page: 42, juz: 3 });
+  });
+
+  it("reads a verse reference typed by the learner", () => {
+    expect(parseVerseReference("2:255", index.surahs)).toEqual({ surah: 2, verse: 255 });
+    expect(parseVerseReference(" 18.10 ", index.surahs)).toEqual({ surah: 18, verse: 10 });
+    expect(parseVerseReference("36", index.surahs)).toEqual({ surah: 36, verse: 1 });
+    expect(parseVerseReference("2:287", index.surahs)).toBeNull();
+    expect(parseVerseReference("115:1", index.surahs)).toBeNull();
+    expect(parseVerseReference("baqara", index.surahs)).toBeNull();
+  });
+
+  it("builds each reciter's verse URL", () => {
+    expect(verseAudioUrl(1, 1, "husary")).toBe("https://everyayah.com/data/Husary_128kbps/001001.mp3");
+    expect(verseAudioUrl(1, 1)).toContain("Alafasy_128kbps");
   });
 });

@@ -90,7 +90,11 @@ function migrateLearningState(value: unknown): LearningState | null {
     quran: {
       lastRead: parseOr(z.object({ surah: z.number().int().min(1).max(114), verse: z.number().int().positive() }).nullable(), quran.lastRead, fallback.quran.lastRead),
       translation: parseOr(z.boolean(), quran.translation, fallback.quran.translation),
-      speed: parseOr(z.union([z.literal(0.75), z.literal(1), z.literal(1.25)]), quran.speed, fallback.quran.speed),
+      speed: parseOr(z.union([z.literal(0.5), z.literal(0.75), z.literal(1), z.literal(1.25)]), quran.speed, fallback.quran.speed),
+      reciter: parseOr(z.enum(["alafasy", "husary", "abdulbasit", "minshawi"]), quran.reciter, fallback.quran.reciter),
+      repeat: parseOr(z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(10), z.literal(0)]), quran.repeat, fallback.quran.repeat),
+      fontSize: parseOr(z.enum(["s", "m", "l", "xl"]), quran.fontSize, fallback.quran.fontSize),
+      font: parseOr(z.enum(["naskh", "amiri"]), quran.font, fallback.quran.font),
       bookmarks: parseOr(z.array(z.string().regex(VERSE_KEY)), quran.bookmarks, fallback.quran.bookmarks),
       tajweed: parseOr(z.boolean(), quran.tajweed, fallback.quran.tajweed),
       written: parseOr(z.array(z.string().regex(VERSE_KEY)), quran.written, fallback.quran.written),

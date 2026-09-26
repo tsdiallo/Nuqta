@@ -103,6 +103,8 @@ assert(chapters.length === 114, "114 chapters from quran.com");
 const index = [];
 const checksum = createHash("sha256");
 const juzStarts = [];
+const hizbStarts = [];
+const pageStarts = [];
 await mkdir(new URL("sourates/", OUT), { recursive: true });
 for (const surah of surahs) {
   const chapter = chapters[surah.n - 1];
@@ -126,7 +128,9 @@ for (const surah of surahs) {
     const projection = projectTajweed(marked, verse.text);
     tajweedRules += projection.rules.length + projection.lost;
     tajweedLost += projection.lost;
-    return { n: verse.n, juz: info.juz_number, hizb: info.hizb_number, words, fr: translation.get(key), tj: projection.rules };
+    if (hizbStarts.length < info.hizb_number) hizbStarts.push({ hizb: info.hizb_number, surah: surah.n, verse: verse.n });
+    if (pageStarts.length < info.page_number) pageStarts.push({ page: info.page_number, surah: surah.n, verse: verse.n });
+    return { n: verse.n, juz: info.juz_number, hizb: info.hizb_number, rub: info.rub_el_hizb_number, page: info.page_number, words, fr: translation.get(key), tj: projection.rules };
   });
   const bismillah = surah.verses[0].bismillah ?? null;
   await writeFile(new URL(`sourates/${String(surah.n).padStart(3, "0")}.json`, OUT), `${JSON.stringify({ source: SOURCE_NOTICE, n: surah.n, ar: surah.ar, bismillah, verses })}\n`);
@@ -134,6 +138,8 @@ for (const surah of surahs) {
   if (process.stdout.isTTY) process.stdout.write(`\r${surah.n}/114`);
 }
 assert(juzStarts.length === 30, "30 juz");
+assert(hizbStarts.length === 60 && hizbStarts.every((start, index) => start.hizb === index + 1), "60 hizb in order");
+assert(pageStarts.length === 604 && pageStarts.every((start, index) => start.page === index + 1), "604 pages in order");
 console.log(`\nTajweed rules projected: ${tajweedRules - tajweedLost} / ${tajweedRules} (${tajweedLost} without a letter)`);
 assert(tajweedLost / tajweedRules <= MAX_LOST_TAJWEED, "tajweed projection");
 console.log(`\nWords whose letters differ between Tanzil and quran.com: ${mismatches.length}`);
@@ -152,5 +158,7 @@ await writeFile(new URL("index.json", OUT), `${JSON.stringify({
   checksum: checksum.digest("hex"),
   surahs: index,
   juz: juzStarts,
+  hizb: hizbStarts,
+  pages: pageStarts,
 }, null, 1)}\n`);
 console.log("\nQuran imported: 114 surahs, 6236 verses, 30 juz.");

@@ -11,11 +11,11 @@ export default function QuranPage() {
       <PageIntro
         eyebrow="Lire, écouter, répéter"
         title="Le Coran"
-        description="Les 114 sourates, verset par verset, avec la récitation de Mishary Alafasy, la traduction de Hamidullah et les couleurs du tajwid. Touchez un mot pour l’entendre seul."
+        description="Les 114 sourates, verset par verset, avec la récitation de quatre grands récitateurs, la traduction de Hamidullah et les couleurs du tajwid. Touchez un mot pour l’entendre seul."
         illustration="mushaf"
         steps={[
-          { title: "Choisissez une sourate", text: "Cherchez-la par son nom ou son numéro, ou reprenez là où vous vous étiez arrêté." },
-          { title: "Écoutez et suivez", text: "La récitation surligne le verset en cours ; elle continue même écran verrouillé." },
+          { title: "Choisissez un passage", text: "Par sourate, juz, hizb ou page, ou tapez directement un verset comme 2:255." },
+          { title: "Écoutez et suivez", text: "Choisissez le récitateur, la vitesse et le nombre de répétitions dans « Réglages ». La récitation continue même écran verrouillé." },
           { title: "Apprenez à l’écrire", text: "L’onglet « Apprendre à écrire le Coran » vous fait recopier puis écrire chaque verset de mémoire." },
         ]}
       />

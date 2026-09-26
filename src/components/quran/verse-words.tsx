@@ -5,10 +5,10 @@ import { maskWord, type MaskLevel } from "@/features/quran/memorize";
 import { tajweedSegments } from "@/features/quran/tajweed";
 
 // The words of a verse, each one a button that plays it; masked words reveal themselves on touch.
-export function VerseWords({ verse, tajweed, level = 0, revealed, activeWord, onWord }: { verse: Verse; tajweed: boolean; level?: MaskLevel; revealed?: ReadonlySet<number>; activeWord?: number; onWord(index: number, wasMasked: boolean): void }) {
+export function VerseWords({ verse, tajweed, level = 0, revealed, activeWord, onWord, textClass = "font-arabic text-[1.85rem] leading-[2.3]" }: { verse: Verse; tajweed: boolean; level?: MaskLevel; revealed?: ReadonlySet<number>; activeWord?: number; onWord(index: number, wasMasked: boolean): void; textClass?: string }) {
   const segments = tajweed ? tajweedSegments(verse) : null;
   return (
-    <p dir="rtl" lang="ar" className="mt-2 font-arabic text-[1.85rem] leading-[2.3]">
+    <p dir="rtl" lang="ar" className={`mt-2 ${textClass}`}>
       {verse.words.map((word, index) => {
         const { shown, hidden } = revealed?.has(index) ? { shown: word, hidden: "" } : maskWord(word, index, level);
         const masked = hidden !== "";
