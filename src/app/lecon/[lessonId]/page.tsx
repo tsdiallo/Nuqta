@@ -12,6 +12,11 @@ import { MixedText } from "@/components/arabic/mixed-text";
 const curriculum = parseCurriculum(raw);
 const index = buildCurriculumIndex(curriculum);
 
+// Every lesson is a static page, so the mobile app can embed them (static export).
+export function generateStaticParams() {
+  return [...index.lessons.keys()].map((lessonId) => ({ lessonId }));
+}
+
 export default async function LessonPage(props: PageProps<"/lecon/[lessonId]">) {
   const { lessonId } = await props.params;
   const lesson = index.lessons.get(lessonId);

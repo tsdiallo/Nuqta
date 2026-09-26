@@ -8,6 +8,10 @@ import { LessonPathView } from "@/features/progress/lesson-path-view";
 
 const levels = parseCurriculum(raw).niveaux;
 
+export function generateStaticParams() {
+  return levels.map((level) => ({ levelId: level.id }));
+}
+
 export default async function LevelPage(props: PageProps<"/parcours/[levelId]">) {
   const { levelId } = await props.params;
   const level = levels.find((entry) => entry.id === levelId);

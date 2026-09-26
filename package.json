@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:mobile": "MOBILE=1 next build"
   },
   "dependencies": {
     "clsx": "^2.1.1",
