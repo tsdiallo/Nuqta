@@ -4,6 +4,8 @@ import { completed, seedProgress } from "./seed";
 // A fresh learner always gets the welcome dialog once progress is loaded: wait for it.
 async function dismissFirstRun(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Plus tard" }).click();
+  // Closed once the choice is saved, so a following navigation cannot bring it back.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
 test("opens an unvisited lesson from the precached curriculum while offline", async ({ page, context }) => {

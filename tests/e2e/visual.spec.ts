@@ -14,6 +14,8 @@ for (const viewport of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `artifacts/qa/home-${viewport.width}.png`, fullPage: true });
     await page.getByRole("button", { name: "Plus tard" }).click();
+    // The dialog closes once the choice is saved: navigating earlier can race the IndexedDB write.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.goto("/lecon/n0u2l1");
     await expect(page.getByRole("heading", { name: "Découvrir" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
