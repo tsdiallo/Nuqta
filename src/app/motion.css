@@ -29,14 +29,21 @@
 ::view-transition-old(.tab-left), ::view-transition-old(.nav-back) { --vt-offset: 48px; animation: var(--duration-exit) ease-in both vt-fade-out, 320ms var(--ease-out) both vt-slide-out; }
 ::view-transition-new(.tab-left), ::view-transition-new(.nav-back) { --vt-offset: -48px; animation: var(--duration-enter) var(--ease-out) 90ms both vt-fade, 360ms var(--ease-out) both vt-slide; }
 
-/* The tab bar stays put while the page moves under it; its highlight glides to the new tab. */
-::view-transition-group(bottom-nav) { animation: none; z-index: 60; }
-::view-transition-old(bottom-nav) { display: none; }
-::view-transition-new(bottom-nav) { animation: none; }
+/* The tab bar stays put while the page moves under it; its highlight glides to the new tab.
+   Only when both pages have it (:not(:only-child)): to or from a lesson or a test, which have no
+   tab bar, it fades as a whole with the browser's default cross-fade (hence the duration kept on
+   the groups, which the fade inherits). */
+::view-transition-group(bottom-nav) { animation-name: none; animation-duration: 300ms; z-index: 60; }
+::view-transition-old(bottom-nav):not(:only-child) { display: none; }
+::view-transition-new(bottom-nav):not(:only-child) { animation: none; }
 /* Icons and labels stay above the gliding highlight. */
-::view-transition-group(nav-item-0), ::view-transition-group(nav-item-1), ::view-transition-group(nav-item-2), ::view-transition-group(nav-item-3), ::view-transition-group(nav-item-4) { animation: none; z-index: 62; }
-::view-transition-old(nav-item-0), ::view-transition-old(nav-item-1), ::view-transition-old(nav-item-2), ::view-transition-old(nav-item-3), ::view-transition-old(nav-item-4) { display: none; }
-::view-transition-new(nav-item-0), ::view-transition-new(nav-item-1), ::view-transition-new(nav-item-2), ::view-transition-new(nav-item-3), ::view-transition-new(nav-item-4) { animation: none; }
+::view-transition-group(nav-item-0) { animation-name: none; animation-duration: 300ms; z-index: 62; }
+::view-transition-group(nav-item-1) { animation-name: none; animation-duration: 300ms; z-index: 62; }
+::view-transition-group(nav-item-2) { animation-name: none; animation-duration: 300ms; z-index: 62; }
+::view-transition-group(nav-item-3) { animation-name: none; animation-duration: 300ms; z-index: 62; }
+::view-transition-group(nav-item-4) { animation-name: none; animation-duration: 300ms; z-index: 62; }
+::view-transition-old(nav-item-0):not(:only-child), ::view-transition-old(nav-item-1):not(:only-child), ::view-transition-old(nav-item-2):not(:only-child), ::view-transition-old(nav-item-3):not(:only-child), ::view-transition-old(nav-item-4):not(:only-child) { display: none; }
+::view-transition-new(nav-item-0):not(:only-child), ::view-transition-new(nav-item-1):not(:only-child), ::view-transition-new(nav-item-2):not(:only-child), ::view-transition-new(nav-item-3):not(:only-child), ::view-transition-new(nav-item-4):not(:only-child) { animation: none; }
 ::view-transition-group(nav-pill) { animation-duration: 380ms; animation-timing-function: var(--ease-spring); z-index: 61; }
 
 /* A surah's name travels from the list to the reader's title. */
