@@ -99,13 +99,19 @@
 /* The verse being recited and the spoken word light up smoothly. */
 .verse-glow { transition: background-color 350ms ease, box-shadow 350ms ease, margin 350ms ease, padding 350ms ease; }
 
+/* Animated illustrations: the video plays over its still image, which shows alone when motion
+   is reduced. */
+.motion-still { opacity: 0; }
+
 /* ─── Reduced motion ─── */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .reveal, .progress-ring, .animate-grow { animation: none !important; }
-  .confetti, .xp-float-ghost { display: none; }
+  .confetti, .xp-float-ghost, .motion-video { display: none; }
+  .motion-still { opacity: 1; }
 }
-:root[data-motion="reduced"] .confetti, :root[data-motion="reduced"] .xp-float-ghost { display: none; }
+:root[data-motion="reduced"] .confetti, :root[data-motion="reduced"] .xp-float-ghost, :root[data-motion="reduced"] .motion-video { display: none; }
+:root[data-motion="reduced"] .motion-still { opacity: 1; }
 :root[data-motion="reduced"]::view-transition-group(*),
 :root[data-motion="reduced"]::view-transition-old(*),
 :root[data-motion="reduced"]::view-transition-new(*) { animation: none !important; }

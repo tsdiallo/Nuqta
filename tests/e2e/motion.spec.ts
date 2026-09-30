@@ -29,3 +29,21 @@ test("navigations play a view transition typed by direction", async ({ page }) =
   await expect(page.getByRole("heading", { name: /Bonjour/ })).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as typeof window & { __transitions: string[] }).__transitions)).toEqual(["tab-right", "nav-forward", "nav-back", "tab-left"]);
 });
+
+test("the home illustration loops as a video, and stays still with reduced motion", async ({ browser }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    const context = await browser.newContext({ reducedMotion, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+    await page.goto("/");
+    const video = page.locator("video.motion-video");
+    if (reducedMotion === "reduce") {
+      await expect(video).toBeHidden();
+      await expect(page.locator("img.motion-still")).toHaveCSS("opacity", "1");
+    } else {
+      await expect(video).toBeVisible();
+      await expect.poll(() => video.evaluate((element: HTMLVideoElement) => !element.paused && element.currentTime > 0)).toBe(true);
+    }
+    await context.close();
+  }
+});
