@@ -147,12 +147,14 @@ function TajweedRule({ exercise, onAnswer }: { exercise: TajweedExercise; onAnsw
   return (
     <>
       <p className="mt-1 text-sm text-muted">Verset {exercise.verse} : regardez la partie surlignée.</p>
+      {/* Once answered, the rule's colour shows as an underline (drawn in the mark's colour) while
+          the letters stay in ink: the tajwid palette is too light to be read as text. */}
       <p dir="rtl" lang="ar" className="mt-2 rounded-2xl bg-paper px-4 py-3 font-arabic text-[1.6rem] leading-[2.4]">
         {exercise.segments.map((word, wordIndex) => (
           <span key={wordIndex}>
             {wordIndex > 0 && " "}
             {word.map((segment, segmentIndex) => wordIndex === exercise.target.word && segmentIndex === exercise.target.segment
-              ? <mark key={segmentIndex} data-target className={`rounded bg-saffron/35 px-0.5 ${chosen ? `tj-${exercise.answer}` : "text-ink"}`}>{segment.text}</mark>
+              ? <mark key={segmentIndex} data-target className={`rounded bg-saffron/35 px-0.5 ${chosen ? `tj-${exercise.answer} underline decoration-4 underline-offset-8` : "text-ink"}`}><span className="text-ink">{segment.text}</span></mark>
               : <span key={segmentIndex}>{segment.text}</span>)}
           </span>
         ))}
