@@ -119,11 +119,11 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
       </div>
       {settingsOpen && <ReaderSettings preview={verseText(surah.verses[0])} onClose={closeSettings} />}
       {settings.tajweed && <TajweedLegend />}
-      {surah.bismillah && <p dir="rtl" lang="ar" className="mt-6 text-center font-arabic text-[1.7rem] leading-[2.2]">{surah.bismillah}</p>}
+      {surah.bismillah && <p dir="rtl" lang="ar" className="ink-rtl mx-auto mt-6 w-fit text-center font-arabic text-[1.7rem] leading-[2.2]">{surah.bismillah}</p>}
       <ol className="mt-4">
         {surah.verses.map((verse, index) => (
           <Fragment key={verse.n}>
-            {(index === 0 || surah.verses[index - 1].page !== verse.page) && <li aria-hidden className="flex items-center gap-3 pt-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted"><span className="h-px flex-1 bg-line" />Page {verse.page} · Juz {verse.juz}<span className="h-px flex-1 bg-line" /></li>}
+            {(index === 0 || surah.verses[index - 1].page !== verse.page) && <li aria-hidden className="flex items-center gap-3 pt-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted"><span className="rule-reveal h-px flex-1 origin-right bg-line" />Page {verse.page} · Juz {verse.juz}<span className="rule-reveal h-px flex-1 origin-left bg-line" /></li>}
             <VerseItem surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation ? translations : null} tajweed={settings.tajweed} textClass={verseTextClass(settings)} recitation={state} actions={reciter} spokenWord={state.verse === verse.n ? spokenWord : null} />
           </Fragment>
         ))}
@@ -177,8 +177,8 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, 
           <button type="button" onClick={() => (playing ? actions.pause() : actions.playVerse(verse.n, false))} aria-label={playing ? `Pause, verset ${verse.n}` : `Écouter le verset ${verse.n}`} className={`${icon} bg-surface text-ink shadow-sm`}>{playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}</button>
         </div>
       </div>
-      <VerseWords verse={verse} tajweed={tajweed} textClass={textClass} level={level} revealed={revealed} activeWord={recitation.word?.verse === verse.n ? recitation.word.word - 1 : spokenWord !== null ? spokenWord - 1 : undefined} onWord={(index, wasMasked) => { if (wasMasked) setRevealed((set) => new Set(set).add(index)); actions.playWord(verse.n, index + 1); }} />
-      {translation && !(writing && fromMemory) && <VerseTranslations verse={verse.n} translations={translation} />}
+      <div className="verse-reveal"><VerseWords verse={verse} tajweed={tajweed} textClass={textClass} level={level} revealed={revealed} activeWord={recitation.word?.verse === verse.n ? recitation.word.word - 1 : spokenWord !== null ? spokenWord - 1 : undefined} onWord={(index, wasMasked) => { if (wasMasked) setRevealed((set) => new Set(set).add(index)); actions.playWord(verse.n, index + 1); }} /></div>
+      {translation && !(writing && fromMemory) && <div className="verse-reveal-late"><VerseTranslations verse={verse.n} translations={translation} /></div>}
       <VerseNotes verseKey={key} words={verse.words} />
       {studying && <VerseStudy verseKey={key} verse={verse.n} words={verse.words} onClose={() => setStudying(false)} />}
       {recording && <VerseRecorder recordingKey={key} onPlayReference={() => actions.playVerse(verse.n, false)} onClose={() => setRecording(false)} />}
@@ -192,7 +192,7 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, 
 function VerseTranslations({ verse, translations }: { verse: number; translations: Translations }) {
   const compare = translations.ids.length > 1 || translations.ids[0] !== "hamidullah";
   return (
-    <div className={compare ? "mt-3 grid gap-2" : "mt-2"}>
+    <div className={`fade-soft ${compare ? "mt-3 grid gap-2" : "mt-2"}`}>
       {translations.ids.map((id) => {
         const surah = translations.loaded[id];
         const entry = surah?.[verse - 1];
