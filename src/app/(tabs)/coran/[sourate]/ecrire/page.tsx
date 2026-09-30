@@ -4,6 +4,7 @@ import raw from "../../../../../../public/data/quran/index.json";
 import { quranIndexSchema } from "@/features/quran/data";
 import { WRITING_ORDER } from "@/features/quran/writing-path";
 import { GuidedWriting } from "@/components/quran/guided-writing";
+import { BACK } from "@/components/navigation/page-transition";
 
 const index = quranIndexSchema.parse(raw);
 
@@ -20,7 +21,7 @@ export default async function WriteSurahPage(props: PageProps<"/coran/[sourate]/
   const next = nextNumber ? index.surahs[nextNumber - 1] : undefined;
   return (
     <div>
-      <Link href="/coran" className="inline-flex min-h-12 items-center text-sm font-semibold">← Le Coran</Link>
+      <Link href="/coran" transitionTypes={BACK} className="inline-flex min-h-12 items-center text-sm font-semibold">← Le Coran</Link>
       <header className="mt-3 flex items-end justify-between gap-3 border-b border-line pb-4">
         <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-saffron">Apprendre à écrire le Coran</p><h1 className="mt-1 font-serif text-2xl font-bold">{summary.name}</h1><p className="mt-1 text-sm text-muted">{summary.fr} · {summary.verses} versets</p></div>
         <span dir="rtl" lang="ar" className="font-arabic text-3xl">{summary.ar}</span>

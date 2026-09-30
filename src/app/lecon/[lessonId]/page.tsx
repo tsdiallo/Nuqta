@@ -8,6 +8,7 @@ import { LessonClient } from "@/components/exercises/lesson-client";
 import { ProgressGate } from "@/components/navigation/progress-gate";
 import { previousLessonIds } from "@/features/progress/lesson-path";
 import { MixedText } from "@/components/arabic/mixed-text";
+import { BACK, PageTransition } from "@/components/navigation/page-transition";
 
 const curriculum = parseCurriculum(raw);
 const index = buildCurriculumIndex(curriculum);
@@ -24,9 +25,9 @@ export default async function LessonPage(props: PageProps<"/lecon/[lessonId]">) 
   const level = curriculum.niveaux.find((candidate) => candidate.unites.some((unit) => unit.lecons.some((entry) => entry.id === lessonId)));
   if (!level) notFound();
   return (
-    <ProgressGate prerequisiteIds={level.prerequis} requiredLessonIds={previousLessonIds(level, lessonId)} openLessonId={lessonId}><main className="mx-auto min-h-dvh w-full max-w-[430px] px-5 pb-32 pt-5">
-      <header className="flex items-center gap-3 border-b border-line pb-4"><Link href="/parcours" aria-label="Retour au parcours" className="grid size-12 place-items-center rounded-full"><ArrowLeft /></Link><div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Leçon</p><MixedText as="h1" className="font-serif text-xl font-bold">{lesson.titre}</MixedText></div></header>
+    <ProgressGate prerequisiteIds={level.prerequis} requiredLessonIds={previousLessonIds(level, lessonId)} openLessonId={lessonId}><PageTransition><main className="mx-auto min-h-dvh w-full max-w-[430px] px-5 pb-32 pt-5">
+      <header className="flex items-center gap-3 border-b border-line pb-4"><Link href="/parcours" transitionTypes={BACK} aria-label="Retour au parcours" className="grid size-12 place-items-center rounded-full"><ArrowLeft /></Link><div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Leçon</p><MixedText as="h1" className="font-serif text-xl font-bold">{lesson.titre}</MixedText></div></header>
       <section className="mt-6"><LessonClient lesson={lesson} /></section>
-    </main></ProgressGate>
+    </main></PageTransition></ProgressGate>
   );
 }

@@ -8,6 +8,7 @@ import { loadSurah, verseText, type Surah, type SurahSummary } from "@/features/
 import { buildQuranSession, EXERCISE_XP, isOrderCorrect, type NextVerseExercise, type OrderExercise, type QuranExercise, type TajweedExercise } from "@/features/quran/exercises";
 import { TAJWEED_RULES } from "@/features/quran/tajweed";
 import { PASS_THRESHOLD } from "@/features/progress/model";
+import { Confetti } from "@/components/ui/confetti";
 
 const TITLES = { next: "Quel verset vient ensuite ?", order: "Remettez les mots dans l’ordre", tajweed: "Quelle règle de tajwid est surlignée ?" } as const;
 
@@ -68,7 +69,8 @@ function PracticeSession({ surah, name }: { surah: Surah; name: string }) {
   if (position >= exercises.length) {
     const score = correctCount / exercises.length;
     return (
-      <section aria-label="Résultat" className="glass mt-6 rounded-[1.6rem] p-6 text-center">
+      <section aria-label="Résultat" className="animate-pop glass relative mt-6 overflow-hidden rounded-[1.6rem] p-6 text-center">
+        {score >= PASS_THRESHOLD && <Confetti />}
         <p className="font-serif text-4xl font-bold">{Math.round(score * 100)} %</p>
         <p className="mt-2 font-semibold">{correctCount} / {exercises.length} bonnes réponses · +{correctCount * EXERCISE_XP} XP</p>
         <p className="mt-2 text-sm leading-6 text-muted">{score >= PASS_THRESHOLD ? "Étape validée : bravo !" : "Visez 80 % pour valider l’étape."}{missed.length > 0 ? ` Les versets manqués (${missed.join(", ")}) sont ajoutés à vos révisions.` : ""}</p>
@@ -90,8 +92,8 @@ function PracticeSession({ surah, name }: { surah: Surah; name: string }) {
       {exercise.kind === "order" && <OrderWords key={`${round}-${position}`} exercise={exercise} onAnswer={answer} />}
       {exercise.kind === "tajweed" && <TajweedRule key={`${round}-${position}`} exercise={exercise} onAnswer={answer} />}
       {answered && (
-        <div role="status" className={`mt-4 flex items-center gap-2 rounded-2xl p-3 text-sm font-semibold ${answers[position].correct ? "bg-mastery/15" : "bg-warning-soft"}`}>
-          {answers[position].correct ? <Check size={18} className="text-mastery" aria-hidden /> : <X size={18} aria-hidden />}
+        <div role="status" className={`animate-rise mt-4 flex items-center gap-2 rounded-2xl p-3 text-sm font-semibold ${answers[position].correct ? "bg-mastery/15" : "bg-warning-soft"}`}>
+          {answers[position].correct ? <Check size={18} className="animate-badge-pop rounded-full text-mastery" aria-hidden /> : <X size={18} className="animate-shake" aria-hidden />}
           {answers[position].correct ? "Juste !" : "Pas tout à fait : la bonne réponse est indiquée."}
         </div>
       )}
@@ -145,12 +147,14 @@ function TajweedRule({ exercise, onAnswer }: { exercise: TajweedExercise; onAnsw
   return (
     <>
       <p className="mt-1 text-sm text-muted">Verset {exercise.verse} : regardez la partie surlignée.</p>
+      {/* Once answered, the rule's colour shows as an underline (drawn in the mark's colour) while
+          the letters stay in ink: the tajwid palette is too light to be read as text. */}
       <p dir="rtl" lang="ar" className="mt-2 rounded-2xl bg-paper px-4 py-3 font-arabic text-[1.6rem] leading-[2.4]">
         {exercise.segments.map((word, wordIndex) => (
           <span key={wordIndex}>
             {wordIndex > 0 && " "}
             {word.map((segment, segmentIndex) => wordIndex === exercise.target.word && segmentIndex === exercise.target.segment
-              ? <mark key={segmentIndex} data-target className={`rounded bg-saffron/35 px-0.5 ${chosen ? `tj-${exercise.answer}` : "text-ink"}`}>{segment.text}</mark>
+              ? <mark key={segmentIndex} data-target className={`rounded bg-saffron/35 px-0.5 ${chosen ? `tj-${exercise.answer} underline decoration-4 underline-offset-8` : "text-ink"}`}><span className="text-ink">{segment.text}</span></mark>
               : <span key={segmentIndex}>{segment.text}</span>)}
           </span>
         ))}

@@ -108,7 +108,7 @@ export function HomeDashboard({ levels, surahs = [] }: { levels: Level[]; surahs
           <InfoTip label="Maîtrise globale">La moyenne de vos réussites sur chaque lettre travaillée. Elle monte quand vous réussissez, et baisse un peu quand une lettre vous résiste : l’entraînement la fera remonter.</InfoTip>
         </div>
         <div className="glass mt-4 flex items-center gap-5 rounded-[1.4rem] p-4">
-          <div className="grid size-24 shrink-0 place-items-center rounded-full shadow-[0_10px_24px_-12px_rgba(35,143,131,0.8)]" style={{ background: `conic-gradient(var(--mastery) ${mastery}%, var(--line) 0)` }}><div className="grid size-[4.7rem] place-items-center rounded-full bg-surface font-serif text-lg font-bold">{mastery}%</div></div>
+          <div className="progress-ring grid size-24 shrink-0 place-items-center rounded-full shadow-[0_10px_24px_-12px_rgba(35,143,131,0.8)]" style={{ ["--progress" as string]: `${mastery}%` }}><div className="grid size-[4.7rem] place-items-center rounded-full bg-surface font-serif text-lg font-bold">{mastery}%</div></div>
           <div><strong className="text-lg">Maîtrise globale</strong><p className="mt-1 text-sm leading-5 text-muted">Chaque exercice réussi renforce durablement vos lettres.</p></div>
         </div>
       </section>
@@ -131,14 +131,14 @@ function DailyProgress() {
     <section aria-label="Activité du jour" className="mt-6 grid grid-cols-2 gap-3 animate-rise" style={{ ["--delay" as string]: "110ms" }}>
       <div className="glass relative rounded-[1.35rem] p-4">
         <InfoTip label="La série" className="absolute right-1.5 top-1.5">Chaque jour où vous gagnez de l’XP prolonge votre série. Un <strong>gel</strong>, gagné tous les 200 XP (2 au plus), la protège si vous manquez un jour.</InfoTip>
-        <div className="flex items-center gap-2"><Flame size={22} className={streak.days > 0 ? "text-saffron" : "text-muted"} fill={streak.activeToday ? "currentColor" : "none"} aria-hidden /><strong className="font-serif text-2xl">{streak.days}</strong></div>
+        <div className="flex items-center gap-2"><Flame size={22} className={streak.activeToday ? "animate-flicker text-saffron" : streak.days > 0 ? "text-saffron" : "text-muted"} fill={streak.activeToday ? "currentColor" : "none"} aria-hidden /><strong className="font-serif text-2xl">{streak.days}</strong></div>
         <p className="mt-1 text-sm font-semibold">{streak.days > 1 ? "jours de série" : "jour de série"}</p>
         <p className="mt-1 text-xs leading-4 text-muted">{streak.activeToday ? "Série validée aujourd’hui" : streak.days > 0 ? "Pratiquez aujourd’hui pour la garder" : "Pratiquez pour lancer une série"}</p>
         {streak.freezes > 0 && <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink/80"><Snowflake size={14} aria-hidden />{streak.freezes} gel{streak.freezes > 1 ? "s" : ""} de série</p>}
       </div>
       <div className="glass relative flex items-center gap-3 rounded-[1.35rem] p-4">
         <InfoTip label="Objectif du jour" className="absolute right-1.5 top-1.5">L’XP à gagner chaque jour : 10 XP par bonne réponse. Changez l’objectif dans votre profil.</InfoTip>
-        <div role="progressbar" aria-label="Objectif du jour" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(todayXp, goal)} className="grid size-14 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(var(--mastery) ${percent}%, var(--line) 0)` }}><div className="grid size-11 place-items-center rounded-full bg-surface text-xs font-bold">{percent}%</div></div>
+        <div role="progressbar" aria-label="Objectif du jour" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(todayXp, goal)} className="progress-ring grid size-14 shrink-0 place-items-center rounded-full" style={{ ["--progress" as string]: `${percent}%` }}><div className="grid size-11 place-items-center rounded-full bg-surface text-xs font-bold">{percent}%</div></div>
         <div className="min-w-0"><strong className="block text-sm">{reached ? "Objectif atteint !" : "Objectif du jour"}</strong><p className="mt-1 text-xs text-muted">{todayXp} / {goal} XP</p></div>
       </div>
     </section>

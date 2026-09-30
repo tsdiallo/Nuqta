@@ -308,6 +308,8 @@ test("Mémoriser: an exercise session on a surah, recorded on the Apprendre leve
       await expect(page.locator("mark[data-target]")).toBeVisible();
       await page.getByRole("button", { pressed: false }).filter({ hasText: /[a-z]/ }).first().click();
       await expect(page.getByRole("status")).toBeVisible();
+      // Every rule's colour, revealed after the answer, must stay readable.
+      expect(await seriousViolations(page)).toEqual([]);
     }
     if (!checkedA11y) { expect(await seriousViolations(page)).toEqual([]); checkedA11y = true; }
     await page.getByRole("button", { name: step === 7 ? "Voir le résultat" : "Continuer" }).click();

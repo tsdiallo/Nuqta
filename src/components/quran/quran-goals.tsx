@@ -21,7 +21,7 @@ function GoalBar({ status }: { status: GoalStatus }) {
   const ratio = status.total === 0 ? 0 : status.done / status.total;
   return (
     <>
-      <span role="progressbar" aria-label={status.title} aria-valuemin={0} aria-valuemax={status.total} aria-valuenow={status.done} className="mt-2 block h-2 overflow-hidden rounded-full bg-line/70"><span className="block h-full rounded-full bg-mastery transition-[width]" style={{ width: `${Math.round(ratio * 100)}%` }} /></span>
+      <span role="progressbar" aria-label={status.title} aria-valuemin={0} aria-valuemax={status.total} aria-valuenow={status.done} className="mt-2 block h-2 overflow-hidden rounded-full bg-line/70"><span className="animate-grow block h-full rounded-full bg-mastery transition-[width]" style={{ width: `${Math.round(ratio * 100)}%` }} /></span>
       <span className="mt-1 flex justify-between gap-2 text-xs text-muted"><span>{status.detail}</span><span className="shrink-0 font-semibold">{status.done}/{status.total}</span></span>
     </>
   );

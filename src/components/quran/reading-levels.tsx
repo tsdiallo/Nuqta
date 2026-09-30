@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { READING_LEVELS, readingStages } from "@/features/quran/reading-levels";
+import { FORWARD } from "@/components/navigation/page-transition";
 
 type SurahName = { n: number; name: string; ar: string; verses: number };
 
@@ -29,7 +30,7 @@ export function ReadingLevels({ surahs }: { surahs: readonly SurahName[] }) {
                 const surah = surahs[stage.surah - 1];
                 return (
                   <li key={stage.surah}>
-                    <Link href={`/coran/${stage.surah}/exercices`} className="flex min-h-14 items-center gap-3 border-b border-line py-2 last:border-0">
+                    <Link href={`/coran/${stage.surah}/exercices`} transitionTypes={FORWARD} className="flex min-h-14 items-center gap-3 border-b border-line py-2 last:border-0">
                       <span className={`grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold ${stage.passed ? "bg-mastery text-white" : "bg-surface"}`}>{stage.passed ? <Check size={17} aria-label="validée" /> : stage.surah}</span>
                       <span className="min-w-0 flex-1"><strong className="block truncate">{surah?.name}</strong><span className="block text-xs text-muted">{stage.sessions > 0 ? `Meilleur score ${Math.round(stage.best * 100)} %` : `${surah?.verses} versets`}</span></span>
                       <span dir="rtl" lang="ar" className="font-arabic text-lg">{surah?.ar}</span>
