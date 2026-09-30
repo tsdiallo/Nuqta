@@ -14,7 +14,7 @@ const ILLUSTRATIONS = { inkPot, path, writing, mushaf, reviews, trophy, lantern 
 // Looping animations made from an illustration (Higgsfield, Seedance 1.5, first frame = last
 // frame), in public/motion as WebM (VP9) and MP4 (H.264, for Safari). The still image stays the
 // poster, and replaces the video when motion is reduced (motion.css).
-const MOTIONS: Partial<Record<keyof typeof ILLUSTRATIONS, string>> = { inkPot: "/motion/ink-pot" };
+const MOTIONS: Partial<Record<keyof typeof ILLUSTRATIONS, string>> = { inkPot: "/motion/ink-pot", mushaf: "/motion/mushaf", trophy: "/motion/trophy" };
 export type IllustrationName = keyof typeof ILLUSTRATIONS;
 
 export function Illustration({ name, size = 160, float = true, priority = false, className }: { name: IllustrationName; size?: number; float?: boolean; priority?: boolean; className?: string }) {
