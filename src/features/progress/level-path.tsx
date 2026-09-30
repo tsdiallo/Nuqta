@@ -4,6 +4,7 @@ import type { ElementType } from "react";
 import type { Level } from "@/features/curriculum/schema";
 import type { LessonProgress } from "@/features/storage/types";
 import { MixedText } from "@/components/arabic/mixed-text";
+import { FORWARD } from "@/components/navigation/page-transition";
 
 type LevelPathProps = {
   levels: Level[];
@@ -57,7 +58,7 @@ export function LevelPath({ levels, unlockedIds, progress, passedIds = [] }: Lev
         return (
           <li key={level.id}>
             {isUnlocked ? (
-              <Link href={`/parcours/${level.id}`} prefetch={false} className={className} aria-label={`Niveau ${level.niveau} ${level.titre}`}>{content}</Link>
+              <Link href={`/parcours/${level.id}`} transitionTypes={FORWARD} prefetch={false} className={className} aria-label={`Niveau ${level.niveau} ${level.titre}`}>{content}</Link>
             ) : (
               <a role="link" aria-disabled="true" className={`${className} cursor-not-allowed opacity-70`} aria-label={`Niveau ${level.niveau} ${level.titre}`}>{content}</a>
             )}

@@ -7,6 +7,7 @@ import { MixedText } from "@/components/arabic/mixed-text";
 import { InfoTip } from "@/components/ui/info-tip";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { buildLessonPath, pathOffset, type LessonNode, type LevelPathModel } from "./lesson-path";
+import { FORWARD } from "@/components/navigation/page-transition";
 
 const STATUS_LABEL: Record<LessonNode["status"], string> = { done: "terminée", current: "leçon en cours", locked: "verrouillée" };
 
@@ -56,7 +57,7 @@ function LessonNodeLink({ lesson }: { lesson: LessonNode }) {
     </>
   );
   if (lesson.status === "locked") return <a role="link" aria-disabled="true" aria-label={label} className="flex w-36 cursor-not-allowed flex-col items-center text-center">{content}</a>;
-  return <Link href={`/lecon/${lesson.id}`} prefetch={false} aria-label={label} aria-current={lesson.status === "current" ? "step" : undefined} className="group flex w-36 flex-col items-center text-center">{content}</Link>;
+  return <Link href={`/lecon/${lesson.id}`} transitionTypes={FORWARD} prefetch={false} aria-label={label} aria-current={lesson.status === "current" ? "step" : undefined} className="group flex w-36 flex-col items-center text-center">{content}</Link>;
 }
 
 function TestNode({ levelId, test }: { levelId: string; test: LevelPathModel["test"] }) {
@@ -76,7 +77,7 @@ function TestNode({ levelId, test }: { levelId: string; test: LevelPathModel["te
     <div className="mt-2 flex flex-col items-center border-t border-line pt-8 text-center">
       {test.status === "locked"
         ? <div role="group" aria-label={label} className="flex flex-col items-center opacity-80">{body}</div>
-        : <Link href={`/test/${levelId}`} aria-label={label} className="flex flex-col items-center">{body}</Link>}
+        : <Link href={`/test/${levelId}`} transitionTypes={FORWARD} aria-label={label} className="flex flex-col items-center">{body}</Link>}
     </div>
   );
 }

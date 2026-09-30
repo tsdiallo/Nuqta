@@ -1,5 +1,6 @@
 import type { buildSessionSummary } from "@/features/session/progress";
 import type { LetterSkill } from "@/features/storage/types";
+import { Confetti } from "@/components/ui/confetti";
 
 type Summary = ReturnType<typeof buildSessionSummary>;
 
@@ -14,7 +15,8 @@ const SKILLS: { id: LetterSkill; label: string }[] = [
 export function SessionResult({ summary, onContinue, onRetry, continueLabel = "Continuer le parcours" }: { summary: Summary; onContinue(): void; onRetry(): void; continueLabel?: string }) {
   return (
     <section className="space-y-6 pb-8 text-center">
-      <div className="rounded-[2rem] bg-primary px-6 py-8 text-on-primary shadow-card">
+      <div className="animate-pop relative overflow-hidden rounded-[2rem] bg-primary px-6 py-8 text-on-primary shadow-card">
+        {summary.score >= 0.8 && <Confetti />}
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-saffron">Bravo</p>
         <h1 className="mt-2 font-display text-3xl font-bold">Leçon terminée !</h1>
         <p className="mt-5 font-display text-6xl font-black text-saffron">{Math.round(summary.score * 100)} %</p>

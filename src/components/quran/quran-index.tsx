@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CornerDownRight, PenLine, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { MyVerses } from "./my-verses";
 import { QuranGoals } from "./quran-goals";
 import { TRANSLATIONS } from "@/features/quran/translations";
 import { isArabicQuery, loadSearchIndex, normalizeArabicSearch, normalizeFrenchSearch, searchVerses, type SearchIndex } from "@/features/quran/search";
+import { FORWARD } from "@/components/navigation/page-transition";
 
 function WritingPathView({ index }: { index: QuranIndex }) {
   const written = useLearningStore((state) => state.learning.quran.written);
@@ -130,9 +131,9 @@ function SurahBrowser({ index }: { index: QuranIndex }) {
           {surahs.length > 0 && <ol aria-label="Sourates" className="mt-2">
             {surahs.map((surah) => (
               <li key={surah.n}>
-                <Link href={`/coran/${surah.n}`} className="flex min-h-16 items-center gap-3 border-b border-line py-2">
+                <Link href={`/coran/${surah.n}`} transitionTypes={FORWARD} className="reveal flex min-h-16 items-center gap-3 border-b border-line py-2">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-sm font-bold">{surah.n}</span>
-                  <span className="min-w-0 flex-1"><strong className="block truncate">{surah.name}</strong><span className="block truncate text-xs text-muted">{surah.fr} · {surah.verses} versets · {surah.place === "makkah" ? "mecquoise" : "médinoise"}</span></span>
+                  <span className="min-w-0 flex-1"><ViewTransition name={`surah-${surah.n}`} share="morph" default="none"><strong className="block w-fit max-w-full truncate">{surah.name}</strong></ViewTransition><span className="block truncate text-xs text-muted">{surah.fr} · {surah.verses} versets · {surah.place === "makkah" ? "mecquoise" : "médinoise"}</span></span>
                   <span dir="rtl" lang="ar" className="font-arabic text-xl">{surah.ar}</span>
                 </Link>
               </li>

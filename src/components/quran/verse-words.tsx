@@ -14,7 +14,7 @@ export function VerseWords({ verse, tajweed, level = 0, revealed, activeWord, on
         const masked = hidden !== "";
         return (
           <span key={index}>
-            <button type="button" aria-label={masked ? `Mot ${index + 1} masqué` : undefined} data-masked={masked || undefined} onClick={() => onWord(index, masked)} className={`rounded-lg px-0.5 transition ${activeWord === index ? "bg-saffron/40" : "hover:bg-line/50"}`}>
+            <button type="button" aria-label={masked ? `Mot ${index + 1} masqué` : undefined} data-masked={masked || undefined} onClick={() => onWord(index, masked)} className={`rounded-lg px-0.5 transition ${activeWord === index ? "-translate-y-0.5 bg-saffron/40 shadow-[0_6px_14px_-8px_rgba(217,155,43,0.9)]" : "hover:bg-line/50"}`}>
               {!masked && segments ? segments[index].map((segment, piece) => segment.rule ? <span key={piece} className={`tj-${segment.rule}`}>{segment.text}</span> : segment.text) : shown}
               {masked && <span aria-hidden className="rounded bg-line/80 text-transparent">{hidden}</span>}
             </button>{" "}

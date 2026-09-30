@@ -165,7 +165,7 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, 
   const icon = "grid size-10 place-items-center rounded-full";
 
   return (
-    <li id={`v${verse.n}`} aria-current={current ? "true" : undefined} className={`scroll-mt-24 border-b border-line py-5 ${current ? "-mx-3 rounded-2xl bg-mastery/10 px-3" : ""}`}>
+    <li id={`v${verse.n}`} aria-current={current ? "true" : undefined} className={`verse-glow scroll-mt-24 border-b border-line py-5 ${current ? "-mx-3 rounded-2xl bg-mastery/10 px-3" : ""}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-muted">{key}</span>
         <div className="flex items-center gap-1">

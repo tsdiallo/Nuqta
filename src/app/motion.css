@@ -1,0 +1,104 @@
+/* Motion design. Every animation here is switched off by the reduced-motion rules at the end:
+   the system setting (prefers-reduced-motion) and the profile's « Animations réduites ». */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-exit: 150ms;
+  --duration-enter: 280ms;
+}
+
+/* ─── Page transitions (React <ViewTransition>, see page-transition.tsx) ─── */
+
+/* Clicks during a transition reach the page. */
+::view-transition { pointer-events: none; }
+
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-rise { from { transform: translateY(10px); } }
+@keyframes vt-slide { from { translate: var(--vt-offset) 0; } }
+@keyframes vt-slide-out { to { translate: var(--vt-offset) 0; } }
+
+/* Any other navigation: the page fades and rises a little. */
+::view-transition-old(.page-fade) { animation: var(--duration-exit) ease-in both vt-fade-out; }
+::view-transition-new(.page-fade) { animation: var(--duration-enter) var(--ease-out) var(--duration-exit) both vt-fade, var(--duration-enter) var(--ease-out) var(--duration-exit) both vt-rise; }
+
+/* Tabs: the page slides the way the tab bar reads (Accueil → Profil is to the right). */
+::view-transition-old(.tab-right), ::view-transition-old(.nav-forward) { --vt-offset: -48px; animation: var(--duration-exit) ease-in both vt-fade-out, 320ms var(--ease-out) both vt-slide-out; }
+::view-transition-new(.tab-right), ::view-transition-new(.nav-forward) { --vt-offset: 48px; animation: var(--duration-enter) var(--ease-out) 90ms both vt-fade, 360ms var(--ease-out) both vt-slide; }
+::view-transition-old(.tab-left), ::view-transition-old(.nav-back) { --vt-offset: 48px; animation: var(--duration-exit) ease-in both vt-fade-out, 320ms var(--ease-out) both vt-slide-out; }
+::view-transition-new(.tab-left), ::view-transition-new(.nav-back) { --vt-offset: -48px; animation: var(--duration-enter) var(--ease-out) 90ms both vt-fade, 360ms var(--ease-out) both vt-slide; }
+
+/* The tab bar stays put while the page moves under it; its highlight glides to the new tab. */
+::view-transition-group(bottom-nav) { animation: none; z-index: 60; }
+::view-transition-old(bottom-nav) { display: none; }
+::view-transition-new(bottom-nav) { animation: none; }
+/* Icons and labels stay above the gliding highlight. */
+::view-transition-group(nav-item-0), ::view-transition-group(nav-item-1), ::view-transition-group(nav-item-2), ::view-transition-group(nav-item-3), ::view-transition-group(nav-item-4) { animation: none; z-index: 62; }
+::view-transition-old(nav-item-0), ::view-transition-old(nav-item-1), ::view-transition-old(nav-item-2), ::view-transition-old(nav-item-3), ::view-transition-old(nav-item-4) { display: none; }
+::view-transition-new(nav-item-0), ::view-transition-new(nav-item-1), ::view-transition-new(nav-item-2), ::view-transition-new(nav-item-3), ::view-transition-new(nav-item-4) { animation: none; }
+::view-transition-group(nav-pill) { animation-duration: 380ms; animation-timing-function: var(--ease-spring); z-index: 61; }
+
+/* A surah's name travels from the list to the reader's title. */
+::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-out); }
+::view-transition-image-pair(.morph) { animation-name: vt-via-blur; }
+@keyframes vt-via-blur { 40% { filter: blur(2px); } }
+
+/* ─── Micro-interactions ─── */
+
+/* The answer sheet rises from the bottom. */
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.animate-sheet { animation: sheet-up 320ms var(--ease-out) both; }
+
+/* Right answer: the badge pops and sends a ring out. Wrong answer: a short head-shake. */
+@keyframes badge-pop { 0% { transform: scale(0.3) rotate(-20deg); } 60% { transform: scale(1.18) rotate(4deg); } 100% { transform: none; } }
+@keyframes ring-out { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mastery) 55%, transparent); } to { box-shadow: 0 0 0 16px transparent; } }
+@keyframes shake-x { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+.animate-badge-pop { animation: badge-pop 480ms var(--ease-spring) both, ring-out 700ms ease-out 180ms; }
+.animate-shake { animation: shake-x 420ms ease-in-out both; }
+
+/* « +10 XP » floats up and fades. */
+@keyframes xp-float { 0% { transform: translateY(6px) scale(0.9); opacity: 0; } 25% { transform: none; opacity: 1; } 100% { transform: translateY(-22px); opacity: 0; } }
+.xp-float-ghost { position: absolute; pointer-events: none; display: inline-block; animation: xp-float 1.1s var(--ease-out) 150ms both; }
+
+/* The day's streak flame, alive once the day counts. */
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(0deg); } 30% { transform: scale(1.08, 0.95) rotate(-3deg); } 60% { transform: scale(0.96, 1.06) rotate(2deg); } }
+.animate-flicker { transform-origin: 50% 90%; animation: flicker 2.4s ease-in-out infinite; }
+
+/* Progress rings fill from empty (--progress is animatable thanks to @property). */
+@property --progress { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@keyframes ring-fill { from { --progress: 0%; } }
+.progress-ring { background: conic-gradient(var(--mastery) var(--progress), var(--line) 0); transition: --progress 600ms var(--ease-out); animation: ring-fill 1s var(--ease-out) 250ms both; }
+
+/* Bars grow from the left when they appear. */
+@keyframes grow-x { from { transform: scaleX(0); } }
+.animate-grow { transform-origin: left; animation: grow-x 700ms var(--ease-out) 200ms both; }
+
+/* Confetti for a finished lesson: a few pieces falling in the result card. */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--drift), 260px, 0) rotate(var(--spin)); opacity: 0; }
+}
+.confetti { pointer-events: none; position: absolute; inset: 0; overflow: hidden; }
+.confetti > i { position: absolute; top: 0; width: 8px; height: 12px; border-radius: 2px; animation: confetti-fall 1.8s var(--ease-out) both; }
+
+/* Lists slide in as they scroll into view, where the browser supports scroll-driven animations. */
+@supports (animation-timeline: view()) {
+  @keyframes reveal-in { from { opacity: 0.2; transform: translateY(14px); } }
+  .reveal { animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+}
+
+/* The verse being recited and the spoken word light up smoothly. */
+.verse-glow { transition: background-color 350ms ease, box-shadow 350ms ease, margin 350ms ease, padding 350ms ease; }
+
+/* ─── Reduced motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .reveal, .progress-ring, .animate-grow { animation: none !important; }
+  .confetti, .xp-float-ghost { display: none; }
+}
+:root[data-motion="reduced"] .confetti, :root[data-motion="reduced"] .xp-float-ghost { display: none; }
+:root[data-motion="reduced"]::view-transition-group(*),
+:root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*) { animation: none !important; }

@@ -8,6 +8,7 @@ import { loadSurah, verseText, type Surah, type SurahSummary } from "@/features/
 import { buildQuranSession, EXERCISE_XP, isOrderCorrect, type NextVerseExercise, type OrderExercise, type QuranExercise, type TajweedExercise } from "@/features/quran/exercises";
 import { TAJWEED_RULES } from "@/features/quran/tajweed";
 import { PASS_THRESHOLD } from "@/features/progress/model";
+import { Confetti } from "@/components/ui/confetti";
 
 const TITLES = { next: "Quel verset vient ensuite ?", order: "Remettez les mots dans l’ordre", tajweed: "Quelle règle de tajwid est surlignée ?" } as const;
 
@@ -68,7 +69,8 @@ function PracticeSession({ surah, name }: { surah: Surah; name: string }) {
   if (position >= exercises.length) {
     const score = correctCount / exercises.length;
     return (
-      <section aria-label="Résultat" className="glass mt-6 rounded-[1.6rem] p-6 text-center">
+      <section aria-label="Résultat" className="animate-pop glass relative mt-6 overflow-hidden rounded-[1.6rem] p-6 text-center">
+        {score >= PASS_THRESHOLD && <Confetti />}
         <p className="font-serif text-4xl font-bold">{Math.round(score * 100)} %</p>
         <p className="mt-2 font-semibold">{correctCount} / {exercises.length} bonnes réponses · +{correctCount * EXERCISE_XP} XP</p>
         <p className="mt-2 text-sm leading-6 text-muted">{score >= PASS_THRESHOLD ? "Étape validée : bravo !" : "Visez 80 % pour valider l’étape."}{missed.length > 0 ? ` Les versets manqués (${missed.join(", ")}) sont ajoutés à vos révisions.` : ""}</p>
@@ -90,8 +92,8 @@ function PracticeSession({ surah, name }: { surah: Surah; name: string }) {
       {exercise.kind === "order" && <OrderWords key={`${round}-${position}`} exercise={exercise} onAnswer={answer} />}
       {exercise.kind === "tajweed" && <TajweedRule key={`${round}-${position}`} exercise={exercise} onAnswer={answer} />}
       {answered && (
-        <div role="status" className={`mt-4 flex items-center gap-2 rounded-2xl p-3 text-sm font-semibold ${answers[position].correct ? "bg-mastery/15" : "bg-warning-soft"}`}>
-          {answers[position].correct ? <Check size={18} className="text-mastery" aria-hidden /> : <X size={18} aria-hidden />}
+        <div role="status" className={`animate-rise mt-4 flex items-center gap-2 rounded-2xl p-3 text-sm font-semibold ${answers[position].correct ? "bg-mastery/15" : "bg-warning-soft"}`}>
+          {answers[position].correct ? <Check size={18} className="animate-badge-pop rounded-full text-mastery" aria-hidden /> : <X size={18} className="animate-shake" aria-hidden />}
           {answers[position].correct ? "Juste !" : "Pas tout à fait : la bonne réponse est indiquée."}
         </div>
       )}
