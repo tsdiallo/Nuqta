@@ -22,4 +22,13 @@ describe("PWA icons", () => {
       expect(bytes.readUInt32BE(20)).toBe(height);
     }
   });
+
+  it("declares both any and maskable purposes for the 512x512 icon", () => {
+    const icons = manifest().icons ?? [];
+    for (const purpose of ["any", "maskable"]) {
+      expect(icons).toEqual(
+        expect.arrayContaining([expect.objectContaining({ sizes: "512x512", type: "image/png", purpose })]),
+      );
+    }
+  });
 });
