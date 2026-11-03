@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { countStoredVerses, deleteSurahAudio, downloadSurahAudio, type CacheLike } from "./audio-cache";
+import { countStoredVerses, deleteSurahAudio, downloadSurahAudio, surahAudioUrls, type CacheLike } from "./audio-cache";
 
 function memoryCache() {
   const entries = new Map<string, Response>();
@@ -26,6 +26,10 @@ describe("surah audio for offline listening", () => {
     expect(await countStoredVerses(114, 6, cache)).toBe(6);
     await deleteSurahAudio(114, 6, cache);
     expect(await countStoredVerses(114, 6, cache)).toBe(0);
+  });
+
+  it("uses the reciter's own audio host", () => {
+    expect(surahAudioUrls(114, 2, "sudais")).toEqual(["https://verses.quran.com/Sudais/mp3/114001.mp3", "https://verses.quran.com/Sudais/mp3/114002.mp3"]);
   });
 
   it("stops when cancelled and fails on a server error", async () => {

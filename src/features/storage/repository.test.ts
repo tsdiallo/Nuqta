@@ -115,6 +115,7 @@ describe("learning repository", () => {
     expect(await read({ lastRead: { surah: 115, verse: 1 }, speed: 3 })).toEqual({ lastRead: null, translation: true, speed: 1, ...defaults });
     expect(await read({ speed: 0.5, reciter: "husary", repeat: 0, fontSize: "xl", font: "amiri" })).toMatchObject({ speed: 0.5, reciter: "husary", repeat: 0, fontSize: "xl", font: "amiri" });
     expect(await read({ reciter: "inconnu", repeat: 2 })).toMatchObject({ reciter: "alafasy", repeat: 1 });
+    expect(await read({ reciter: "sudais" })).toMatchObject({ reciter: "sudais" });
     expect(await read({ tajweed: true, written: ["114:1"] })).toMatchObject({ tajweed: true, written: ["114:1"] });
     expect((await read({ bookmarks: ["2:255", "1:1"] })).bookmarks).toEqual(["2:255", "1:1"]);
     expect((await read({ bookmarks: ["2:255", "x"] })).bookmarks).toEqual([]);

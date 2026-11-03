@@ -73,5 +73,6 @@ describe("navigation data", () => {
   it("builds each reciter's verse URL", () => {
     expect(verseAudioUrl(1, 1, "husary")).toBe("https://everyayah.com/data/Husary_128kbps/001001.mp3");
     expect(verseAudioUrl(1, 1)).toContain("Alafasy_128kbps");
+    expect(verseAudioUrl(2, 255, "sudais")).toBe("https://verses.quran.com/Sudais/mp3/002255.mp3");
   });
 });

@@ -29,16 +29,19 @@ const pad = (value: number) => String(value).padStart(3, "0");
 
 export const surahDataPath = (surah: number) => `/data/quran/sourates/${pad(surah)}.json`;
 export const verseText = (verse: Verse) => verse.words.join(" ");
-// Reciters of everyayah.com, one file per verse (Hafs ʿan ʿAsim).
+// Reciters, one file per verse (Hafs ʿan ʿAsim): everyayah.com, except Al-Sudais (Quran.com).
+// `audioBase` is the directory holding the <sss><vvv>.mp3 files.
+const EVERYAYAH = "https://everyayah.com/data";
 export const RECITERS = [
-  { id: "alafasy", name: "Mishary Rashid Alafasy", folder: "Alafasy_128kbps", note: "Voix claire et posée" },
-  { id: "husary", name: "Mahmoud Khalil Al-Husary", folder: "Husary_128kbps", note: "Lente et très articulée, idéale pour apprendre" },
-  { id: "abdulbasit", name: "Abdul Basit Abdus Samad", folder: "Abdul_Basit_Murattal_192kbps", note: "Murattal, voix ample" },
-  { id: "minshawi", name: "Mohamed Siddiq Al-Minshawi", folder: "Minshawy_Murattal_128kbps", note: "Murattal, très mélodieux" },
+  { id: "alafasy", name: "Mishary Rashid Alafasy", audioBase: `${EVERYAYAH}/Alafasy_128kbps`, note: "Voix claire et posée" },
+  { id: "husary", name: "Mahmoud Khalil Al-Husary", audioBase: `${EVERYAYAH}/Husary_128kbps`, note: "Lente et très articulée, idéale pour apprendre" },
+  { id: "abdulbasit", name: "Abdul Basit Abdus Samad", audioBase: `${EVERYAYAH}/Abdul_Basit_Murattal_192kbps`, note: "Murattal, voix ample" },
+  { id: "minshawi", name: "Mohamed Siddiq Al-Minshawi", audioBase: `${EVERYAYAH}/Minshawy_Murattal_128kbps`, note: "Murattal, très mélodieux" },
+  { id: "sudais", name: "Abdul Rahman Al-Sudais", audioBase: "https://verses.quran.com/Sudais/mp3", note: "Imam de La Mecque, récitation rapide et puissante" },
 ] as const;
 export type ReciterId = (typeof RECITERS)[number]["id"];
 export const reciterById = (id: ReciterId) => RECITERS.find((reciter) => reciter.id === id) ?? RECITERS[0];
-export const verseAudioUrl = (surah: number, verse: number, reciter: ReciterId = "alafasy") => `https://everyayah.com/data/${reciterById(reciter).folder}/${pad(surah)}${pad(verse)}.mp3`;
+export const verseAudioUrl = (surah: number, verse: number, reciter: ReciterId = "alafasy") => `${reciterById(reciter).audioBase}/${pad(surah)}${pad(verse)}.mp3`;
 // Word by word recitation from Quran.com; word numbers follow the grouping of the imported words.
 export const wordAudioUrl = (surah: number, verse: number, word: number) => `https://audio.qurancdn.com/wbw/${pad(surah)}_${pad(verse)}_${pad(word)}.mp3`;
 

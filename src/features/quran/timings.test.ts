@@ -7,7 +7,7 @@ import { timingsPath, wordAt, type Segment, type SurahTimings } from "./timings"
 const index = quranIndexSchema.parse(raw);
 
 describe("word timings", () => {
-  it("covers every verse of every surah for the four reciters, in time order", () => {
+  it("covers every verse of every surah for every reciter, in time order", () => {
     let timed = 0;
     for (const reciter of RECITERS) for (const surah of index.surahs) {
       const timings = JSON.parse(readFileSync(`public${timingsPath(reciter.id, surah.n)}`, "utf8")) as SurahTimings;
@@ -17,7 +17,7 @@ describe("word timings", () => {
         timed += segments.length;
       }
     }
-    expect(timed).toBeGreaterThan(4 * 77000);
+    expect(timed).toBeGreaterThan(RECITERS.length * 77000);
   });
 
   it("finds the word recited at a given time", () => {

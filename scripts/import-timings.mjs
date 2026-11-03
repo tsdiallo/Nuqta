@@ -1,15 +1,25 @@
 // Word timings of the recitations, for highlighting the word being recited. From the Quran.com
-// API (verse audio "segments"), for the recordings Nuqta plays from everyayah.com: the same files
-// for Alafasy, Abdul Basit and Al-Minshawi, the same recording at another bitrate for Al-Husary.
+// API (verse audio "segments"), for the recordings Nuqta plays: from everyayah.com, the same files
+// for Alafasy, Abdul Basit and Al-Minshawi, the same recording at another bitrate for Al-Husary;
+// from Quran.com (verses.quran.com) for Al-Sudais, whose API segments are strings (converted).
 // Output: public/data/quran/timings/<reciter>/<surah>.json, one entry per verse: the list of
 // [word, start, end] in time order (word as grouped for the word audio, from 1; times in ms).
 // A reciter may go back and repeat words, so a word can appear more than once.
 // Checks: every verse of every surah in order; words without timing are reported.
-// Usage: node scripts/import-timings.mjs
+// Usage: node scripts/import-timings.mjs [reciter ...]   (no argument: all reciters)
+//   e.g. node scripts/import-timings.mjs sudais
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const API = "https://api.quran.com/api/v4";
-const RECITERS = { alafasy: 7, husary: 6, abdulbasit: 2, minshawi: 9 };
+const RECITERS = { alafasy: 7, husary: 6, abdulbasit: 2, minshawi: 9, sudais: 3 };
+
+const requested = process.argv.slice(2);
+const unknown = requested.filter((name) => !Object.hasOwn(RECITERS, name));
+if (unknown.length) {
+  console.error(`Unknown reciter: ${unknown.join(", ")}. Available: ${Object.keys(RECITERS).join(", ")}`);
+  process.exit(1);
+}
+const selected = requested.length ? [...new Set(requested)] : Object.keys(RECITERS);
 const OUT = new URL("../public/data/quran/timings/", import.meta.url);
 const SURAHS = new URL("../public/data/quran/sourates/", import.meta.url);
 
@@ -31,7 +41,8 @@ function assert(condition, message) {
 }
 
 const issues = [];
-for (const [reciter, id] of Object.entries(RECITERS)) {
+for (const reciter of selected) {
+  const id = RECITERS[reciter];
   await mkdir(new URL(`${reciter}/`, OUT), { recursive: true });
   for (let surah = 1; surah <= 114; surah += 1) {
     const name = String(surah).padStart(3, "0");
@@ -48,8 +59,12 @@ for (const [reciter, id] of Object.entries(RECITERS)) {
       const segments = [];
       for (const segment of file.segments ?? []) {
         // [index, word position (1-based), start ms, end ms]; some entries only carry the position.
-        const [, position, start, end] = segment;
-        if (typeof start !== "number" || typeof end !== "number" || end <= start || position < 1 || position > verse.words.length) continue;
+        // Some reciters (Sudais) give every value as a string: convert, and skip what is not a number.
+        const [, rawPosition, rawStart, rawEnd] = segment;
+        const position = Number(rawPosition);
+        const start = rawStart === null || rawStart === "" ? NaN : Number(rawStart);
+        const end = rawEnd === null || rawEnd === "" ? NaN : Number(rawEnd);
+        if (!Number.isInteger(position) || !Number.isFinite(start) || !Number.isFinite(end) || end <= start || position < 1 || position > verse.words.length) continue;
         segments.push([position, Math.round(start), Math.round(end)]);
       }
       segments.sort((a, b) => a[1] - b[1]);

@@ -17,7 +17,7 @@ async function serveRecitation(page: Page, durationMs = 50) {
   const requested: string[] = [];
   const body = silentWav(durationMs);
   // Routed on the context so requests from the service worker are answered too (Chromium).
-  await page.context().route(/everyayah\.com|audio\.qurancdn\.com/, async (route) => {
+  await page.context().route(/everyayah\.com|audio\.qurancdn\.com|verses\.quran\.com/, async (route) => {
     requested.push(new URL(route.request().url()).pathname);
     // Like everyayah.com and audio.qurancdn.com, which allow cross-origin downloads.
     await route.fulfill({ status: 200, contentType: "audio/wav", headers: { "Access-Control-Allow-Origin": "*" }, body });

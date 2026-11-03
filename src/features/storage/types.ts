@@ -52,7 +52,7 @@ export type QuranState = {
   lastRead: { surah: number; verse: number } | null;
   translation: boolean;
   speed: 0.5 | 0.75 | 1 | 1.25;
-  reciter: "alafasy" | "husary" | "abdulbasit" | "minshawi";
+  reciter: "alafasy" | "husary" | "abdulbasit" | "minshawi" | "sudais";
   // Times each verse is recited before moving on; 0 repeats it until paused.
   repeat: 1 | 3 | 5 | 10 | 0;
   fontSize: "s" | "m" | "l" | "xl";

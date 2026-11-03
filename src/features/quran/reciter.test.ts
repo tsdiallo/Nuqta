@@ -47,6 +47,11 @@ describe("Reciter", () => {
     reciter.configure({ repeat: 3, speed: 0.5, onVerse: () => {}, reciter: "husary" });
     reciter.playVerse(2);
     expect(verseAudio.src).toBe("https://everyayah.com/data/Husary_128kbps/001002.mp3");
+    reciter.configure({ repeat: 3, speed: 0.5, onVerse: () => {}, reciter: "sudais" });
+    reciter.playVerse(2);
+    expect(verseAudio.src).toBe("https://verses.quran.com/Sudais/mp3/001002.mp3");
+    reciter.configure({ repeat: 3, speed: 0.5, onVerse: () => {}, reciter: "husary" });
+    reciter.playVerse(2);
     end();
     end();
     expect(verseAudio.src).toContain("001002.mp3");
