@@ -1,0 +1,31 @@
+/* « Affichage TV »: the site on a television, seen from the sofa and driven by a remote.
+   <html data-tv="1"> is set by TV_BOOT_SCRIPT, which also zooms a 1280 px wide canvas to the
+   screen. The layout itself (tab rail, wider column) uses the tv:… variant in the components. */
+
+/* Text a little larger than on a phone, read from a few metres. */
+:root[data-tv="1"] { font-size: 112.5%; }
+
+/* The page column, built for a phone (430 px), widens on the TV canvas. */
+:root[data-tv="1"] .max-w-\[430px\] { max-width: 880px; }
+
+/* The control in focus must be seen from a few metres: a thick saffron ring and a soft glow. */
+:root[data-tv="1"] :focus-visible {
+  outline: 4px solid var(--saffron);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px color-mix(in srgb, var(--saffron) 28%, transparent);
+  border-radius: 0.9rem;
+}
+:root[data-tv="1"] iframe:focus-visible { outline-offset: -4px; }
+
+/* TV processors are slow: no blur behind the glass panels, no page slide. */
+:root[data-tv="1"] .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--surface);
+}
+:root[data-tv="1"]::view-transition-group(*),
+:root[data-tv="1"]::view-transition-old(*),
+:root[data-tv="1"]::view-transition-new(*) { animation-duration: 0s !important; }
+
+/* Scrolling to the focused control leaves room above and below it. */
+:root[data-tv="1"] { scroll-padding-block: 18vh; }

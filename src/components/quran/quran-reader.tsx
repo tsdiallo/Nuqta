@@ -128,8 +128,8 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
           </Fragment>
         ))}
       </ol>
-      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] rounded-xl bg-warning-soft p-3 text-sm shadow">{state.error}</p>}
-      <div role="toolbar" aria-label="Récitation" className="glass fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[406px] items-center justify-between gap-1 rounded-[1.4rem] px-2 py-1.5">
+      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] tv:bottom-24 rounded-xl bg-warning-soft p-3 text-sm shadow">{state.error}</p>}
+      <div role="toolbar" aria-label="Récitation" className="glass fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[406px] tv:bottom-5 tv:max-w-[560px] items-center justify-between gap-1 rounded-[1.4rem] px-2 py-1.5">
         <button type="button" aria-label={state.playing ? "Pause" : `Lire depuis ${resumeVerse}`} onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="btn-3d btn-primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold">
           {state.playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}<span aria-hidden>{state.playing ? "Pause" : `Lire ${resumeVerse}`}</span>
         </button>
@@ -142,7 +142,7 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
         </div>
       </div>
       {state.turn && <YourTurn key={state.turn.until} duration={state.turn.duration} />}
-      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(9.6rem+env(safe-area-inset-bottom))] z-30 mx-auto w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary shadow-lg">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
+      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(9.6rem+env(safe-area-inset-bottom))] z-30 tv:bottom-24 mx-auto w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary shadow-lg">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
     </div>
   );
 }
@@ -230,7 +230,7 @@ function ReaderGuide() {
 // « Écouter → répéter »: the learner's turn, with the time left as a shrinking bar.
 function YourTurn({ duration }: { duration: number }) {
   return (
-    <div role="status" className="fixed inset-x-4 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[398px] overflow-hidden rounded-2xl border border-line bg-surface p-3 text-center shadow-2xl">
+    <div role="status" className="fixed inset-x-4 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[398px] tv:bottom-24 overflow-hidden rounded-2xl border border-line bg-surface p-3 text-center shadow-2xl">
       <p className="flex items-center justify-center gap-2 font-serif text-lg font-bold"><Mic size={18} className="text-mastery" aria-hidden />À vous : récitez le verset</p>
       <span aria-hidden className="mt-2 block h-1.5 origin-left rounded-full bg-mastery" style={{ animation: `shrink ${duration}ms linear forwards` }} />
     </div>
