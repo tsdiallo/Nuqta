@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./tv.css";
+
+/* « Affichage TV » (see features/tv.ts): tv:… applies under <html data-tv="1">. */
+@custom-variant tv (&:where([data-tv="1"] *));
 
 :root {
   --paper: #f7f2e9;

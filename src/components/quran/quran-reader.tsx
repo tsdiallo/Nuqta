@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, startTransition, useCallback, useEffect, useState } from "react";
 import { CalendarCheck, CalendarPlus, EyeOff, Gauge, Languages, Mic, NotebookPen, Palette, Pause, PenLine, Play, Repeat, SlidersHorizontal, Star } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { loadSurah, verseText, type Surah, type SurahSummary, type Verse } from "@/features/quran/data";
@@ -77,6 +77,29 @@ function useTranslations(surah: Surah, ids: readonly TranslationId[]) {
   return loaded;
 }
 
+// A long surah (Al-Baqara: 286 verses, some 25 000 elements) is drawn in steps: the first
+// verses at once, the rest while the device is idle, so the page shows and answers quickly,
+// even on a TV. showUpTo(n) draws at least up to verse n (a verse opened from its address, or
+// the one being recited).
+const FIRST_VERSES = 20;
+const NEXT_VERSES = 24;
+
+function useProgressiveVerses(total: number): [number, (verse: number) => void] {
+  const [shown, setShown] = useState(() => Math.min(total, FIRST_VERSES));
+  useEffect(() => {
+    if (shown >= total) return;
+    const more = () => startTransition(() => setShown((count) => Math.min(total, count + NEXT_VERSES)));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(more, { timeout: 400 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(more, 60);
+    return () => clearTimeout(id);
+  }, [shown, total]);
+  const showUpTo = useCallback((verse: number) => setShown((count) => Math.max(count, Math.min(total, verse + 8))), [total]);
+  return [shown, showUpTo];
+}
+
 type Translations = { ids: readonly TranslationId[]; loaded: Partial<Record<TranslationId, SurahTranslation | null>> };
 
 function SurahText({ surah, name }: { surah: Surah; name: string }) {
@@ -86,10 +109,12 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const [mask, setMask] = useState<MaskLevel>(0);
   const [target, setTarget] = useState<number | null>(null);
+  const [shown, showUpTo] = useProgressiveVerses(surah.verses.length);
   const onVerse = useCallback((verse: number) => {
     void updateQuran({ lastRead: { surah: surah.n, verse } });
-    document.getElementById(`v${verse}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [surah.n, updateQuran]);
+    showUpTo(verse);
+    requestAnimationFrame(() => document.getElementById(`v${verse}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }, [surah.n, updateQuran, showUpTo]);
   const recordVerseRead = useLearningStore((state) => state.recordVerseRead);
   const onRecited = useCallback((verse: number) => { void recordVerseRead(`${surah.n}:${verse}`); }, [surah.n, recordVerseRead]);
   const loadedTranslations = useTranslations(surah, settings.translations);
@@ -101,13 +126,18 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   useEffect(() => {
     const verse = Number(window.location.hash.match(/^#v(\d+)$/)?.[1]);
     if (!verse || verse > surah.verses.length) return;
-    const scroll = () => document.getElementById(`v${verse}`)?.scrollIntoView({ block: "center" });
+    showUpTo(verse);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
+    setTarget(verse);
+  }, [surah.verses.length, showUpTo]);
+  const targetShown = target !== null && shown >= target;
+  useEffect(() => {
+    if (!targetShown) return;
+    const scroll = () => document.getElementById(`v${target}`)?.scrollIntoView({ block: "center" });
     scroll();
     // The Arabic font can load after this first scroll and move the verse: scroll again then.
     void document.fonts?.ready.then(scroll);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
-    setTarget(verse);
-  }, [surah.verses.length]);
+  }, [target, targetShown]);
 
   const resumeVerse = state.verse ?? target ?? (settings.lastRead?.surah === surah.n ? settings.lastRead.verse : 1);
 
@@ -121,15 +151,15 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
       {settings.tajweed && <TajweedLegend />}
       {surah.bismillah && <p dir="rtl" lang="ar" className="ink-rtl mx-auto mt-6 w-fit text-center font-arabic text-[1.7rem] leading-[2.2]">{surah.bismillah}</p>}
       <ol className="mt-4">
-        {surah.verses.map((verse, index) => (
+        {surah.verses.slice(0, shown).map((verse, index) => (
           <Fragment key={verse.n}>
             {(index === 0 || surah.verses[index - 1].page !== verse.page) && <li aria-hidden className="flex items-center gap-3 pt-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted"><span className="rule-reveal h-px flex-1 origin-right bg-line" />Page {verse.page} · Juz {verse.juz}<span className="rule-reveal h-px flex-1 origin-left bg-line" /></li>}
             <VerseItem surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation ? translations : null} tajweed={settings.tajweed} textClass={verseTextClass(settings)} recitation={state} actions={reciter} spokenWord={state.verse === verse.n ? spokenWord : null} />
           </Fragment>
         ))}
       </ol>
-      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] rounded-xl bg-warning-soft p-3 text-sm shadow">{state.error}</p>}
-      <div role="toolbar" aria-label="Récitation" className="glass fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[406px] items-center justify-between gap-1 rounded-[1.4rem] px-2 py-1.5">
+      {state.error && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[400px] tv:bottom-24 rounded-xl bg-warning-soft p-3 text-sm shadow">{state.error}</p>}
+      <div role="toolbar" aria-label="Récitation" className="glass fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[406px] tv:bottom-5 tv:max-w-[560px] items-center justify-between gap-1 rounded-[1.4rem] px-2 py-1.5">
         <button type="button" aria-label={state.playing ? "Pause" : `Lire depuis ${resumeVerse}`} onClick={() => (state.playing ? reciter.pause() : reciter.playVerse(resumeVerse))} className="btn-3d btn-primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold">
           {state.playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}<span aria-hidden>{state.playing ? "Pause" : `Lire ${resumeVerse}`}</span>
         </button>
@@ -142,7 +172,7 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
         </div>
       </div>
       {state.turn && <YourTurn key={state.turn.until} duration={state.turn.duration} />}
-      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(9.6rem+env(safe-area-inset-bottom))] z-30 mx-auto w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary shadow-lg">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
+      {mask > 0 && <p aria-live="polite" className="fixed inset-x-0 bottom-[calc(9.6rem+env(safe-area-inset-bottom))] z-30 tv:bottom-24 mx-auto w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary shadow-lg">{MASK_LEVELS[mask]} · touchez un mot pour le voir</p>}
     </div>
   );
 }
@@ -165,7 +195,7 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, 
   const icon = "grid size-10 place-items-center rounded-full";
 
   return (
-    <li id={`v${verse.n}`} aria-current={current ? "true" : undefined} className={`verse-glow scroll-mt-24 border-b border-line py-5 ${current ? "-mx-3 rounded-2xl bg-mastery/10 px-3" : ""}`}>
+    <li id={`v${verse.n}`} aria-current={current ? "true" : undefined} className={`verse-glow verse-item scroll-mt-24 border-b border-line py-5 ${current ? "-mx-3 rounded-2xl bg-mastery/10 px-3" : ""}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-muted">{key}</span>
         <div className="flex items-center gap-1">
@@ -230,7 +260,7 @@ function ReaderGuide() {
 // « Écouter → répéter »: the learner's turn, with the time left as a shrinking bar.
 function YourTurn({ duration }: { duration: number }) {
   return (
-    <div role="status" className="fixed inset-x-4 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[398px] overflow-hidden rounded-2xl border border-line bg-surface p-3 text-center shadow-2xl">
+    <div role="status" className="fixed inset-x-4 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[398px] tv:bottom-24 overflow-hidden rounded-2xl border border-line bg-surface p-3 text-center shadow-2xl">
       <p className="flex items-center justify-center gap-2 font-serif text-lg font-bold"><Mic size={18} className="text-mastery" aria-hidden />À vous : récitez le verset</p>
       <span aria-hidden className="mt-2 block h-1.5 origin-left rounded-full bg-mastery" style={{ animation: `shrink ${duration}ms linear forwards` }} />
     </div>

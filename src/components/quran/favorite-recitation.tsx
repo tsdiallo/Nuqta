@@ -40,10 +40,11 @@ export function FavoriteRecitationCard({ surah }: { surah: number }) {
   );
 }
 
-// A small floating window, above the recitation bar, that stays while the learner scrolls.
+// A small floating window, above the recitation bar, that stays while the learner scrolls
+// (on a TV, in the bottom right corner, like a picture in picture).
 function MiniPlayer({ favorite, onClose }: { favorite: FavoriteRecitation; onClose(): void }) {
   return (
-    <div role="dialog" aria-label={`${favorite.reciter}, sourate entière`} className="animate-rise fixed inset-x-3 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[406px] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+    <div role="dialog" aria-label={`${favorite.reciter}, sourate entière`} className="animate-rise fixed inset-x-3 bottom-[calc(10rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[406px] overflow-hidden tv:inset-x-auto tv:right-6 tv:bottom-24 tv:w-[440px] tv:max-w-none rounded-2xl border border-line bg-surface shadow-2xl">
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <p className="min-w-0 truncate text-sm font-semibold"><Heart size={14} fill="currentColor" className="mr-1 inline text-saffron" aria-hidden />{favorite.reciter}</p>
         <button type="button" aria-label="Fermer le lecteur" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-line/50"><X size={18} aria-hidden /></button>
