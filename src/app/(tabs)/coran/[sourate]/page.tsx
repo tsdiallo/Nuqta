@@ -4,6 +4,7 @@ import raw from "../../../../../public/data/quran/index.json";
 import { quranIndexSchema } from "@/features/quran/data";
 import { QuranReader } from "@/components/quran/quran-reader";
 import { SurahAudioDownload } from "@/components/quran/surah-audio-download";
+import { FavoriteRecitationCard } from "@/components/quran/favorite-recitation";
 import { BACK, FORWARD } from "@/components/navigation/page-transition";
 import { ViewTransition } from "react";
 
@@ -26,6 +27,7 @@ export default async function SurahPage(props: PageProps<"/coran/[sourate]">) {
         <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-saffron">Sourate {summary.n}</p><ViewTransition name={`surah-${summary.n}`} share="morph" default="none"><h1 className="mt-1 w-fit font-serif text-2xl font-bold">{summary.name}</h1></ViewTransition><p className="mt-1 text-sm text-muted">{summary.fr} · {summary.verses} versets</p></div>
         <span dir="rtl" lang="ar" className="font-arabic text-3xl">{summary.ar}</span>
       </header>
+      <FavoriteRecitationCard surah={summary.n} />
       <SurahAudioDownload surah={summary.n} verseCount={summary.verses} />
       <QuranReader summary={summary} />
       <nav aria-label="Sourates voisines" className="mb-10 mt-6 flex justify-between gap-3 text-sm font-semibold">
