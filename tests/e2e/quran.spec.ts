@@ -38,7 +38,7 @@ test("the Quran index lists the 114 surahs and finds one by name", async ({ page
 
   await page.getByRole("searchbox", { name: "Chercher une sourate" }).fill("baqara");
   await expect(page.getByRole("list", { name: "Sourates" }).getByRole("listitem")).toHaveCount(1);
-  await page.getByRole("link", { name: /Al-Baqarah/ }).click();
+  await page.getByRole("list", { name: "Sourates" }).getByRole("link", { name: /Al-Baqarah/ }).click();
   await expect(page.getByRole("heading", { name: "Al-Baqarah" })).toBeVisible();
   // Opening a verse by its address, e.g. from a bookmark or « Reprendre ».
   await page.goto("/coran");
@@ -425,4 +425,37 @@ test("the recited word lights up, and « Écouter → répéter » leaves the le
   expect(requested.filter((path) => path.endsWith("001002.mp3"))).toHaveLength(0);
   await expect.poll(() => requested.some((path) => path.endsWith("001002.mp3")), { timeout: 8000 }).toBe(true);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
+});
+
+test("« Mes coups de cœur »: Omar Hisham's whole surah in a small window, and Spotify offline", async ({ page, context }) => {
+  // The video comes from YouTube: kept out of the test, only its address is checked.
+  await page.route(/youtube(-nocookie)?\.com/, (route) => route.abort());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedProgress(page, { profile: { firstName: null, onboardingSeen: true } });
+  await page.goto("/coran");
+  const favorites = page.getByRole("region", { name: "Mes coups de cœur" });
+  await expect(favorites.getByRole("link")).toHaveCount(2);
+  await favorites.getByRole("link", { name: /Maryam/ }).click();
+  await expect(page).toHaveURL(/\/coran\/19#coup-de-coeur$/);
+
+  const card = page.getByRole("region", { name: "Mon coup de cœur" });
+  await expect(card).toContainText("Omar Hisham Al-Arabi");
+  await expect(card.getByRole("link", { name: "Sourate Maryam sur Spotify" })).toHaveAttribute("href", "https://open.spotify.com/track/440z6qH8GTYI32xCApmh9h");
+  await card.getByRole("button", { name: "Écouter la sourate entière" }).click();
+  const player = page.getByRole("dialog", { name: /Omar Hisham Al-Arabi/ });
+  await expect(player.locator("iframe")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/K-X0YrHhgq0?rel=0&playsinline=1");
+  expect(await seriousViolations(page)).toEqual([]);
+  await player.getByRole("button", { name: "Fermer le lecteur" }).click();
+  await expect(player).toBeHidden();
+
+  // Without a connection, the card points to Spotify instead of a player that cannot load.
+  await context.setOffline(true);
+  await expect(card.getByText(/Hors connexion/)).toBeVisible();
+  await expect(card.getByRole("button", { name: "Écouter la sourate entière" })).toHaveCount(0);
+  await context.setOffline(false);
+
+  // Only these two surahs have one.
+  await page.goto("/coran/1");
+  await expect(page.getByRole("heading", { name: "Al-Fatihah", level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Mon coup de cœur" })).toHaveCount(0);
 });
