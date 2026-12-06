@@ -16,10 +16,12 @@ const notoNaskhArabic = localFont({
 });
 
 // Amiri Quran (SIL Open Font License, see fonts/AmiriQuran-OFL.txt), offered in the Quran reader.
+// Not preloaded: only learners who pick it in the reader settings download it (45 KB).
 const amiriQuran = localFont({
   src: "./fonts/AmiriQuran-Arabic.woff2",
   variable: "--font-amiri-quran",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

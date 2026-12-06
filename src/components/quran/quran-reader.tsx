@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, startTransition, useCallback, useEffect, useState } from "react";
 import { CalendarCheck, CalendarPlus, EyeOff, Gauge, Languages, Mic, NotebookPen, Palette, Pause, PenLine, Play, Repeat, SlidersHorizontal, Star } from "lucide-react";
 import { useLearningStore } from "@/stores/use-learning-store";
 import { loadSurah, verseText, type Surah, type SurahSummary, type Verse } from "@/features/quran/data";
@@ -77,6 +77,29 @@ function useTranslations(surah: Surah, ids: readonly TranslationId[]) {
   return loaded;
 }
 
+// A long surah (Al-Baqara: 286 verses, some 25 000 elements) is drawn in steps: the first
+// verses at once, the rest while the device is idle, so the page shows and answers quickly,
+// even on a TV. showUpTo(n) draws at least up to verse n (a verse opened from its address, or
+// the one being recited).
+const FIRST_VERSES = 20;
+const NEXT_VERSES = 24;
+
+function useProgressiveVerses(total: number): [number, (verse: number) => void] {
+  const [shown, setShown] = useState(() => Math.min(total, FIRST_VERSES));
+  useEffect(() => {
+    if (shown >= total) return;
+    const more = () => startTransition(() => setShown((count) => Math.min(total, count + NEXT_VERSES)));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(more, { timeout: 400 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(more, 60);
+    return () => clearTimeout(id);
+  }, [shown, total]);
+  const showUpTo = useCallback((verse: number) => setShown((count) => Math.max(count, Math.min(total, verse + 8))), [total]);
+  return [shown, showUpTo];
+}
+
 type Translations = { ids: readonly TranslationId[]; loaded: Partial<Record<TranslationId, SurahTranslation | null>> };
 
 function SurahText({ surah, name }: { surah: Surah; name: string }) {
@@ -86,10 +109,12 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const [mask, setMask] = useState<MaskLevel>(0);
   const [target, setTarget] = useState<number | null>(null);
+  const [shown, showUpTo] = useProgressiveVerses(surah.verses.length);
   const onVerse = useCallback((verse: number) => {
     void updateQuran({ lastRead: { surah: surah.n, verse } });
-    document.getElementById(`v${verse}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [surah.n, updateQuran]);
+    showUpTo(verse);
+    requestAnimationFrame(() => document.getElementById(`v${verse}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }, [surah.n, updateQuran, showUpTo]);
   const recordVerseRead = useLearningStore((state) => state.recordVerseRead);
   const onRecited = useCallback((verse: number) => { void recordVerseRead(`${surah.n}:${verse}`); }, [surah.n, recordVerseRead]);
   const loadedTranslations = useTranslations(surah, settings.translations);
@@ -101,13 +126,18 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
   useEffect(() => {
     const verse = Number(window.location.hash.match(/^#v(\d+)$/)?.[1]);
     if (!verse || verse > surah.verses.length) return;
-    const scroll = () => document.getElementById(`v${verse}`)?.scrollIntoView({ block: "center" });
+    showUpTo(verse);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
+    setTarget(verse);
+  }, [surah.verses.length, showUpTo]);
+  const targetShown = target !== null && shown >= target;
+  useEffect(() => {
+    if (!targetShown) return;
+    const scroll = () => document.getElementById(`v${target}`)?.scrollIntoView({ block: "center" });
     scroll();
     // The Arabic font can load after this first scroll and move the verse: scroll again then.
     void document.fonts?.ready.then(scroll);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
-    setTarget(verse);
-  }, [surah.verses.length]);
+  }, [target, targetShown]);
 
   const resumeVerse = state.verse ?? target ?? (settings.lastRead?.surah === surah.n ? settings.lastRead.verse : 1);
 
@@ -121,7 +151,7 @@ function SurahText({ surah, name }: { surah: Surah; name: string }) {
       {settings.tajweed && <TajweedLegend />}
       {surah.bismillah && <p dir="rtl" lang="ar" className="ink-rtl mx-auto mt-6 w-fit text-center font-arabic text-[1.7rem] leading-[2.2]">{surah.bismillah}</p>}
       <ol className="mt-4">
-        {surah.verses.map((verse, index) => (
+        {surah.verses.slice(0, shown).map((verse, index) => (
           <Fragment key={verse.n}>
             {(index === 0 || surah.verses[index - 1].page !== verse.page) && <li aria-hidden className="flex items-center gap-3 pt-5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted"><span className="rule-reveal h-px flex-1 origin-right bg-line" />Page {verse.page} · Juz {verse.juz}<span className="rule-reveal h-px flex-1 origin-left bg-line" /></li>}
             <VerseItem surah={surah.n} name={name} verse={verse} mask={mask} translation={settings.translation ? translations : null} tajweed={settings.tajweed} textClass={verseTextClass(settings)} recitation={state} actions={reciter} spokenWord={state.verse === verse.n ? spokenWord : null} />
@@ -165,7 +195,7 @@ function VerseItem({ surah, name, verse, mask, translation, tajweed, textClass, 
   const icon = "grid size-10 place-items-center rounded-full";
 
   return (
-    <li id={`v${verse.n}`} aria-current={current ? "true" : undefined} className={`verse-glow scroll-mt-24 border-b border-line py-5 ${current ? "-mx-3 rounded-2xl bg-mastery/10 px-3" : ""}`}>
+    <li id={`v${verse.n}`} aria-current={current ? "true" : undefined} className={`verse-glow verse-item scroll-mt-24 border-b border-line py-5 ${current ? "-mx-3 rounded-2xl bg-mastery/10 px-3" : ""}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-muted">{key}</span>
         <div className="flex items-center gap-1">

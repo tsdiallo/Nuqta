@@ -123,6 +123,10 @@
   .rule-reveal { animation: rule-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
 }
 
+/* Verses out of sight are not laid out nor painted until they come near (the browser keeps an
+   estimated height meanwhile, then remembers the real one): a long surah scrolls lightly. */
+.verse-item { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+
 /* Animated illustrations: the video plays over its still image, which shows alone when motion
    is reduced. */
 .motion-still { opacity: 0; }

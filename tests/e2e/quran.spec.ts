@@ -47,6 +47,8 @@ test("the Quran index lists the 114 surahs and finds one by name", async ({ page
   await expect(page.locator("#v142")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator("#v142")).toBeInViewport({ timeout: 10_000 });
   await expect(page.getByRole("button", { name: "Lire depuis 142" })).toBeVisible();
+  // The verses are drawn in steps; all of them end up on the page.
+  await expect(page.locator("li.verse-item")).toHaveCount(286, { timeout: 15_000 });
 });
 
 test("learning to write the Quran: listen and copy a verse, write it from memory, then resume at the next one", async ({ page }) => {
